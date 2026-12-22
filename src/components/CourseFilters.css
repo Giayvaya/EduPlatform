@@ -1,0 +1,124 @@
+.catalog-filters {
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  margin-bottom: 28px;
+  box-shadow: var(--shadow-sm);
+}
+
+.catalog-filters__search-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.catalog-filters__search-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.catalog-filters__search-icon {
+  position: absolute;
+  left: 14px;
+  color: var(--color-text-muted);
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.catalog-filters__search-input {
+  width: 100%;
+  padding: 12px 14px 12px 42px;
+  font-size: 0.95rem;
+  color: var(--color-navy);
+  background-color: var(--color-light-gray);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition-fast),
+    background-color var(--transition-fast);
+}
+
+.catalog-filters__search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.catalog-filters__search-input:focus {
+  outline: none;
+  background-color: var(--color-white);
+  border-color: var(--color-navy);
+}
+
+.catalog-filters__clear-btn {
+  white-space: nowrap;
+}
+
+.catalog-filters__groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 36px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.catalog-filters__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.catalog-filters__label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.catalog-filters__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter-pill {
+  padding: 7px 14px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-navy);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.filter-pill:hover {
+  background-color: var(--color-soft-blue);
+  border-color: var(--color-navy);
+}
+
+.filter-pill--active {
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  border-color: var(--color-navy);
+}
+
+.filter-pill--active:hover {
+  background-color: var(--color-navy-hover);
+  color: var(--color-white);
+}
+
+@media (max-width: 640px) {
+  .catalog-filters {
+    padding: 18px;
+  }
+
+  .catalog-filters__search-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

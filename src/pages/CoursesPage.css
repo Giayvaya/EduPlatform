@@ -1,0 +1,155 @@
+.courses-page__hero {
+  background-color: var(--color-white);
+  border-bottom: 1px solid var(--color-border-subtle);
+  padding: 56px 0 48px;
+}
+
+.courses-page__hero-inner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.courses-page__hero-text {
+  max-width: 680px;
+}
+
+.courses-page__title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-navy);
+  margin-bottom: 12px;
+}
+
+.courses-page__intro {
+  font-size: 1.02rem;
+  color: var(--color-text-muted);
+  line-height: 1.65;
+}
+
+.courses-page__count-card {
+  background-color: var(--color-soft-blue);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.courses-page__count-number {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-navy);
+}
+
+.courses-page__count-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-navy-muted);
+  margin-top: 4px;
+}
+
+/* Catalog Body */
+.courses-page__catalog {
+  background-color: var(--color-light-gray);
+  padding: 40px 0 84px;
+  flex: 1;
+}
+
+.courses-page__demo-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 24px;
+  background-color: var(--color-soft-blue);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-navy);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.courses-page__demo-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.courses-page__results-bar {
+  margin-bottom: 20px;
+}
+
+.courses-page__results-text {
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+}
+
+.courses-page__results-text strong {
+  color: var(--color-navy);
+}
+
+.courses-page__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.courses-page__empty {
+  text-align: center;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 56px 24px;
+}
+
+.courses-page__empty h2 {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  margin-bottom: 10px;
+}
+
+.courses-page__empty p {
+  color: var(--color-text-muted);
+  max-width: 460px;
+  margin: 0 auto 22px;
+}
+
+@media (max-width: 1024px) {
+  .courses-page__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .courses-page__hero {
+    padding: 40px 0 36px;
+  }
+
+  .courses-page__hero-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .courses-page__count-card {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .courses-page__catalog {
+    padding: 28px 0 60px;
+  }
+}
+
+@media (max-width: 640px) {
+  .courses-page__grid {
+    grid-template-columns: 1fr;
+  }
+}
