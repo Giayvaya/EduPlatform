@@ -54,6 +54,18 @@ export default function Navbar({ currentPage, onNavigate }) {
             </li>
             <li>
               <a
+                href="#/dashboard"
+                className={`navbar__link ${
+                  currentPage === 'dashboard' ? 'navbar__link--active' : ''
+                }`}
+                aria-current={currentPage === 'dashboard' ? 'page' : undefined}
+                onClick={(event) => handleNavClick(event, 'dashboard')}
+              >
+                Dashboard
+              </a>
+            </li>
+            <li>
+              <a
                 href="#categories"
                 className="navbar__link"
                 onClick={(event) => handleNavClick(event, 'home', 'categories')}
@@ -130,6 +142,19 @@ export default function Navbar({ currentPage, onNavigate }) {
                   onClick={(event) => handleNavClick(event, 'courses')}
                 >
                   Courses
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#/dashboard"
+                  className={`navbar__mobile-link ${
+                    currentPage === 'dashboard'
+                      ? 'navbar__mobile-link--active'
+                      : ''
+                  }`}
+                  onClick={(event) => handleNavClick(event, 'dashboard')}
+                >
+                  Dashboard
                 </a>
               </li>
               <li>

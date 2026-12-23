@@ -3,10 +3,13 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import HomePage from './pages/HomePage'
 import CoursesPage from './pages/CoursesPage'
+import StudentDashboard from './pages/StudentDashboard'
 import './App.css'
 
 function getPageFromHash() {
-  return window.location.hash === '#/courses' ? 'courses' : 'home'
+  if (window.location.hash === '#/courses') return 'courses'
+  if (window.location.hash === '#/dashboard') return 'dashboard'
+  return 'home'
 }
 
 export default function App() {
@@ -23,7 +26,12 @@ export default function App() {
   }, [])
 
   const handleNavigate = (page, sectionId = null) => {
-    const targetHash = page === 'courses' ? '#/courses' : '#/'
+    const targetHash =
+      page === 'courses'
+        ? '#/courses'
+        : page === 'dashboard'
+          ? '#/dashboard'
+          : '#/'
 
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash
@@ -41,6 +49,11 @@ export default function App() {
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     }
+  }
+
+  // Dedicated Student Dashboard uses its own LMS sidebar layout
+  if (currentPage === 'dashboard') {
+    return <StudentDashboard onBackToHome={() => handleNavigate('home')} />
   }
 
   return (

@@ -1,0 +1,192 @@
+.lesson-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background-color: rgba(20, 43, 77, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lesson-modal__panel {
+  width: 100%;
+  max-width: 650px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background-color: var(--dash-white);
+  border: 1px solid var(--dash-border);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  box-shadow: 0 20px 48px rgba(20, 43, 77, 0.22);
+}
+
+.lesson-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.lesson-modal__tags {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lesson-modal__code {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+
+.lesson-modal__close {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--dash-border);
+  background-color: var(--dash-white);
+  color: var(--dash-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lesson-modal__close:hover {
+  background-color: var(--dash-powder-blue);
+}
+
+.lesson-modal__title {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--dash-navy);
+  margin-bottom: 4px;
+}
+
+.lesson-modal__instructor {
+  font-size: 0.88rem;
+  color: var(--color-text-muted);
+  margin-bottom: 18px;
+}
+
+.lesson-modal__progress-card {
+  background-color: var(--dash-cloud);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.lesson-modal__progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+  margin-bottom: 8px;
+}
+
+.lesson-modal__progress-row strong,
+.lesson-modal__pct {
+  color: var(--dash-navy);
+  font-weight: 700;
+}
+
+.lesson-modal__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  background-color: var(--dash-powder-blue);
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  color: var(--dash-navy);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.lesson-modal__notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.lesson-modal__list-heading {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--dash-navy);
+  margin-bottom: 12px;
+}
+
+.lesson-modal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.lesson-modal__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--dash-border);
+  background-color: var(--dash-white);
+}
+
+.lesson-modal__item--done {
+  background-color: var(--dash-sage);
+  border-color: #c5dcc9;
+}
+
+.lesson-modal__item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lesson-modal__item-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--dash-navy);
+}
+
+.lesson-modal__item-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+.lesson-modal__toggle-btn {
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.lesson-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+@media (max-width: 560px) {
+  .lesson-modal__panel {
+    padding: 20px 16px;
+  }
+
+  .lesson-modal__item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .lesson-modal__toggle-btn {
+    width: 100%;
+  }
+}

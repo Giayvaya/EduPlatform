@@ -1,0 +1,131 @@
+.schedule__summary-badge {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--dash-navy);
+  background-color: var(--dash-powder-blue);
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schedule-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--dash-border);
+  background-color: var(--dash-white);
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.schedule-item--powder {
+  border-left: 4px solid #7ea9d6;
+  background-color: #f9fcff;
+}
+
+.schedule-item--lavender {
+  border-left: 4px solid #a896cf;
+  background-color: #fbf9fe;
+}
+
+.schedule-item--completed {
+  border-left: 4px solid #7eb08e;
+  background-color: var(--dash-sage);
+  border-color: #c7decb;
+}
+
+.schedule-item__info {
+  min-width: 0;
+  flex: 1;
+}
+
+.schedule-item__tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.schedule-item__category {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--dash-navy);
+  background-color: var(--dash-white);
+  border: 1px solid rgba(20, 43, 77, 0.12);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.schedule-item__status {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.schedule-item--completed .schedule-item__status {
+  color: var(--dash-navy);
+}
+
+.schedule-item__subject {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--dash-navy);
+  margin-bottom: 6px;
+}
+
+.schedule-item--completed .schedule-item__subject {
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+.schedule-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.schedule-item__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.schedule-item__btn {
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.dash-btn-sage {
+  background-color: var(--dash-white);
+  color: var(--dash-navy);
+  border-color: #9dc2a8;
+}
+
+.dash-btn-sage:hover {
+  background-color: #f3f9f5;
+}
+
+@media (max-width: 640px) {
+  .schedule-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .schedule-item__btn {
+    width: 100%;
+  }
+}
