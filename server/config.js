@@ -1,0 +1,32 @@
+import path from 'node:path'
+import { createAi } from './ai.js'
+import { createApp } from './app.js'
+import { openDatabase } from './db/index.js'
+import { printPdf } from './pdf.js'
+import { openDiskStorage } from './storage.js'
+
+const DATA = path.resolve(process.env.DATA_DIR ?? '.data')
+
+export const openConfiguredDatabase = () =>
+  openDatabase({ url: process.env.DATABASE_URL, folder: path.join(DATA, 'database') })
+
+/** Builds the real app from environment variables. See .env.example. */
+export async function startApp() {
+  const production = process.env.NODE_ENV === 'production'
+  const secret = process.env.APP_SECRET
+  if (production && (!secret || secret.length < 32 || !process.env.DATABASE_URL)) {
+    throw new Error('DATABASE_URL and an APP_SECRET of 32 or more characters are required in production.')
+  }
+  let ai
+  return createApp({
+    db: await openConfiguredDatabase(),
+    storage: openDiskStorage(path.join(DATA, 'files')),
+    draft: (input) => (ai ??= createAi())(input),
+    printPdf,
+    secret: secret ?? 'local-development-only',
+    secure: production,
+    recruiting: process.env.RECRUITING_OPEN === '1',
+    // On Vercel every request comes through its proxy, which sets this header itself.
+    addressOf: (req) => (process.env.VERCEL && req.headers['x-real-ip']) || req.socket.remoteAddress || '',
+  })
+}

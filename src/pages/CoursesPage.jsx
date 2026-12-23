@@ -1,139 +1,77 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import CourseCard from '../components/CourseCard'
-import CourseFilters from '../components/CourseFilters'
-import CoursePreviewModal from '../components/CoursePreviewModal'
-import { InfoIcon } from '../components/Icons'
-import { DEMO_COURSES } from '../data/coursesData'
-import './CoursesPage.css'
+import { COURSES, EXAMS, LEVELS, findExam } from '../data/courses'
+import { L, useLang } from '../lib/lang'
 
-export default function CoursesPage() {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
-  const [selectedDifficulty, setSelectedDifficulty] = useState('')
-  const [previewCourse, setPreviewCourse] = useState(null)
+const TEXT = {
+  title: L('သင်တန်းများ', 'Courses', '강좌'),
+  intro: L(
+    'အားလုံး ပြင်ဆင်ဆဲ ဖြစ်ပြီး မရောင်းသေးပါ။',
+    'All courses are in preparation and not on sale yet.',
+    '모두 준비 중이며 아직 판매하지 않습니다.',
+  ),
+  exam: L('စာမေးပွဲ', 'Exam', '시험'),
+  level: L('အဆင့်', 'Level', '수준'),
+  all: L('အားလုံး', 'All', '전체'),
+  found: L('သင်တန်း', 'courses', '개 강좌'),
+  empty: L(
+    'ဤရွေးချယ်မှုနှင့် ကိုက်ညီသော သင်တန်း မရှိသေးပါ။ အဆင့်ကို “အားလုံး” ပြောင်းကြည့်ပါ။',
+    'No course matches yet. Try setting the level to “All”.',
+    '맞는 강좌가 아직 없습니다. 수준을 "전체"로 바꿔 보세요.',
+  ),
+}
 
-  const totalCourses = DEMO_COURSES.length
-
-  const hasActiveFilters = Boolean(
-    searchQuery.trim() || selectedCategory || selectedDifficulty,
+export default function CoursesPage({ route }) {
+  const { t, n } = useLang()
+  const [level, setLevel] = useState('')
+  const exam = findExam(route.query.get('exam'))?.id ?? ''
+  const shown = COURSES.filter(
+    (course) =>
+      (!exam || course.exam === exam) && (!level || course.level === level),
   )
 
-  const filteredCourses = useMemo(() => {
-    const normalizedSearch = searchQuery.trim().toLowerCase()
-
-    return DEMO_COURSES.filter((course) => {
-      const matchesTitle =
-        !normalizedSearch ||
-        course.title.toLowerCase().includes(normalizedSearch)
-
-      const matchesCategory =
-        !selectedCategory || course.category === selectedCategory
-
-      const matchesDifficulty =
-        !selectedDifficulty || course.difficulty === selectedDifficulty
-
-      return matchesTitle && matchesCategory && matchesDifficulty
-    })
-  }, [searchQuery, selectedCategory, selectedDifficulty])
-
-  const handleClearFilters = () => {
-    setSearchQuery('')
-    setSelectedCategory('')
-    setSelectedDifficulty('')
-  }
-
   return (
-    <div className="courses-page">
-      {/* Page Header */}
-      <section className="courses-page__hero">
-        <div className="container courses-page__hero-inner">
-          <div className="courses-page__hero-text">
-            <span className="section-eyebrow">Course Catalog</span>
-            <h1 className="courses-page__title">Explore Our Courses</h1>
-            <p className="courses-page__intro">
-              Browse structured academic preparation courses across Korean,
-              IELTS, and GED/IGCSE. Filter by subject, difficulty level, or
-              search directly by title.
-            </p>
-          </div>
+    <div className="wrap page">
+      <h1>{t(TEXT.title)}</h1>
+      <p className="lead">{t(TEXT.intro)}</p>
 
-          <div className="courses-page__count-card" aria-label="Total courses">
-            <span className="courses-page__count-number">{totalCourses}</span>
-            <span className="courses-page__count-label">
-              Demo Courses Available
-            </span>
-          </div>
+      <div className="filters">
+        <nav aria-label={t(TEXT.exam)} className="chips">
+          {[{ id: '', name: TEXT.all }, ...EXAMS].map((item) => (
+            <a
+              key={item.id}
+              href={item.id ? `#/courses?exam=${item.id}` : '#/courses'}
+              aria-current={exam === item.id ? 'true' : undefined}
+            >
+              {t(item.name)}
+            </a>
+          ))}
+        </nav>
+        <label className="field">
+          {t(TEXT.level)}
+          <select value={level} onChange={(event) => setLevel(event.target.value)}>
+            <option value="">{t(TEXT.all)}</option>
+            {LEVELS.map((item) => (
+              <option key={item.id} value={item.id}>
+                {t(item.name)}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <p className="small" role="status">
+        {n(shown.length)} {t(TEXT.found)}
+      </p>
+      {shown.length > 0 ? (
+        <div className="card-grid">
+          {shown.map((course) => (
+            <CourseCard key={course.slug} course={course} />
+          ))}
         </div>
-      </section>
-
-      {/* Catalog Workspace */}
-      <section className="courses-page__catalog">
-        <div className="container">
-          {/* Clear Demo Content Notice */}
-          <div className="courses-page__demo-banner" role="note">
-            <InfoIcon size={18} />
-            <p>
-              <strong>Demo Catalog:</strong> All courses, instructor names, and
-              syllabi shown below are sample demo placeholders prepared for
-              future database integration. Live video lectures, downloadable
-              PDFs, quizzes, and enrollment will be added in upcoming updates.
-            </p>
-          </div>
-
-          <CourseFilters
-            searchQuery={searchQuery}
-            selectedCategory={selectedCategory}
-            selectedDifficulty={selectedDifficulty}
-            onSearchChange={setSearchQuery}
-            onCategoryChange={setSelectedCategory}
-            onDifficultyChange={setSelectedDifficulty}
-            onClearFilters={handleClearFilters}
-            hasActiveFilters={hasActiveFilters}
-          />
-
-          <div className="courses-page__results-bar" role="status">
-            <p className="courses-page__results-text">
-              Showing <strong>{filteredCourses.length}</strong> of{' '}
-              <strong>{totalCourses}</strong> demo courses
-              {selectedCategory ? ` in ${selectedCategory}` : ''}
-              {selectedDifficulty ? ` • ${selectedDifficulty}` : ''}
-              {searchQuery.trim() ? ` • matching "${searchQuery.trim()}"` : ''}
-            </p>
-          </div>
-
-          {filteredCourses.length > 0 ? (
-            <div className="courses-page__grid">
-              {filteredCourses.map((course) => (
-                <CourseCard
-                  key={course.id}
-                  course={course}
-                  onViewCourse={setPreviewCourse}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="courses-page__empty">
-              <h2>No courses match your filters</h2>
-              <p>
-                Try adjusting your search term or clearing the active category
-                and difficulty filters to view all demo courses.
-              </p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleClearFilters}
-              >
-                Clear All Filters
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <CoursePreviewModal
-        course={previewCourse}
-        onClose={() => setPreviewCourse(null)}
-      />
+      ) : (
+        <p className="empty">{t(TEXT.empty)}</p>
+      )}
     </div>
   )
 }

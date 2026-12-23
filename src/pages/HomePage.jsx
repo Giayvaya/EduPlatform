@@ -1,67 +1,180 @@
-import { useMemo, useState } from 'react'
-import Hero from '../components/Hero'
-import FeaturedCourses from '../components/FeaturedCourses'
-import Categories from '../components/Categories'
-import WhyChoose from '../components/WhyChoose'
-import { FEATURED_COURSES } from '../data/homepageData'
+import CourseCard from '../components/CourseCard'
+import Icon from '../components/Icons'
+import RefundTable from '../components/RefundTable'
+import Stage from '../components/Stage'
+import StudySet from '../components/StudySet'
+import SyllableBuilder from '../components/SyllableBuilder'
+import TeacherList from '../components/TeacherList'
+import { COURSES, EXAMS, countLessons, findCourse } from '../data/courses'
+import { CHECKED_ON, EXAM_GUIDES } from '../data/info'
+import { L, useLang } from '../lib/lang'
+import './home.css'
+
+const TEXT = {
+  exams: L('ဘယ်စာမေးပွဲ ပြင်ဆင်နေပါသလဲ', 'Which exam are you preparing for?', '어떤 시험을 준비하나요?'),
+  teachers: L('သင့်ကို သင်ကြားမည့် ဆရာများ', 'The teachers who will guide you', '함께할 선생님'),
+  teachersBody: L(
+    'ဘာသာရပ်တစ်ခုစီအတွက် ဆရာကို ရွေးချယ်နေပါသည်။ အရည်အချင်းကို စစ်ဆေးပြီးမှ ကြေညာပါမည်။',
+    'We are choosing a teacher for each subject. We announce them only after checking their qualifications.',
+    '과목마다 선생님을 섭외하고 있습니다. 자격을 확인한 뒤에 소개합니다.',
+  ),
+  courses: L('ပြင်ဆင်နေသော သင်တန်းများ', 'Courses in preparation', '준비 중인 강좌'),
+  all: L('သင်တန်းအားလုံး', 'All courses', '전체 강좌'),
+  try: L('စာလုံးတစ်လုံး ကိုယ်တိုင် ဆောက်ကြည့်ပါ', 'Build a Korean syllable yourself', '한글, 직접 만들어 보세요'),
+  tryBody: L(
+    'ဗျည်းနှင့် သရကို နှိပ်ပါ။ ကိုရီးယားစာလုံး ဘယ်လိုဖြစ်လာသည်ကို ချက်ချင်း မြင်ရမည်။',
+    'Tap a consonant and a vowel, and see at once how Korean letters fit together.',
+    '자음과 모음을 눌러 보세요. 글자가 만들어지는 원리가 바로 보입니다.',
+  ),
+  free: L('အခမဲ့သင်ခန်းစာ ဆက်လေ့လာရန်', 'Continue with the free lesson', '무료 강의로 이어서 배우기'),
+  path: L('ကိုရီးယားစာ၊ အက္ခရာမှ စာမေးပွဲအထိ', 'Korean, from the alphabet to the exam', '한국어, 한글부터 시험까지'),
+  lessons: L('သင်ခန်းစာ စီစဉ်ထား', 'lessons planned', '강 예정'),
+  study: L('ဖုန်းတစ်လုံးနှင့် အင်တာနက်နှေးလျှင်လည်း လေ့လာနိုင်ရန်', 'Made for a phone and a slow connection', '휴대폰 하나, 느린 인터넷에서도'),
+  guide: L('စာမေးပွဲလမ်းညွှန်', 'Exam guide', '시험 안내'),
+  checked: L('နောက်ဆုံး စစ်ဆေးသည့်ရက်', 'Last checked', '마지막 확인일'),
+  safe: L('မဝယ်မီ သိထားရန်', 'Know before you buy', '구매 전에 알아두세요'),
+}
+
+const PATH = [
+  { slug: 'korean-basics', letter: 'ㄱ' },
+  { slug: 'topik-1', letter: '가' },
+  { slug: 'eps-topik', letter: '일' },
+]
+
+const STUDY_PLANS = [
+  {
+    title: L('သင်ခန်းစာတို', 'Short lessons', '짧은 강의'),
+    body: L('တစ်ခုလျှင် ၁၀ မိနစ်ခန့် ဖြစ်အောင် ခွဲထားမည်။', 'Each lesson will be about 10 minutes.', '강의 하나를 10분 정도로 나눕니다.'),
+  },
+  {
+    title: L('ဒေတာ အသုံးပြုမှု ဖော်ပြခြင်း', 'Data use shown', '데이터 용량 표시'),
+    body: L('မကြည့်မီ ဒေတာ မည်မျှကုန်မည်ကို ပြမည်။', 'You will see the data cost before you play.', '재생 전에 데이터 사용량을 보여 줍니다.'),
+  },
+  {
+    title: L('ရပ်ခဲ့သည့်နေရာမှ ဆက်ကြည့်ခြင်း', 'Continue where you stopped', '이어보기'),
+    body: L('မီးပျက် သို့မဟုတ် လိုင်းကျလျှင်လည်း နေရာကို မှတ်ထားမည်။', 'Your place will be kept through power cuts and lost connections.', '정전되거나 연결이 끊겨도 위치를 기억합니다.'),
+  },
+]
 
 export default function HomePage() {
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
-
-  const filteredCourses = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase()
-
-    return FEATURED_COURSES.filter((course) => {
-      const matchesCategory =
-        !selectedCategory || course.category === selectedCategory
-
-      const matchesSearch =
-        !normalizedQuery ||
-        course.title.toLowerCase().includes(normalizedQuery) ||
-        course.category.toLowerCase().includes(normalizedQuery) ||
-        course.instructor.toLowerCase().includes(normalizedQuery) ||
-        course.summary.toLowerCase().includes(normalizedQuery)
-
-      return matchesCategory && matchesSearch
-    })
-  }, [searchQuery, selectedCategory])
-
-  const scrollToCourses = () => {
-    const coursesSection = document.getElementById('courses')
-    if (coursesSection) {
-      coursesSection.scrollIntoView({ behavior: 'smooth' })
-    }
-  }
-
-  const handleSelectCategory = (categoryName) => {
-    setSelectedCategory((prev) => (prev === categoryName ? '' : categoryName))
-    scrollToCourses()
-  }
-
-  const handleClearFilters = () => {
-    setSearchQuery('')
-    setSelectedCategory('')
-  }
-
+  const { t, n } = useLang()
   return (
     <>
-      <Hero
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        onSearchSubmit={scrollToCourses}
-      />
-      <FeaturedCourses
-        courses={filteredCourses}
-        selectedCategory={selectedCategory}
-        searchQuery={searchQuery}
-        onClearFilters={handleClearFilters}
-      />
-      <Categories
-        selectedCategory={selectedCategory}
-        onSelectCategory={handleSelectCategory}
-      />
-      <WhyChoose />
+      <Stage />
+
+      <section className="wrap section">
+        <h2>{t(TEXT.exams)}</h2>
+        <div className="exam-grid">
+          {EXAMS.map((exam) => (
+            <a key={exam.id} href={`#/courses?exam=${exam.id}`} className={`exam exam--${exam.id}`}>
+              <span>
+                <strong>{t(exam.name)}</strong>
+                <span className="exam__note">{t(exam.note)}</span>
+              </span>
+              <span className="exam__mark" aria-hidden="true">
+                {exam.mark}
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <StudySet />
+
+      <section className="wrap section">
+        <div className="section__intro">
+          <h2>{t(TEXT.teachers)}</h2>
+          <p>{t(TEXT.teachersBody)}</p>
+        </div>
+        <TeacherList />
+      </section>
+
+      <section className="tint">
+        <div className="wrap section">
+          <div className="section__head">
+            <h2>{t(TEXT.courses)}</h2>
+            <a className="text-link" href="#/courses">
+              {t(TEXT.all)} <Icon name="arrow" size={18} />
+            </a>
+          </div>
+          <div className="shelf" tabIndex={0} role="group" aria-label={t(TEXT.courses)}>
+            {COURSES.map((course) => (
+              <CourseCard key={course.slug} course={course} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap section try">
+        <div>
+          <h2>{t(TEXT.try)}</h2>
+          <p className="lead">{t(TEXT.tryBody)}</p>
+          <a className="button" href="#/free">
+            {t(TEXT.free)}
+          </a>
+        </div>
+        <SyllableBuilder />
+      </section>
+
+      <section className="wrap section">
+        <h2>{t(TEXT.path)}</h2>
+        <ol className="path">
+          {PATH.map(({ slug, letter }) => {
+            const course = findCourse(slug)
+            return (
+              <li key={slug}>
+                <a href={`#/course/${slug}`}>
+                  <span className="path__mark" lang="ko" aria-hidden="true">
+                    {letter}
+                  </span>
+                  <strong>{t(course.title)}</strong>
+                  <span>{t(course.summary)}</span>
+                  <span className="small">
+                    {n(countLessons(course))} {t(TEXT.lessons)}
+                  </span>
+                </a>
+              </li>
+            )
+          })}
+        </ol>
+      </section>
+
+      <section className="wrap">
+        <div className="night">
+          <h2>{t(TEXT.study)}</h2>
+          <div className="plan-grid">
+            {STUDY_PLANS.map((plan) => (
+              <div key={plan.title.en}>
+                <h3>{t(plan.title)}</h3>
+                <p>{t(plan.body)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="wrap section two-col">
+        <div>
+          <h2>{t(TEXT.guide)}</h2>
+          <ul className="link-list">
+            {EXAM_GUIDES.map((guide) => (
+              <li key={guide.id}>
+                <a href={`#/exams/${guide.id}`}>
+                  <strong>{guide.name}</strong>
+                  <span>{t(guide.about)}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p className="small">
+            {t(TEXT.checked)}: {CHECKED_ON}
+          </p>
+        </div>
+        <div>
+          <h2>{t(TEXT.safe)}</h2>
+          <RefundTable />
+        </div>
+      </section>
     </>
   )
 }

@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# Local database, uploaded files and secrets
+.data
+.env
+.vercel
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -4,4 +4,7 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // During development the API runs separately: npm run api
+  // The address must stay the same, because the API refuses requests from other sites.
+  server: { proxy: { '/api': { target: 'http://127.0.0.1:5210', changeOrigin: false } } },
 })

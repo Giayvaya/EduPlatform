@@ -1,16 +1,86 @@
-# React + Vite
+# EduPlatform
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+미얀마 학생을 위한 온라인 강의 사이트입니다. 한국어(TOPIK, EPS-TOPIK), IELTS, GED, IGCSE를 다룹니다.
 
-Currently, two official plugins are available:
+강사가 강의 영상을 보내면, 회사가 사이트에 올리고 강의 자료 PDF, 교재, 퀴즈, 핵심 요약을 만들어 함께 제공합니다.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- 한 장 요약(영어): `docs/EduPlatform-summary.pdf`
+- 제작 지시서(영어): `docs/BUILD_PROMPT.md`
 
-## React Compiler
+**공개 사이트에서는 로그인, 강사 모집, 결제가 꺼져 있습니다.** 미얀마 교육업 등록 여부를 확인하기 전에는 켜지 않습니다.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 내 컴퓨터에서 실행
 
-## Expanding the ESLint configuration
+```
+npm install
+npm run admin -- "09..." "이름"
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+두 번째 명령이 관리자 가입 링크를 만듭니다. 그다음 창을 두 개 열어 하나씩 실행하고, 링크를 열어 비밀번호를 정합니다.
+
+```
+npm run api
+npm run dev
+```
+
+데이터베이스와 올린 파일은 `.data` 폴더에 저장됩니다. 이 폴더는 GitHub에 올라가지 않습니다.
+
+## 일하는 순서
+
+1. **강사 지원**: 직원이 지원서를 검토하고 승인하면 일회용 가입 링크가 나옵니다. Telegram이나 Viber로 보냅니다.
+2. **강의 접수**: 강사가 영상과 강의 내용(대본이나 메모)을 보냅니다.
+3. **제작**: 직원이 AI로 요약, 강의 자료, 교재, 퀴즈 초안을 만듭니다. 직접 쓸 수도 있습니다.
+4. **검토**: 직원이 읽고 고친 뒤 승인합니다. 승인하지 않은 자료는 학생에게 보이지 않습니다.
+5. **공개**: 네 가지 자료와 PDF가 모두 준비되어야 공개할 수 있습니다.
+
+## 저장 공간
+
+| 무엇 | 어디에 |
+|---|---|
+| 계정, 로그인 기록 | 데이터베이스 `users`, `sessions`, `invites`, `login_attempts` |
+| 강사 지원, 약관 동의 | `applications`, `instructors` |
+| 강의 제작 | `submissions`, `materials`, `ai_runs` |
+| 공개 강의, 수강, 퀴즈 결과 | `lessons`, `enrollments`, `quiz_attempts` |
+| 원본 영상 / 공개 영상 / PDF | 파일 폴더 `raw-video` / `published-video` / `materials` |
+
+비밀번호는 되돌릴 수 없는 값(해시)으로만 저장합니다. 관리자도 볼 수 없으며, 잊어버리면 재설정 링크를 새로 만듭니다.
+표 구조는 `server/db/migrations/001_init.sql`에 있습니다. 구조를 바꿀 때는 이 파일을 고치지 말고 `002_...sql`을 추가합니다.
+
+## 설정
+
+`.env.example`에 설명이 있습니다. 실제 값은 GitHub에 올리지 않습니다.
+AI 연결에는 `ANTHROPIC_API_KEY`가 필요합니다. 연결하지 않아도 나머지 기능은 작동합니다.
+
+## 검사
+
+```
+npm run lint
+npm test
+npm run test:browser
+```
+
+`test:browser`는 `npm run dev`를 켜고 `npm run api`를 끈 상태에서 실행합니다.
+
+## 내용 고치기
+
+| 고칠 것 | 파일 |
+|---|---|
+| 강좌, 강의 목차 | `src/data/courses.js` |
+| 시험 정보, 선생님, 환불, 자주 묻는 질문, 수준 확인 문제 | `src/data/info.js` |
+| 홈 홍보 화면 | `src/components/Stage.jsx` |
+| 오류 문구 | `src/lib/errors.js` |
+| 화면 문구 | 각 화면 파일의 `TEXT` |
+| 색과 배치 | `src/index.css`, `src/pages/home.css`, `src/account/account.css` |
+
+문구는 `L('미얀마어', '영어', '한국어')` 순서로 적습니다. 기본 언어는 미얀마어이고, 한국어는 운영자 검토용입니다.
+강좌를 추가하면 데이터베이스의 `courses` 표에도 같은 `slug`로 추가합니다.
+
+## 공개 전에 할 일
+
+- 미얀마어 문구를 원어민이 검수합니다.
+- 교육업 등록, 개인정보, 강사 약관, 환불 규정을 미얀마 변호사에게 확인합니다.
+- 운영용 데이터베이스와 영상 저장 서비스를 정합니다. 지금 영상과 PDF는 서버 컴퓨터의 디스크에 저장되므로 Vercel에서는 업로드가 작동하지 않습니다.
+- 데이터베이스 백업과 복구를 시험합니다.
+- 시험 정보를 공식 사이트와 다시 비교하고 `CHECKED_ON` 날짜를 바꿉니다.
+- 학생 수, 평점, 합격률은 실제 기록이 생기기 전에는 넣지 않습니다.
+- `index.html`의 `noindex` 줄을 지웁니다.

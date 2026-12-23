@@ -1,0 +1,98 @@
+import { useState } from 'react'
+import { useAction } from '../lib/account'
+import { errorText } from '../lib/errors'
+import { L, useLang } from '../lib/lang'
+
+const TEXT = {
+  wait: L('ခဏစောင့်ပါ…', 'Please wait…', '잠시만 기다리세요…'),
+  loading: L('ဖွင့်နေသည်…', 'Loading…', '불러오는 중…'),
+  copy: L('လင့်ခ်ကူးရန်', 'Copy link', '링크 복사'),
+  copied: L('ကူးပြီးပါပြီ', 'Copied', '복사됨'),
+  link: L(
+    'ဤလင့်ခ်ကို Telegram သို့မဟုတ် Viber ဖြင့် ထိုသူထံသာ ပို့ပါ။ တစ်ကြိမ်သာ သုံးနိုင်ပြီး ၇ ရက်အတွင်း သက်တမ်းကုန်မည်။',
+    'Send this link only to that person, by Telegram or Viber. It works once and expires in 7 days.',
+    '이 링크를 본인에게만 Telegram이나 Viber로 보내세요. 한 번만 쓸 수 있고 7일 뒤 만료됩니다.',
+  ),
+}
+
+export function ErrorNote({ error }) {
+  const { t } = useLang()
+  return error ? (
+    <p className="error-note" role="alert">
+      {t(errorText(error))}
+    </p>
+  ) : null
+}
+
+/** Shows loading and errors, then the content. */
+export function Loaded({ from, children }) {
+  const { t } = useLang()
+  if (from.error) return <ErrorNote error={from.error} />
+  if (!from.data) return <p role="status">{t(TEXT.loading)}</p>
+  return children(from.data)
+}
+
+/** A form that calls `onSend(values)` and shows progress and errors. */
+export function Form({ onSend, submit, children, className = '' }) {
+  const { t } = useLang()
+  const { busy, error, run } = useAction(onSend)
+  return (
+    <form
+      className={`form ${className}`}
+      onSubmit={(event) => {
+        event.preventDefault()
+        run(Object.fromEntries(new FormData(event.currentTarget)), event.currentTarget)
+      }}
+    >
+      {children}
+      <ErrorNote error={error} />
+      <button className="button" disabled={busy}>
+        {t(busy ? TEXT.wait : submit)}
+      </button>
+    </form>
+  )
+}
+
+export function Field({ label, hint, children }) {
+  const { t } = useLang()
+  return (
+    <label className="form__field">
+      <span className="form__label">{t(label)}</span>
+      {children}
+      {hint && <span className="small">{t(hint)}</span>}
+    </label>
+  )
+}
+
+export function Action({ label, onRun, plain = false }) {
+  const { t } = useLang()
+  const { busy, error, run } = useAction(onRun)
+  return (
+    <span className="action">
+      <button type="button" className={plain ? 'button button--quiet' : 'button'} disabled={busy} onClick={() => run()}>
+        {t(busy ? TEXT.wait : label)}
+      </button>
+      <ErrorNote error={error} />
+    </span>
+  )
+}
+
+/** The one-time link, shown once. The server keeps only its hash. */
+export function InviteLink({ token }) {
+  const { t } = useLang()
+  const [copied, setCopied] = useState(false)
+  const link = `${window.location.origin}/#/join/${token}`
+  return (
+    <div className="invite-link" role="status">
+      <p>{t(TEXT.link)}</p>
+      <code>{link}</code>
+      <button
+        type="button"
+        className="button button--quiet"
+        onClick={() => navigator.clipboard.writeText(link).then(() => setCopied(true), () => {})}
+      >
+        {t(copied ? TEXT.copied : TEXT.copy)}
+      </button>
+    </div>
+  )
+}

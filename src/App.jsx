@@ -1,55 +1,70 @@
-import { useEffect, useState } from 'react'
-import Navbar from './components/Navbar'
+import { Suspense, lazy, useEffect } from 'react'
+import BottomNav from './components/BottomNav'
 import Footer from './components/Footer'
-import HomePage from './pages/HomePage'
+import Header from './components/Header'
+import { ACCOUNTS } from './lib/account'
+import { L, useLang } from './lib/lang'
+import { useRoute } from './lib/route'
+import CourseDetailPage from './pages/CourseDetailPage'
 import CoursesPage from './pages/CoursesPage'
-import './App.css'
+import ExamGuidePage from './pages/ExamGuidePage'
+import FreeLessonPage from './pages/FreeLessonPage'
+import HelpPage from './pages/HelpPage'
+import HomePage from './pages/HomePage'
+import LevelTestPage from './pages/LevelTestPage'
+import TeachersPage from './pages/TeachersPage'
 
-function getPageFromHash() {
-  return window.location.hash === '#/courses' ? 'courses' : 'home'
+const AccountPages = lazy(() => import('./account'))
+const ACCOUNT_PAGES = ['login', 'join', 'apply', 'learn', 'lesson', 'studio', 'staff', 'work']
+
+const PAGES = {
+  home: HomePage,
+  courses: CoursesPage,
+  course: CourseDetailPage,
+  teachers: TeachersPage,
+  free: FreeLessonPage,
+  'level-test': LevelTestPage,
+  exams: ExamGuidePage,
+  help: HelpPage,
+  ...(ACCOUNTS && Object.fromEntries(ACCOUNT_PAGES.map((name) => [name, AccountPages]))),
 }
 
+const NOTICE = L(
+  'စမ်းသပ်ပုံစံ ဖြစ်ပါသည်။ ကျောင်းသားခေါ်ယူခြင်း၊ ငွေလက်ခံခြင်း မပြုလုပ်သေးပါ။',
+  'Preview site. We are not recruiting students or taking payments yet.',
+  '시안 사이트입니다. 아직 학생 모집과 결제를 하지 않습니다.',
+)
+const SKIP = L('အဓိကအကြောင်းအရာသို့', 'Skip to content', '본문으로 이동')
+
 export default function App() {
-  const [currentPage, setCurrentPage] = useState(getPageFromHash)
+  const route = useRoute()
+  const { t } = useLang()
+  const Page = PAGES[route.page] ?? HomePage
 
-  // Keep page state synced with browser back/forward navigation
   useEffect(() => {
-    const handleHashChange = () => {
-      setCurrentPage(getPageFromHash())
-    }
-
-    window.addEventListener('hashchange', handleHashChange)
-    return () => window.removeEventListener('hashchange', handleHashChange)
-  }, [])
-
-  const handleNavigate = (page, sectionId = null) => {
-    const targetHash = page === 'courses' ? '#/courses' : '#/'
-
-    if (window.location.hash !== targetHash) {
-      window.location.hash = targetHash
-    }
-    setCurrentPage(page)
-
-    if (page === 'home' && sectionId) {
-      // Wait for HomePage to render before scrolling to the section
-      setTimeout(() => {
-        const targetElement = document.getElementById(sectionId)
-        if (targetElement) {
-          targetElement.scrollIntoView({ behavior: 'smooth' })
-        }
-      }, 40)
-    } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
-  }
+    // The exam guide scrolls to the chosen exam by itself.
+    if (route.page === 'exams' && route.id) return
+    window.scrollTo(0, 0)
+  }, [route.page, route.id])
 
   return (
-    <div className="app">
-      <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
-      <main className="app__main">
-        {currentPage === 'courses' ? <CoursesPage /> : <HomePage />}
+    <>
+      <button
+        type="button"
+        className="skip-link"
+        onClick={() => document.getElementById('main')?.focus()}
+      >
+        {t(SKIP)}
+      </button>
+      <p className="notice">{t(NOTICE)}</p>
+      <Header route={route} />
+      <main id="main" tabIndex={-1}>
+        <Suspense fallback={<div className="wrap page" />}>
+          <Page key={`${route.page}/${route.id ?? ''}`} route={route} />
+        </Suspense>
       </main>
-      <Footer onNavigate={handleNavigate} />
-    </div>
+      <Footer />
+      <BottomNav route={route} />
+    </>
   )
 }
