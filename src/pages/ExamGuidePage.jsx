@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import ExamArt from '../components/ExamArt'
 import Icon from '../components/Icons'
 import { CHECKED_ON, EXAM_GUIDES } from '../data/info'
 import { L, useLang } from '../lib/lang'
@@ -30,10 +31,11 @@ export default function ExamGuidePage({ route }) {
         {t(TEXT.checked)}: {CHECKED_ON}
       </p>
       {EXAM_GUIDES.map((guide) => (
-        <section key={guide.id} id={`guide-${guide.id}`} className="guide">
+        <section key={guide.id} id={`guide-${guide.id}`} className={`guide tone-${guide.exam}`}>
           <div>
             <h2>{guide.name}</h2>
             <p>{t(guide.about)}</p>
+            <ExamArt exam={guide.exam} letter={guide.id === 'eps' ? '일' : undefined} />
           </div>
           <div>
             <ul className="facts">

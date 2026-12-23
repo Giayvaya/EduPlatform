@@ -1,3 +1,4 @@
+import ExamArt from '../components/ExamArt'
 import Icon from '../components/Icons'
 import RefundTable from '../components/RefundTable'
 import {
@@ -19,6 +20,7 @@ const TEXT = {
   count: L('ခု', 'planned', '강 예정'),
   length: L('တစ်ခုလျှင်', 'Each lesson', '강의당 길이'),
   minutes: L('မိနစ်ခန့်', 'min approx.', '분 내외'),
+  minute: L('မိနစ်', 'min', '분'),
   taught: L('ရှင်းပြမည့်ဘာသာ', 'Taught in', '설명 언어'),
   burmese: L('မြန်မာ', 'Burmese', '미얀마어'),
   period: L('ကြည့်ရှုနိုင်သည့်ကာလ', 'Access period', '수강 기간'),
@@ -66,6 +68,7 @@ export default function CourseDetailPage({ route }) {
     )
   }
 
+  const lessons = course.units.flatMap((unit) => unit.lessons)
   const guideId = GUIDE_BY_COURSE[course.slug] ?? course.exam
   const guide = EXAM_GUIDES.find((item) => item.id === guideId)
   const facts = [
@@ -79,13 +82,17 @@ export default function CourseDetailPage({ route }) {
   ]
 
   return (
-    <div className="wrap page detail">
+    <div className={`wrap page detail tone-${course.exam}`}>
       <div className="detail__intro">
-        <a className="text-link" href={`#/courses?exam=${course.exam}`}>
-          {t(findExam(course.exam).name)}
-        </a>
-        <h1>{t(course.title)}</h1>
-        <p className="lead">{t(course.summary)}</p>
+        <div>
+          <a className="text-link" href={`#/courses?exam=${course.exam}`}>
+            <Icon name="back" size={18} />
+            {t(findExam(course.exam).name)}
+          </a>
+          <h1>{t(course.title)}</h1>
+          <p className="lead">{t(course.summary)}</p>
+        </div>
+        <ExamArt exam={course.exam} letter={course.letter} />
       </div>
 
       <aside className="summary">
@@ -109,11 +116,15 @@ export default function CourseDetailPage({ route }) {
       <div className="detail__body">
         <section className="fit">
           <div>
-            <h2>{t(TEXT.fit)}</h2>
+            <h2>
+              <Icon name="check" /> {t(TEXT.fit)}
+            </h2>
             <p>{t(course.goodFor)}</p>
           </div>
           <div>
-            <h2>{t(TEXT.notFit)}</h2>
+            <h2>
+              <Icon name="close" /> {t(TEXT.notFit)}
+            </h2>
             <p>{t(course.notFor)}</p>
           </div>
         </section>
@@ -129,7 +140,11 @@ export default function CourseDetailPage({ route }) {
               <ol>
                 {unit.lessons.map((item) => (
                   <li key={item.title.en}>
+                    <b aria-hidden="true">{n(lessons.indexOf(item) + 1)}</b>
                     <span>{t(item.title)}</span>
+                    <small>
+                      {n(LESSON_MINUTES)} {t(TEXT.minute)}
+                    </small>
                     {item.preview && <em>{t(TEXT.preview)}</em>}
                   </li>
                 ))}
@@ -138,7 +153,7 @@ export default function CourseDetailPage({ route }) {
           ))}
         </section>
 
-        <section>
+        <section className="surface">
           <h2>{t(TEXT.teacher)}</h2>
           <p>{t(TEXT.teacherBody)}</p>
         </section>

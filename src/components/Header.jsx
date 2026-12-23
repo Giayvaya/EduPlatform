@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ACCOUNTS, homeOf, useSession } from '../lib/account'
 import { L, LANGUAGES, useLang } from '../lib/lang'
 import Icon from './Icons'
+import Logo from './Logo'
 
 const LINKS = [
   { href: '#/courses?exam=korean', label: L('ကိုရီးယားဘာသာ', 'Korean', '한국어') },
@@ -9,9 +10,9 @@ const LINKS = [
   { href: '#/courses?exam=ged', label: L('GED', 'GED', 'GED') },
   { href: '#/courses?exam=igcse', label: L('IGCSE', 'IGCSE', 'IGCSE') },
   { href: '#/teachers', label: L('ဆရာများ', 'Teachers', '선생님') },
-  { href: '#/free', label: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의') },
   { href: '#/exams', label: L('စာမေးပွဲလမ်းညွှန်', 'Exam guide', '시험 안내') },
   { href: '#/help', label: L('အကူအညီ', 'Help', '도움말') },
+  { href: '#/free', label: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의'), className: 'menu__free' },
 ]
 
 const TEXT = {
@@ -40,7 +41,7 @@ export default function Header({ route }) {
     <header className="header">
       <div className="wrap header__bar">
         <a href="#/" className="brand">
-          EduPlatform
+          <Logo />
         </a>
         <label className="lang">
           <span className="sr-only">{t(TEXT.language)}</span>
@@ -71,6 +72,7 @@ export default function Header({ route }) {
             <a
               key={link.href}
               href={link.href}
+              className={link.className}
               aria-current={route.hash === link.href ? 'page' : undefined}
               onClick={() => setOpenedAt(null)}
             >

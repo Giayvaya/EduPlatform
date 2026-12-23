@@ -55,6 +55,7 @@ export const COURSES = [
     exam: 'korean',
     level: 'beginner',
     code: 'KOR',
+    letter: 'ㄱ',
     first: true,
     title: L('ကိုရီးယားစာ အခြေခံ', 'Korean Basics', '한국어 기초'),
     summary: L(
@@ -98,6 +99,7 @@ export const COURSES = [
     exam: 'korean',
     level: 'beginner',
     code: 'TOPIK I',
+    letter: '가',
     title: L('TOPIK I ပြင်ဆင်ရေး', 'TOPIK I Preparation', 'TOPIK I 대비'),
     summary: L(
       'TOPIK အဆင့် ၁–၂ အတွက် နားထောင်ခြင်းနှင့် ဖတ်ခြင်းကို လေ့ကျင့်မည့် သင်တန်း။',
@@ -136,6 +138,7 @@ export const COURSES = [
     exam: 'korean',
     level: 'beginner',
     code: 'EPS',
+    letter: '일',
     title: L('EPS-TOPIK ပြင်ဆင်ရေး', 'EPS-TOPIK Preparation', 'EPS-TOPIK 대비'),
     summary: L(
       'EPS-TOPIK ၏ ဖတ်ခြင်းနှင့် နားထောင်ခြင်း မေးခွန်းပုံစံများကို လေ့လာမည့် သင်တန်း။',

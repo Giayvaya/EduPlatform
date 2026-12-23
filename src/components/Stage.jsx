@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
 import { L, useLang } from '../lib/lang'
+import Icon from './Icons'
+import { Paper, Player, QuizCard } from './LessonArt'
 
 const TEXT = {
   title: L(
@@ -23,13 +25,21 @@ const TEXT = {
   setBody: L('ဗီဒီယို၊ စာရွက်၊ လေ့ကျင့်ခန်းစာအုပ်၊ ဉာဏ်စမ်းနှင့် အနှစ်ချုပ်။', 'Video, handout, workbook, quiz and summary.', '영상, 강의 자료, 교재, 퀴즈, 핵심 요약을 함께 준비합니다.'),
   set: L('ဘာပါသလဲ ကြည့်ရန်', 'See what is included', '구성 보기'),
   tabs: L('အဓိက အကြောင်းအရာများ', 'Highlights', '주요 소식'),
+  previous: L('ယခင်', 'Previous', '이전'),
+  next: L('နောက်တစ်ခု', 'Next', '다음'),
 }
 
+const FACTS = [
+  { icon: 'clock', text: L('၁၀ မိနစ်ခန့် သင်ခန်းစာတို', 'Lessons of about 10 minutes', '10분 안팎의 강의') },
+  { icon: 'speech', text: L('မြန်မာလို ရှင်းပြ', 'Explained in Burmese', '미얀마어 설명') },
+  { icon: 'layers', text: L('လေ့လာစရာ ငါးမျိုး', 'Five study materials', '학습 자료 다섯 가지') },
+]
+
 const SLIDES = [
-  { id: 'main', tab: L('သင်တန်းများ', 'Courses', '강좌 소개'), title: TEXT.title, body: TEXT.intro, link: TEXT.courses, href: '#/courses', art: <Syllable /> },
-  { id: 'free', tab: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의'), title: TEXT.freeTitle, body: TEXT.freeBody, link: TEXT.free, href: '#/free', art: <Lecture /> },
-  { id: 'test', tab: L('အဆင့်စစ်ခြင်း', 'Level check', '수준 확인'), title: TEXT.testTitle, body: TEXT.testBody, link: TEXT.test, href: '#/level-test', art: <Answers /> },
-  { id: 'set', tab: L('လေ့လာရေးအစုံ', 'Study set', '학습 세트'), title: TEXT.setTitle, body: TEXT.setBody, link: TEXT.set, scrollTo: 'study-set', art: <Sheets /> },
+  { id: 'main', tab: L('သင်တန်းများ', 'Courses', '강좌 소개'), title: TEXT.title, body: TEXT.intro, link: TEXT.courses, href: '#/courses', facts: FACTS, art: <Syllable /> },
+  { id: 'free', tab: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의'), title: TEXT.freeTitle, body: TEXT.freeBody, link: TEXT.free, href: '#/free', art: <Player /> },
+  { id: 'test', tab: L('အဆင့်စစ်ခြင်း', 'Level check', '수준 확인'), title: TEXT.testTitle, body: TEXT.testBody, link: TEXT.test, href: '#/level-test', art: <QuizCard /> },
+  { id: 'set', tab: L('လေ့လာရေးအစုံ', 'Study set', '학습 세트'), title: TEXT.setTitle, body: TEXT.setBody, link: TEXT.set, scrollTo: 'study-set', art: <Papers /> },
 ]
 
 /** The promotional stage. It moves only when the visitor moves it. */
@@ -55,14 +65,32 @@ export default function Stage() {
               <div className="slide__text">
                 <Title>{t(slide.title)}</Title>
                 <p>{t(slide.body)}</p>
-                {slide.scrollTo ? (
-                  <button type="button" className="button" onClick={() => document.getElementById(slide.scrollTo).scrollIntoView()}>
-                    {t(slide.link)}
-                  </button>
-                ) : (
-                  <a className="button" href={slide.href}>
-                    {t(slide.link)}
-                  </a>
+                <div className="slide__actions">
+                  {slide.scrollTo ? (
+                    <button type="button" className="button" onClick={() => document.getElementById(slide.scrollTo).scrollIntoView()}>
+                      {t(slide.link)}
+                    </button>
+                  ) : (
+                    <a className="button" href={slide.href}>
+                      {t(slide.link)}
+                    </a>
+                  )}
+                  {index === 0 && (
+                    <a className="button button--ghost" href="#/free">
+                      <Icon name="play" size={18} />
+                      {t(SLIDES[1].tab)}
+                    </a>
+                  )}
+                </div>
+                {slide.facts && (
+                  <ul className="slide__facts">
+                    {slide.facts.map((fact) => (
+                      <li key={fact.icon}>
+                        <Icon name={fact.icon} size={20} />
+                        {t(fact.text)}
+                      </li>
+                    ))}
+                  </ul>
                 )}
               </div>
               <div className="slide__art" aria-hidden="true">
@@ -72,57 +100,70 @@ export default function Stage() {
           )
         })}
       </div>
-      <div className="stage__tabs">
-        {SLIDES.map((slide, index) => (
-          <button key={slide.id} type="button" aria-pressed={index === current} onClick={() => show(index)}>
-            {t(slide.tab)}
-          </button>
-        ))}
+      <div className="stage__bar">
+        <button type="button" className="stage__arrow" aria-label={t(TEXT.previous)} disabled={current === 0} onClick={() => show(current - 1)}>
+          <Icon name="back" />
+        </button>
+        <div className="stage__tabs">
+          {SLIDES.map((slide, index) => (
+            <button key={slide.id} type="button" aria-pressed={index === current} onClick={() => show(index)}>
+              {t(slide.tab)}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="stage__arrow" aria-label={t(TEXT.next)} disabled={current === SLIDES.length - 1} onClick={() => show(current + 1)}>
+          <Icon name="arrow" />
+        </button>
       </div>
     </section>
   )
 }
 
+// Each letter with a rough Burmese guide to its sound.
+const SOUNDS = [
+  { kind: 'initial', letter: 'ㅎ', my: 'ဟ' },
+  { kind: 'vowel', letter: 'ㅏ', my: 'အာ' },
+  { kind: 'final', letter: 'ㄴ', my: 'န်' },
+]
+
+/** 한, drawn as its three letters. They slide together once when the page opens. */
 function Syllable() {
   return (
-    <div className="art-syllable" lang="ko">
-      <span className="art-syllable__whole">한</span>
-      <span className="art-syllable__parts">
-        <i>ㅎ</i>
-        <i>ㅏ</i>
-        <i>ㄴ</i>
-      </span>
+    <div className="syllable">
+      <svg viewBox="0 0 400 400">
+        <g className="syllable__paper">
+          <rect x="2" y="2" width="396" height="396" rx="28" />
+          <path d="M200 16V384M16 200H384" strokeDasharray="8 10" />
+        </g>
+        <g className="syllable__initial">
+          <rect x="112" y="38" width="76" height="30" rx="5" />
+          <rect x="48" y="84" width="204" height="32" rx="5" />
+          <circle cx="150" cy="176" r="40" />
+        </g>
+        <g className="syllable__vowel">
+          <rect x="280" y="36" width="36" height="214" rx="5" />
+          <rect x="310" y="122" width="54" height="34" rx="5" />
+        </g>
+        <path className="syllable__final" d="M96 270Q96 265 101 265H127Q132 265 132 270V326H319Q324 326 324 331V355Q324 360 319 360H101Q96 360 96 355Z" />
+      </svg>
+      <ul className="syllable__key" lang="ko">
+        {SOUNDS.map((sound) => (
+          <li key={sound.kind}>
+            <b className={`jamo jamo--${sound.kind}`}>{sound.letter}</b>
+            <span lang="my">{sound.my}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }
 
-function Lecture() {
+function Papers() {
   return (
-    <div className="art-lecture">
-      <span lang="ko">가 나 다</span>
-      <b />
-    </div>
-  )
-}
-
-function Answers() {
-  return (
-    <div className="art-answers" lang="ko">
-      {['너', '나', '노', '누'].map((letter) => (
-        <span key={letter} className={letter === '나' ? 'is-picked' : undefined}>
-          {letter}
-        </span>
-      ))}
-    </div>
-  )
-}
-
-function Sheets() {
-  return (
-    <div className="art-sheets">
-      <i />
-      <i />
-      <i />
+    <div className="papers">
+      <Paper kind="handout" />
+      <Paper kind="workbook" />
+      <Paper kind="summary" />
     </div>
   )
 }

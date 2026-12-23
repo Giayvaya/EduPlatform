@@ -1,4 +1,6 @@
+import { EXAMS } from '../data/courses'
 import { L, useLang } from '../lib/lang'
+import Logo from './Logo'
 
 const TEXT = {
   noJobs: L(
@@ -8,6 +10,28 @@ const TEXT = {
   ),
   pending: L('ပြင်ဆင်ဆဲ', 'In preparation', '준비 중'),
 }
+
+const GROUPS = [
+  {
+    title: L('သင်တန်းများ', 'Courses', '강좌'),
+    links: EXAMS.map((exam) => ({ href: `#/courses?exam=${exam.id}`, label: exam.name })),
+  },
+  {
+    title: L('လေ့လာရန်', 'Study', '공부하기'),
+    links: [
+      { href: '#/free', label: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의') },
+      { href: '#/level-test', label: L('အဆင့်စစ်ခြင်း', 'Level check', '수준 확인') },
+      { href: '#/exams', label: L('စာမေးပွဲလမ်းညွှန်', 'Exam guide', '시험 안내') },
+    ],
+  },
+  {
+    title: L('EduPlatform အကြောင်း', 'About', '안내'),
+    links: [
+      { href: '#/teachers', label: L('ဆရာများ', 'Teachers', '선생님') },
+      { href: '#/help', label: L('အကူအညီ', 'Help', '도움말') },
+    ],
+  },
+]
 
 // Fill these in only with real, registered details.
 const DETAILS = [
@@ -21,10 +45,26 @@ export default function Footer() {
   const { t } = useLang()
   return (
     <footer className="footer">
-      <div className="wrap footer__grid">
-        <div>
-          <p className="brand">EduPlatform</p>
-          <p className="footer__promise">{t(TEXT.noJobs)}</p>
+      <div className="wrap">
+        <div className="footer__grid">
+          <div className="footer__about">
+            <p className="brand">
+              <Logo />
+            </p>
+            <p className="footer__promise">{t(TEXT.noJobs)}</p>
+          </div>
+          {GROUPS.map((group) => (
+            <nav key={group.title.en} aria-label={t(group.title)}>
+              <p className="footer__title">{t(group.title)}</p>
+              <ul>
+                {group.links.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href}>{t(link.label)}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
         </div>
         <dl className="footer__details">
           {DETAILS.map((label) => (

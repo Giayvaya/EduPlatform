@@ -30,10 +30,10 @@ const TEXT = {
   none: L('မပါ', 'None', '없음'),
 }
 
-function Row({ label, items, value, onPick }) {
+function Row({ part, label, items, value, onPick }) {
   const { t } = useLang()
   return (
-    <div className="builder__row" role="group" aria-label={t(label)}>
+    <div className={`builder__row builder__row--${part}`} role="group" aria-label={t(label)}>
       <span className="builder__label">{t(label)}</span>
       <div className="builder__keys">
         {items.map((item, position) => (
@@ -85,9 +85,9 @@ export default function SyllableBuilder() {
           {final.roman}
         </span>
       </p>
-      <Row label={TEXT.initial} items={INITIALS} value={picked[0]} onPick={pick(0)} />
-      <Row label={TEXT.vowel} items={VOWELS} value={picked[1]} onPick={pick(1)} />
-      <Row label={TEXT.final} items={FINALS} value={picked[2]} onPick={pick(2)} />
+      <Row part="initial" label={TEXT.initial} items={INITIALS} value={picked[0]} onPick={pick(0)} />
+      <Row part="vowel" label={TEXT.vowel} items={VOWELS} value={picked[1]} onPick={pick(1)} />
+      <Row part="final" label={TEXT.final} items={FINALS} value={picked[2]} onPick={pick(2)} />
     </section>
   )
 }

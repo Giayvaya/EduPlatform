@@ -1,3 +1,4 @@
+import { Equation } from '../components/LessonArt'
 import SyllableBuilder from '../components/SyllableBuilder'
 import { L, useLang } from '../lib/lang'
 
@@ -53,10 +54,7 @@ export default function FreeLessonPage() {
             <li key={step.title.en}>
               <h2>{t(step.title)}</h2>
               <p>{t(step.body)}</p>
-              <p className="equation" lang="ko">
-                <span>{step.parts[0]}</span> + <span>{step.parts[1]}</span> ={' '}
-                <strong>{step.parts[2]}</strong>
-              </p>
+              <Equation parts={step.parts.slice(0, 2)} result={step.parts[2]} />
             </li>
           ))}
         </ol>

@@ -5,7 +5,7 @@
 강사가 강의 영상을 보내면, 회사가 사이트에 올리고 강의 자료 PDF, 교재, 퀴즈, 핵심 요약을 만들어 함께 제공합니다.
 
 - 한 장 요약(영어): `docs/EduPlatform-summary.pdf`
-- 제작 지시서(영어): `docs/BUILD_PROMPT.md`
+- 제작 지시서(영어): `docs/BUILD_PROMPT.md`, 화면 디자인은 `docs/FRONTEND_PROMPT.md`
 
 **공개 사이트에서는 로그인, 강사 모집, 결제가 꺼져 있습니다.** 미얀마 교육업 등록 여부를 확인하기 전에는 켜지 않습니다.
 

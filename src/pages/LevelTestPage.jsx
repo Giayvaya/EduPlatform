@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import CourseCard from '../components/CourseCard'
+import Icon from '../components/Icons'
 import { findCourse } from '../data/courses'
 import { LEVEL_TEST } from '../data/info'
 import { L, useLang } from '../lib/lang'
@@ -36,10 +37,22 @@ export default function LevelTestPage() {
     const course = findCourse(score >= PASS_BASICS ? 'topik-1' : 'korean-basics')
     return (
       <div className="wrap page quiz">
-        <h1>
-          {t(TEXT.score)}: {n(score)} / {n(total)}
-        </h1>
-        <p className="lead">{t(TEXT.note)}</p>
+        <div className="result">
+          <h1>
+            {t(TEXT.score)}: {n(score)} / {n(total)}
+          </h1>
+          <p className="result__marks" aria-hidden="true">
+            {LEVEL_TEST.map((item, i) => {
+              const right = answers[i] === item.answer
+              return (
+                <span key={item.q.en} className={right ? undefined : 'is-wrong'}>
+                  <Icon name={right ? 'check' : 'close'} size={18} />
+                </span>
+              )
+            })}
+          </p>
+          <p className="lead">{t(TEXT.note)}</p>
+        </div>
         <h2>{t(TEXT.suggest)}</h2>
         <CourseCard course={course} />
         <button type="button" className="button button--plain" onClick={() => setAnswers([])}>
@@ -65,6 +78,7 @@ export default function LevelTestPage() {
       <div className="options" key={answers.length}>
         {current.options.map((option, i) => (
           <button key={option.en ?? option} type="button" onClick={() => choose(i)}>
+            <b aria-hidden="true">{n(i + 1)}</b>
             {t(option)}
           </button>
         ))}

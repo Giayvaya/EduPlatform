@@ -16,7 +16,7 @@ const SITE = process.argv[2] ?? 'http://127.0.0.1:5173'
 const OUT = path.resolve(process.argv[3] ?? '.data/screenshots')
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const LANGS = ['my', 'en', 'ko']
-const WIDTHS = [320, 360, 768, 1280]
+const WIDTHS = [320, 360, 768, 1200, 1280]
 const PUBLIC = ['', 'courses', 'courses?exam=ielts', 'course/korean-basics', 'course/ged-math', 'teachers', 'free', 'level-test', 'exams', 'exams/ged', 'help', 'course/unknown']
 
 mkdirSync(OUT, { recursive: true })
@@ -64,6 +64,8 @@ async function inspect(page, lang, name) {
       const problems = []
       const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth
       if (wide > 0) problems.push(`scrolls sideways by ${wide}px`)
+      const header = document.querySelector('.header').offsetHeight
+      if (innerWidth >= 1200 && header > 90) problems.push(`menu takes two rows: ${header}px`)
       const headings = [...document.querySelectorAll('h1')].filter((item) => item.checkVisibility())
       if (headings.length !== 1) problems.push(`${headings.length} h1`)
       if (document.documentElement.lang !== code) problems.push('wrong page language')
