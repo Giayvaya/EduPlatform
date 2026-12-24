@@ -48,7 +48,7 @@ function loadStoredArray(storageKey, fallback) {
   }
 }
 
-export default function StudentDashboard({ onBackToHome }) {
+export default function StudentDashboard({ onBackToHome, onOpenClassroom }) {
   const [activeTab, setActiveTab] = useState('dashboard')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeCourseId, setActiveCourseId] = useState(null)
@@ -166,6 +166,18 @@ export default function StudentDashboard({ onBackToHome }) {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const handleContinueInClassroom = (course) => {
+    if (!onOpenClassroom) {
+      setActiveCourseId(course.id)
+      return
+    }
+    const nextLesson =
+      course.lessons.find(
+        (lesson) => !completedLessonIds.includes(lesson.id),
+      ) || course.lessons[0]
+    onOpenClassroom(course.id, nextLesson?.id || null)
+  }
+
   return (
     <div className="student-dashboard">
       <DashboardSidebar
@@ -196,7 +208,7 @@ export default function StudentDashboard({ onBackToHome }) {
 
               <ContinueLearning
                 courses={coursesWithProgress}
-                onContinueCourse={(course) => setActiveCourseId(course.id)}
+                onContinueCourse={handleContinueInClassroom}
               />
 
               <MyCoursesSection
@@ -248,6 +260,7 @@ export default function StudentDashboard({ onBackToHome }) {
         course={activeCourse}
         completedLessonIds={completedLessonIds}
         onToggleLesson={handleToggleLesson}
+        onOpenClassroom={handleContinueInClassroom}
         onClose={() => setActiveCourseId(null)}
       />
     </div>

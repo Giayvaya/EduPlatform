@@ -7,6 +7,7 @@ export default function CourseLessonModal({
   course,
   completedLessonIds,
   onToggleLesson,
+  onOpenClassroom,
   onClose,
 }) {
   useEffect(() => {
@@ -120,10 +121,22 @@ export default function CourseLessonModal({
           })}
         </ul>
 
-        <div className="lesson-modal__footer">
-          <button type="button" className="btn btn-primary" onClick={onClose}>
-            Done
+        <div className="lesson-modal__footer" style={{ gap: '10px' }}>
+          <button type="button" className="btn btn-secondary" onClick={onClose}>
+            Close
           </button>
+          {onOpenClassroom && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                onClose()
+                onOpenClassroom(course)
+              }}
+            >
+              Enter Online Classroom
+            </button>
+          )}
         </div>
       </div>
     </div>

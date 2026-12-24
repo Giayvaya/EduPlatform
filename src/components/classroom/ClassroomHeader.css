@@ -1,0 +1,139 @@
+.classroom-header {
+  background-color: var(--cls-navy);
+  color: var(--cls-white);
+  padding: 24px 0 28px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.classroom-header__inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px;
+}
+
+.classroom-header__left {
+  max-width: 760px;
+}
+
+.classroom-header__back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(220, 232, 245, 0.3);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--cls-white);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.classroom-header__back-btn:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(220, 232, 245, 0.55);
+}
+
+.classroom-header__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.classroom-header__category {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--cls-navy);
+  background-color: var(--cls-powder-blue);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.classroom-header__code {
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: rgba(220, 232, 245, 0.88);
+}
+
+.classroom-header__demo {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--cls-navy);
+  background-color: var(--cls-peach);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.classroom-header__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  font-weight: 700;
+  color: var(--cls-white);
+  margin-bottom: 6px;
+  line-height: 1.25;
+}
+
+.classroom-header__instructor {
+  font-size: 0.9rem;
+  color: rgba(220, 232, 245, 0.86);
+}
+
+.classroom-header__instructor strong {
+  color: var(--cls-white);
+}
+
+/* Header Progress Card */
+.classroom-header__progress-card {
+  width: 280px;
+  flex-shrink: 0;
+  background-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(220, 232, 245, 0.22);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+}
+
+.classroom-header__progress-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.classroom-header__progress-label {
+  font-size: 0.82rem;
+  color: rgba(220, 232, 245, 0.9);
+}
+
+.classroom-header__progress-pct {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cls-white);
+}
+
+.classroom-header__progress-count {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: rgba(220, 232, 245, 0.82);
+}
+
+@media (max-width: 900px) {
+  .classroom-header__inner {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 18px;
+  }
+
+  .classroom-header__progress-card {
+    width: 100%;
+  }
+}

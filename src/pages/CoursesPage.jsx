@@ -6,7 +6,7 @@ import { InfoIcon } from '../components/Icons'
 import { DEMO_COURSES } from '../data/coursesData'
 import './CoursesPage.css'
 
-export default function CoursesPage() {
+export default function CoursesPage({ onOpenClassroom }) {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedDifficulty, setSelectedDifficulty] = useState('')
@@ -133,6 +133,7 @@ export default function CoursesPage() {
       <CoursePreviewModal
         course={previewCourse}
         onClose={() => setPreviewCourse(null)}
+        onOpenClassroom={onOpenClassroom}
       />
     </div>
   )

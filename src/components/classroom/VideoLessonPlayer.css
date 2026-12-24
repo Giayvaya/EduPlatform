@@ -1,0 +1,157 @@
+.video-player-card {
+  background-color: var(--cls-white);
+  border: 1px solid var(--cls-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 22px;
+}
+
+.video-player-card__topbar {
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  background-color: var(--cls-white);
+}
+
+.video-player-card__chapter {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 3px;
+}
+
+.video-player-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--cls-navy);
+}
+
+.video-player-card__duration-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cls-navy);
+  background-color: var(--cls-powder-blue);
+  padding: 4px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.video-player-card__stage {
+  background-color: var(--cls-cloud);
+}
+
+.video-player-card__video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background-color: #0d1c33;
+  object-fit: contain;
+}
+
+.video-player-card__controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  background-color: var(--cls-white);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.video-player-card__play-btn {
+  padding: 8px 15px;
+  font-size: 0.86rem;
+  min-width: 96px;
+}
+
+.video-player-card__scrubber {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.video-player-card__range {
+  width: 100%;
+  accent-color: var(--cls-navy);
+  cursor: pointer;
+}
+
+.video-player-card__time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.video-player-card__notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background-color: var(--cls-powder-blue);
+  color: var(--cls-navy);
+  font-size: 0.8rem;
+  border-top: 1px solid #cadced;
+}
+
+.video-player-card__notice svg {
+  flex-shrink: 0;
+}
+
+/* Graceful Unavailable State */
+.video-player-card__unavailable {
+  padding: 52px 28px;
+  text-align: center;
+  background-color: var(--cls-cloud);
+}
+
+.video-player-card__unavailable-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background-color: var(--cls-lavender);
+  color: var(--cls-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.video-player-card__unavailable h3 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  color: var(--cls-navy);
+  margin-bottom: 8px;
+}
+
+.video-player-card__unavailable p {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  max-width: 500px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .video-player-card__topbar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 16px;
+  }
+
+  .video-player-card__controls {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 12px 16px;
+  }
+}

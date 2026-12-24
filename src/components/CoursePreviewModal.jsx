@@ -2,7 +2,11 @@ import { useEffect } from 'react'
 import { ClockSmallIcon, CloseIcon, InfoIcon } from './Icons'
 import './CoursePreviewModal.css'
 
-export default function CoursePreviewModal({ course, onClose }) {
+export default function CoursePreviewModal({
+  course,
+  onClose,
+  onOpenClassroom,
+}) {
   useEffect(() => {
     if (!course) return undefined
 
@@ -96,11 +100,29 @@ export default function CoursePreviewModal({ course, onClose }) {
 
         <div className="course-modal__footer">
           <span className="course-modal__status">
-            Enrollment is not yet open for demo courses.
+            Demo course preview — open in the classroom to test lessons.
           </span>
-          <button type="button" className="btn btn-primary" onClick={onClose}>
-            Close Preview
-          </button>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onClose}
+            >
+              Close
+            </button>
+            {onOpenClassroom && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  onClose()
+                  onOpenClassroom(course.id)
+                }}
+              >
+                Open in Classroom
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>

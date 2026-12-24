@@ -1,0 +1,237 @@
+.curriculum-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 20px;
+}
+
+.curriculum-progress-card,
+.curriculum-list-card {
+  background-color: var(--cls-white);
+  border: 1px solid var(--cls-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.curriculum-progress-card {
+  padding: 20px;
+}
+
+.curriculum-progress-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.curriculum-progress-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--cls-navy);
+}
+
+.curriculum-progress-card__pct {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--cls-navy);
+}
+
+.curriculum-progress-card__stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.curriculum-stat {
+  border-radius: var(--radius-sm);
+  padding: 10px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.curriculum-stat--powder {
+  background-color: var(--cls-powder-blue);
+}
+
+.curriculum-stat--sage {
+  background-color: var(--cls-sage);
+}
+
+.curriculum-stat--peach {
+  background-color: var(--cls-peach);
+}
+
+.curriculum-stat__num {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--cls-navy);
+  line-height: 1.2;
+}
+
+.curriculum-stat__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #364c6b;
+}
+
+/* Curriculum List */
+.curriculum-list-card {
+  overflow: hidden;
+}
+
+.curriculum-list-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.curriculum-list-card__header h2 {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--cls-navy);
+}
+
+.curriculum-list-card__header span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.curriculum-chapter {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.curriculum-chapter:last-child {
+  border-bottom: none;
+}
+
+.curriculum-chapter__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background-color: var(--cls-cloud);
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.curriculum-chapter__toggle:hover {
+  background-color: var(--cls-powder-blue);
+}
+
+.curriculum-chapter__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.curriculum-chapter__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--cls-navy);
+}
+
+.curriculum-chapter__count {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.curriculum-chapter__chevron {
+  color: var(--cls-navy);
+  display: inline-flex;
+  transition: transform 0.2s ease;
+}
+
+.curriculum-chapter__chevron--open {
+  transform: rotate(180deg);
+}
+
+.curriculum-lessons {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 10px;
+  gap: 6px;
+  background-color: var(--cls-white);
+}
+
+.curriculum-lesson {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background-color: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.curriculum-lesson:hover {
+  background-color: var(--cls-cloud);
+}
+
+.curriculum-lesson--active {
+  background-color: var(--cls-powder-blue);
+  border-color: #b9d0ea;
+}
+
+.curriculum-lesson__status {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: var(--cls-lavender);
+  color: var(--cls-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.curriculum-lesson__status--done {
+  background-color: var(--cls-sage);
+  color: var(--cls-navy);
+}
+
+.curriculum-lesson__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.curriculum-lesson__title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cls-navy);
+  line-height: 1.38;
+}
+
+.curriculum-lesson__duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 1040px) {
+  .curriculum-sidebar {
+    position: static;
+  }
+}

@@ -1,0 +1,15 @@
+EDUPLATFORM — DEMO PRACTICE WORKSHEET
+=====================================
+
+Purpose:
+This downloadable worksheet is a sample resource for the EduPlatform Online Classroom.
+
+Section A — Concept Check
+1. Summarize the main objective of the current lesson in two sentences.
+2. List two key terms introduced in this chapter and define them in your own words.
+
+Section B — Guided Application
+3. Write one practical example applying today's principle to an exam or real-world prompt.
+4. Identify one question you want to revisit during your weekly review session.
+
+Note: Demo worksheet content. Replace with instructor-authored files when backend storage is connected.
