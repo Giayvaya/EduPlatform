@@ -22,6 +22,7 @@ const GROUPS = [
       { href: '#/free', label: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의') },
       { href: '#/level-test', label: L('အဆင့်စစ်ခြင်း', 'Level check', '수준 확인') },
       { href: '#/exams', label: L('စာမေးပွဲလမ်းညွှန်', 'Exam guide', '시험 안내') },
+      { href: '#/dashboard', label: L('ဒက်ရှ်ဘုတ် နမူနာ', 'Dashboard demo', '대시보드 예시') },
     ],
   },
   {

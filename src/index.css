@@ -1804,7 +1804,7 @@ main:focus {
   }
 }
 
-/* Signed-in people have two more links, so the row is set tighter. */
+/* With the account links the row is set tighter. */
 @media (min-width: 1200px) and (max-width: 1399px) {
   .menu:has(> :nth-child(10)) a {
     padding-inline: 6px;

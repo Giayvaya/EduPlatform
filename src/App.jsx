@@ -15,6 +15,7 @@ import LevelTestPage from './pages/LevelTestPage'
 import TeachersPage from './pages/TeachersPage'
 
 const AccountPages = lazy(() => import('./account'))
+const StudentDashboard = lazy(() => import('./pages/StudentDashboard'))
 const ACCOUNT_PAGES = ['login', 'join', 'apply', 'learn', 'lesson', 'studio', 'staff', 'work']
 
 const PAGES = {
@@ -47,7 +48,7 @@ export default function App() {
     window.scrollTo(0, 0)
   }, [route.page, route.id])
 
-  return (
+  const top = (
     <>
       <button
         type="button"
@@ -57,6 +58,24 @@ export default function App() {
         {t(SKIP)}
       </button>
       <p className="notice">{t(NOTICE)}</p>
+    </>
+  )
+
+  // The dashboard has its own side menu in place of the site menu and footer.
+  if (route.page === 'dashboard') {
+    return (
+      <>
+        {top}
+        <Suspense fallback={<div className="wrap page" />}>
+          <StudentDashboard />
+        </Suspense>
+      </>
+    )
+  }
+
+  return (
+    <>
+      {top}
       <Header route={route} />
       <main id="main" tabIndex={-1}>
         <Suspense fallback={<div className="wrap page" />}>

@@ -12,6 +12,7 @@ const LINKS = [
   { href: '#/teachers', label: L('ဆရာများ', 'Teachers', '선생님') },
   { href: '#/exams', label: L('စာမေးပွဲလမ်းညွှန်', 'Exam guide', '시험 안내') },
   { href: '#/help', label: L('အကူအညီ', 'Help', '도움말') },
+  { href: '#/dashboard', label: L('ဒက်ရှ်ဘုတ်', 'Dashboard', '대시보드') },
   { href: '#/free', label: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의'), className: 'menu__free' },
 ]
 
@@ -29,10 +30,11 @@ export default function Header({ route }) {
   const { lang, setLang, t } = useLang()
   const [openedAt, setOpenedAt] = useState(null)
   const { user } = useSession()
+  // Signed-in people have their own real page, so the demo is left out.
   const links = !ACCOUNTS
     ? LINKS
     : user
-      ? [...LINKS, { href: homeOf(user.role), label: TEXT.mine }, { href: '#/login', label: TEXT.account }]
+      ? [...LINKS.filter((link) => link.href !== '#/dashboard'), { href: homeOf(user.role), label: TEXT.mine }, { href: '#/login', label: TEXT.account }]
       : [...LINKS, { href: '#/login', label: TEXT.login }]
   // The menu belongs to the page it was opened on, so navigating closes it.
   const open = openedAt === route.hash

@@ -64,18 +64,20 @@ async function inspect(page, lang, name) {
       const problems = []
       const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth
       if (wide > 0) problems.push(`scrolls sideways by ${wide}px`)
-      const header = document.querySelector('.header').offsetHeight
+      const header = document.querySelector('.header, .dash-mobile-bar').offsetHeight
       if ((innerWidth >= 1200 || innerWidth < 600) && header > 90) problems.push(`menu takes two rows: ${header}px`)
       const headings = [...document.querySelectorAll('h1')].filter((item) => item.checkVisibility())
       if (headings.length !== 1) problems.push(`${headings.length} h1`)
       if (document.documentElement.lang !== code) problems.push('wrong page language')
-      for (const item of document.querySelectorAll('main a.button, main button, main input:not([type=checkbox],[type=radio]), main select, header a, header button, header select')) {
+      for (const item of document.querySelectorAll('main a.button, main button, main input:not([type=checkbox],[type=radio]), main select, header a, header button, header select, aside button, aside select, dialog button')) {
         const box = item.getBoundingClientRect()
         if (box.width && box.height < 43.5) problems.push(`small target ${Math.round(box.height)}px: ${item.textContent.slice(0, 30)}`)
       }
-      for (const item of document.querySelectorAll('main :is(h1,h2,h3,button,a,strong,dt,dd,span)')) {
+      for (const item of document.querySelectorAll(':is(main, aside, dialog) :is(h1,h2,h3,button,a,strong,dt,dd,span)')) {
         if (item.children.length === 0 && item.scrollWidth > item.clientWidth + 2 && getComputedStyle(item).display !== 'inline' && !item.closest('[aria-hidden]') && !item.classList.contains('sr-only')) problems.push(`text cut: ${item.textContent.slice(0, 30)}`)
       }
+      if (code === 'my' && /[가-힣]/.test(document.querySelector('.welcome-banner__date')?.textContent)) problems.push('the date is Korean')
+      for (const item of document.querySelectorAll('.weekly-chart__day')) if (item.offsetWidth > item.parentElement.offsetWidth) problems.push(`day name too wide: ${item.textContent}`)
       return problems
     }, lang)
     for (const problem of new Set(found)) faults.push(`${lang} ${width}px /${name}: ${problem}`)
@@ -85,6 +87,7 @@ async function inspect(page, lang, name) {
 const shot = async (page, name, width, fullPage = true) => {
   await page.setViewport({ width, height: width < 600 ? 780 : 860 })
   await settle(page)
+  if (await page.$('.dash-sidebar')) await new Promise((done) => setTimeout(done, 350))
   await page.screenshot({ path: path.join(OUT, `${name}.png`), fullPage })
 }
 
@@ -109,10 +112,68 @@ async function publicPages(lang) {
   }
 }
 
-/** Clicks a control by its Burmese text, as a person would. */
+/** The dashboard demo: every tab, the lesson window, saved marks and the reset. */
+async function dashboard(lang) {
+  const page = await visitor(lang)
+  await open(page, 'dashboard')
+  const tab = async (number) => {
+    await page.setViewport({ width: 1280, height: 900 })
+    await page.click(`.dash-sidebar__list li:nth-child(${number}) button`)
+    await settle(page)
+  }
+  const lessons = () => page.$eval('.stat-card--sage .stat-card__value', (item) => item.textContent)
+  const expect = (right, text) => right || faults.push(`${lang} dashboard: ${text}`)
+  for (let number = 1; number <= 5; number++) {
+    await tab(number)
+    await inspect(page, lang, `dashboard tab ${number}`)
+    if (lang === 'my') {
+      await shot(page, `dashboard-${number}`, 1280)
+      await shot(page, `dashboard-${number}-phone`, 390)
+    }
+  }
+  await tab(1)
+  if (lang !== 'my') await shot(page, `dashboard-${lang}`, 1280)
+  const before = await lessons()
+  await page.click('.continue-card__btn')
+  await page.waitForSelector('dialog[open]')
+  await inspect(page, lang, 'dashboard lesson window')
+  if (lang === 'my') await shot(page, 'dashboard-lesson-phone', 390, false)
+  await page.setViewport({ width: 1280, height: 900 })
+  await page.click('.lesson-modal__item:nth-child(4) button')
+  await page.keyboard.press('Escape')
+  await gone(page, 'dialog')
+  const after = await lessons()
+  expect(after !== before, 'marking a lesson changed nothing')
+  await page.click('.schedule-item button')
+  await page.reload({ waitUntil: 'networkidle0' })
+  await page.waitForSelector('h1')
+  expect((await lessons()) === after, 'the mark was lost after a reload')
+  expect(await page.$('.schedule-item--completed'), 'the finished session was lost after a reload')
+  await tab(2)
+  await page.click('.dash-filter-pill:nth-child(2)')
+  expect((await page.$$('.my-course-card')).length === 1, 'the subject filter shows the wrong courses')
+  await tab(5)
+  await page.click('.dash-settings-row .btn')
+  await page.waitForSelector('[role=status]')
+  await tab(1)
+  expect((await lessons()) === before, 'the reset did not restore the lessons')
+  // On a phone the side menu opens, closes after a choice and leads home.
+  await page.setViewport({ width: 390, height: 780 })
+  await page.click('.dash-mobile-bar__toggle')
+  await new Promise((done) => setTimeout(done, 350))
+  if (lang === 'my') await shot(page, 'dashboard-menu-phone', 390, false)
+  await page.click('.dash-sidebar__list li:nth-child(4) button')
+  await gone(page, '.dash-sidebar--open')
+  await page.waitForSelector('.dash-notes-grid')
+  await new Promise((done) => setTimeout(done, 350))
+  await page.click('.dash-mobile-bar__brand')
+  await page.waitForSelector('.header')
+}
+
+/** Clicks a control by its Burmese text, as a person would. U+2060 is the invisible word joiner. */
 async function press(page, text, scope = 'main') {
   const handle = await page.waitForFunction(
-    (label, area) => [...document.querySelectorAll(`${area} button, ${area} a.button`)].find((item) => item.textContent.trim() === label && !item.disabled),
+    (label, area) => [...document.querySelectorAll(`${area} button, ${area} a.button`)].find((item) => item.textContent.replaceAll('\u2060', '').trim() === label && !item.disabled),
     {}, text, scope,
   )
   await handle.asElement().click()
@@ -123,7 +184,7 @@ const fill = async (page, name, value) => {
   await page.type(`main [name=${name}]`, value)
 }
 const gone = (page, selector) => page.waitForFunction((css) => !document.querySelector(css), {}, selector)
-const status = (page, text) => page.waitForFunction((label) => document.querySelector('.status')?.textContent === label, {}, text)
+const status = (page, text) => page.waitForFunction((label) => document.querySelector('.status')?.textContent.replaceAll('\u2060', '') === label, {}, text)
 
 /** A real two-second recording, made by the browser itself. */
 async function makeVideo(page) {
@@ -313,7 +374,7 @@ try {
   const studio = await visitor('my')
   video = await makeVideo(studio)
   await studio.close()
-  await Promise.all([...LANGS.map(publicPages), accountPages()])
+  await Promise.all([...LANGS.map(publicPages), ...LANGS.map(dashboard), accountPages()])
 } catch (error) {
   faults.push(`stopped: ${error.stack}`)
 } finally {

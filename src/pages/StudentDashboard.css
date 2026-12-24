@@ -1,0 +1,214 @@
+/* ==========================================================================
+   EduPlatform Student Dashboard — Pastel Academia Design Tokens & Layout
+   ========================================================================== */
+
+.student-dashboard {
+  /* Official Pastel Academia Palette */
+  --dash-navy: #142b4d;
+  --dash-powder-blue: #dce8f5;
+  --dash-lavender: #e9e2f4;
+  --dash-sage: #dfede3;
+  --dash-peach: #f7e5de;
+  --dash-dusty-pink: #f3e8ed;
+  --dash-cloud: #f7f8fc;
+  --dash-white: #ffffff;
+  --dash-border: #dde4ef;
+
+  /* Names used by the dashboard, tied to the site's own colours. */
+  --color-navy: var(--dash-navy);
+  --color-navy-hover: #0f213c;
+  --color-text-body: var(--body);
+  --color-text-muted: var(--muted);
+  --color-border-subtle: #e8eef5;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --shadow-sm: 0 1px 3px rgb(20 43 77 / 6%);
+  --shadow-md: 0 8px 24px rgb(20 43 77 / 8%);
+  --transition-fast: 0.18s ease;
+
+  min-height: 100vh;
+  display: flex;
+  background-color: var(--dash-cloud);
+  color: var(--color-text-body);
+}
+
+.student-dashboard__content {
+  flex: 1;
+  min-width: 0;
+  padding: 32px 36px 56px;
+}
+
+.student-dashboard__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+:lang(my) .student-dashboard :is(h1, h2, h3) {
+  line-height: 1.7;
+}
+
+/* Buttons */
+.student-dashboard .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-weight: 600;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.student-dashboard .btn svg {
+  flex: none;
+}
+
+.student-dashboard .btn-primary {
+  background-color: var(--color-navy);
+  color: var(--dash-white);
+}
+
+.student-dashboard .btn-primary:hover {
+  background-color: var(--color-navy-hover);
+}
+
+/* Shared Dashboard Section & Card Primitives */
+.dash-section {
+  margin-bottom: 30px;
+}
+
+.dash-section__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.dash-section__header--wrap {
+  flex-wrap: wrap;
+}
+
+.student-dashboard .dash-section__title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--dash-navy);
+  margin-bottom: 4px;
+}
+
+.dash-section__subtitle {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+}
+
+.dash-card {
+  background-color: var(--dash-white);
+  border: 1px solid var(--dash-border);
+  border-radius: var(--radius-md);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.dash-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.student-dashboard .dash-card__title {
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--dash-navy);
+  margin-bottom: 4px;
+}
+
+.dash-card__subtitle {
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+}
+
+/* Two-Column Grid for Chart + Activity */
+.student-dashboard__two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 28px;
+  align-items: start;
+}
+
+/* Shared Pastel Tags */
+.pastel-tag {
+  display: inline-block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dash-navy);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.pastel-tag--powder {
+  background-color: var(--dash-powder-blue);
+}
+
+.pastel-tag--lavender {
+  background-color: var(--dash-lavender);
+}
+
+.pastel-tag--sage {
+  background-color: var(--dash-sage);
+}
+
+.pastel-tag--peach {
+  background-color: var(--dash-peach);
+}
+
+/* Shared Pastel Progress Bar (Lavender track + deep muted lavender fill) */
+.pastel-progress {
+  width: 100%;
+  height: 9px;
+  background-color: var(--dash-lavender);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.pastel-progress__fill {
+  height: 100%;
+  background-color: #8f7fb8;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* Secondary Pastel Button */
+.student-dashboard .dash-btn-pastel {
+  background-color: var(--dash-powder-blue);
+  color: var(--dash-navy);
+  border-color: #c5d9ee;
+  padding: 8px 15px;
+  font-size: 0.86rem;
+}
+
+.student-dashboard .dash-btn-pastel:hover {
+  background-color: var(--dash-lavender);
+  border-color: #c7bae0;
+}
+
+@media (max-width: 1120px) {
+  .student-dashboard__two-col {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 960px) {
+  .student-dashboard {
+    flex-direction: column;
+  }
+
+  .student-dashboard__content {
+    padding: 22px 18px 44px;
+  }
+}

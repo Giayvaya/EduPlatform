@@ -1,0 +1,93 @@
+.stats-overview {
+  margin-bottom: 28px;
+}
+
+.stats-overview__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.stat-card {
+  border-radius: var(--radius-md);
+  padding: 20px 22px;
+  border: 1px solid rgba(20, 43, 77, 0.08);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Pastel Academia Card Backgrounds */
+.stat-card--powder {
+  background-color: var(--dash-powder-blue);
+}
+
+.stat-card--lavender {
+  background-color: var(--dash-lavender);
+}
+
+.stat-card--sage {
+  background-color: var(--dash-sage);
+}
+
+.stat-card--peach {
+  background-color: var(--dash-peach);
+}
+
+.stat-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stat-card__label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--dash-navy);
+}
+
+.stat-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  background-color: rgba(255, 255, 255, 0.72);
+  color: var(--dash-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-card--peach .stat-card__icon {
+  background-color: var(--dash-dusty-pink);
+}
+
+.stat-card__value {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--dash-navy);
+  line-height: 1.15;
+  margin-bottom: 4px;
+}
+
+.stat-card__detail {
+  font-size: 0.82rem;
+  color: #3a4f6d;
+}
+
+@media (max-width: 1120px) {
+  .stats-overview__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .stats-overview__grid {
+    grid-template-columns: 1fr;
+  }
+}

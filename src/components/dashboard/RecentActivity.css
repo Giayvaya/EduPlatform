@@ -1,0 +1,84 @@
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--dash-cloud);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.activity-item__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dash-navy);
+  flex-shrink: 0;
+}
+
+.activity-item__icon--lesson {
+  background-color: var(--dash-sage);
+}
+
+.activity-item__icon--quiz {
+  background-color: var(--dash-lavender);
+}
+
+.activity-item__icon--achievement {
+  background-color: var(--dash-dusty-pink);
+}
+
+.activity-item__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.activity-item__title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--dash-navy);
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+.activity-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.activity-item__badge {
+  font-weight: 600;
+  color: var(--dash-navy);
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.activity-item__badge--lesson {
+  background-color: var(--dash-sage);
+}
+
+.activity-item__badge--quiz {
+  background-color: var(--dash-lavender);
+}
+
+.activity-item__badge--achievement {
+  background-color: var(--dash-peach);
+}
+
+.activity-item__course {
+  font-weight: 600;
+  color: var(--dash-navy);
+}
