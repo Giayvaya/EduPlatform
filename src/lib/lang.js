@@ -11,12 +11,25 @@ export const LANGUAGES = [
 /** Builds one translated text: Burmese, English, Korean. */
 export const L = (my, en, ko) => ({ my, en, ko })
 
+// Browsers sometimes break a line inside a Burmese word. An invisible word joiner
+// keeps "website", "equivalent", a leading "not" and a polite ending in one piece.
+const JOINER = '\u2060'
+const NO_BREAK = /ဝ(?=ဘ်ဆိုက်)|အဆင့်(?=မီ)|(?<=^|[\s၊။])မ(?=[က-အ](?![့်္]))|.(?=ပါ(?:မည်|သည်)?။)/gu
+const joined = new Map()
+
+function keepWords(text) {
+  if (!joined.has(text)) joined.set(text, text.replace(NO_BREAK, (part) => part + JOINER))
+  return joined.get(text)
+}
+
 export const LangContext = createContext({ lang: 'my', setLang: () => {} })
 
 export function useLang() {
   const { lang, setLang } = useContext(LangContext)
-  const t = (text) =>
-    text && typeof text === 'object' ? (text[lang] ?? text.en) : text
+  const t = (text) => {
+    if (!text || typeof text !== 'object') return text
+    return lang === 'my' && text.my ? keepWords(text.my) : (text[lang] ?? text.en)
+  }
   // Burmese text uses Burmese digits, so counts follow the same style.
   const n = (value) =>
     lang === 'my'

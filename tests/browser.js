@@ -65,7 +65,7 @@ async function inspect(page, lang, name) {
       const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth
       if (wide > 0) problems.push(`scrolls sideways by ${wide}px`)
       const header = document.querySelector('.header').offsetHeight
-      if (innerWidth >= 1200 && header > 90) problems.push(`menu takes two rows: ${header}px`)
+      if ((innerWidth >= 1200 || innerWidth < 600) && header > 90) problems.push(`menu takes two rows: ${header}px`)
       const headings = [...document.querySelectorAll('h1')].filter((item) => item.checkVisibility())
       if (headings.length !== 1) problems.push(`${headings.length} h1`)
       if (document.documentElement.lang !== code) problems.push('wrong page language')
