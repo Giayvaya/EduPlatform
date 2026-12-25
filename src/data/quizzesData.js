@@ -401,11 +401,16 @@ export function loadQuizDraft(quizId) {
     const raw = window.localStorage.getItem(QUIZ_STORAGE_KEYS.DRAFTS)
     if (!raw) return null
     const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? parsed[quizId] || null : null
+    const draft = parsed?.[quizId]
+    // Drafts of an earlier version have no end time.
+    return Number.isFinite(draft?.endsAt) ? draft : null
   } catch {
     return null
   }
 }
+
+/** True while an unfinished quiz still has time left. */
+export const hasOpenQuizDraft = (quizId) => (loadQuizDraft(quizId)?.endsAt ?? 0) > Date.now()
 
 export function saveQuizDraft(quizId, draft) {
   try {

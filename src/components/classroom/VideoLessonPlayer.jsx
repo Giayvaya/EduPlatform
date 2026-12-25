@@ -46,19 +46,13 @@ export default function VideoLessonPlayer({ lesson }) {
 
   const hasVideoSource = Boolean(lesson?.videoUrl) && !videoError
 
-  const handleTogglePlay = async () => {
+  const handleTogglePlay = () => {
     const videoEl = videoRef.current
     if (!videoEl || !hasVideoSource) return
 
-    try {
-      if (videoEl.paused) {
-        await videoEl.play()
-      } else {
-        videoEl.pause()
-      }
-    } catch {
-      setVideoError(true)
-    }
+    // Pausing quickly also ends play() with an error. A broken video is reported by onError.
+    if (videoEl.paused) videoEl.play().catch(() => {})
+    else videoEl.pause()
   }
 
   const handleSeek = (event) => {
@@ -91,7 +85,7 @@ export default function VideoLessonPlayer({ lesson }) {
           <video
             ref={videoRef}
             className="video-player-card__video"
-            src={lesson.videoUrl}
+            src={`${import.meta.env.BASE_URL}${lesson.videoUrl}`}
             preload="metadata"
             playsInline
             controls

@@ -41,6 +41,13 @@ export default function HomePage() {
     scrollToCourses()
   }
 
+  // A popular topic searches every subject, also when one was chosen before.
+  const handlePickTopic = (topic) => {
+    setSearchQuery(topic)
+    setSelectedCategory('')
+    scrollToCourses()
+  }
+
   const handleClearFilters = () => {
     setSearchQuery('')
     setSelectedCategory('')
@@ -52,6 +59,7 @@ export default function HomePage() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onSearchSubmit={scrollToCourses}
+        onPickTopic={handlePickTopic}
       />
       <FeaturedCourses
         courses={filteredCourses}

@@ -2,7 +2,7 @@ import { ArrowRightIcon, InfoIcon } from '../Icons'
 import { ChevronLeftIcon } from '../classroom/ClassroomIcons'
 import Fill from '../Fill'
 import { DIFFICULTY_NAMES } from '../../data/coursesData'
-import { getQuizTotalMarks } from '../../data/quizzesData'
+import { getQuizTotalMarks, hasOpenQuizDraft } from '../../data/quizzesData'
 import { L, fill, useLang } from '../../lib/lang'
 import './QuizInstructionsView.css'
 
@@ -23,6 +23,7 @@ const TEXT = {
   ),
   review: L('အရင်ဖြေထားတာ ပြန်ကြည့်ရန် ({score}%)', 'Review Previous Attempt ({score}%)', '지난 응시 보기 ({score}%)'),
   again: L('ပြန်ဖြေမယ်', 'Retake Quiz', '다시 풀기'),
+  resume: L('ဆက်ဖြေမယ်', 'Continue Quiz', '이어서 풀기'),
   start: L('စဖြေမယ်', 'Start Quiz', '시작하기'),
 }
 
@@ -36,6 +37,11 @@ export default function QuizInstructionsView({
   const { t, n } = useLang()
   const totalMarks = getQuizTotalMarks(quiz)
   const latestAttempt = previousAttempts[0] || null
+  const startLabel = hasOpenQuizDraft(quiz.id)
+    ? TEXT.resume
+    : previousAttempts.length > 0
+      ? TEXT.again
+      : TEXT.start
   const canStart = quiz.allowRetake || previousAttempts.length === 0
 
   return (
@@ -132,7 +138,7 @@ export default function QuizInstructionsView({
                 className="btn btn-primary quiz-instructions-start-btn"
                 onClick={onStartQuiz}
               >
-                {t(previousAttempts.length > 0 ? TEXT.again : TEXT.start)}
+                {t(startLabel)}
                 <ArrowRightIcon size={16} />
               </button>
             )}

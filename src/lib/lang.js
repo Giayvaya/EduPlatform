@@ -14,9 +14,9 @@ export const DEFAULT_LANG = 'en'
 export const L = (my, en, ko) => ({ my, en, ko })
 
 // Browsers sometimes break a line inside a Burmese word. An invisible word joiner
-// keeps "Hangul", "website", "equivalent", a leading "not" and a polite ending in one piece.
+// keeps "Hangul", "website", "equivalent", "or", a leading "not" and the ending of a sentence in one piece.
 const JOINER = '\u2060'
-const NO_BREAK = /ဟ(?=န်ဂူးလ်)|(?<=ဟန)်(?=ဂူးလ်)|ဝ(?=ဘ်ဆိုက်)|အဆင့်(?=မီ)|(?<=^|[\s၊။])မ(?=[က-အ](?![့်္]))|.(?=ပါ(?:မည်|သည်)?။)/gu
+const NO_BREAK = /ဟ(?=န်ဂူးလ်)|(?<=ဟန)်(?=ဂူးလ်)|(?<=ဟန်ဂ)ူး(?=လ်)|ဝ(?=ဘ်ဆိုက်)|အဆင့်(?=မီ)|(?<=^|[\s၊။])မ(?=[က-အ](?![့်္]))|ဒါ(?=မှမဟုတ်)|မှ(?=မဟုတ်)|\S(?=(?:ပါ|သေး|လိမ့်|တော့)*(?:ပါ|တယ်|မယ်|ဘူး|ပြီ|ရန်)(?:[။၊”)\s]|$))/gu
 const joined = new Map()
 
 function keepWords(text) {
@@ -38,7 +38,8 @@ export const fillText = (text, values) =>
 
 /** True when one of the texts has these words in any language. No words match everything. */
 export function matches(query, ...texts) {
-  const words = query.trim().toLowerCase()
+  // Words taken from the page can hold the invisible joiner.
+  const words = query.replaceAll(JOINER, '').trim().toLowerCase()
   return texts.some((text) =>
     (typeof text === 'string' ? [text] : Object.values(text)).some((item) => item.toLowerCase().includes(words)),
   )

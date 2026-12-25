@@ -34,16 +34,11 @@ const TEXT = {
   browse: L('အကြံပြုထားတဲ့ သင်တန်းတွေ ကြည့်ရန်', 'Browse featured syllabus catalog', '추천 강좌 둘러보기'),
 }
 
-export default function Hero({ searchQuery, onSearchChange, onSearchSubmit }) {
+export default function Hero({ searchQuery, onSearchChange, onSearchSubmit, onPickTopic }) {
   const { t, n } = useLang()
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    onSearchSubmit()
-  }
-
-  const handleQuickTopic = (topic) => {
-    onSearchChange(topic)
     onSearchSubmit()
   }
 
@@ -88,7 +83,7 @@ export default function Hero({ searchQuery, onSearchChange, onSearchSubmit }) {
                   key={topic.en}
                   type="button"
                   className="hero__topic-chip"
-                  onClick={() => handleQuickTopic(t(topic))}
+                  onClick={() => onPickTopic(t(topic))}
                 >
                   {t(topic)}
                 </button>

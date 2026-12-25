@@ -43,6 +43,8 @@ const TEXT = {
   yes: L('တင်မယ်', 'Confirm & Submit', '제출하기'),
 }
 
+const secondsUntil = (time) => Math.max(0, Math.ceil((time - Date.now()) / 1000))
+
 export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
   const { t, n } = useLang()
   const totalDurationSeconds = quiz.durationMinutes * 60
@@ -56,42 +58,30 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
       : {}
   })
 
-  const [remainingSeconds, setRemainingSeconds] = useState(() => {
-    const draft = loadQuizDraft(quiz.id)
-    if (
-      draft &&
-      typeof draft.remainingSeconds === 'number' &&
-      draft.remainingSeconds > 0 &&
-      draft.remainingSeconds <= totalDurationSeconds
-    ) {
-      return draft.remainingSeconds
-    }
-    return totalDurationSeconds
-  })
+  // The end is a moment in time, so a hidden tab, a sleeping computer or a reload
+  // cannot stop the clock.
+  const [endsAt] = useState(
+    () => loadQuizDraft(quiz.id)?.endsAt ?? Date.now() + totalDurationSeconds * 1000,
+  )
+  const [remainingSeconds, setRemainingSeconds] = useState(() => secondsUntil(endsAt))
 
   const [currentIndex, setCurrentIndex] = useState(0)
   const [showConfirmModal, setShowConfirmModal] = useState(false)
 
-  // Keep latest answers & time in refs for safe auto-submit on timer expiration
+  const confirmRef = useRef(null)
+
+  // Keep the latest answers in a ref for safe auto-submit on timer expiration
   const answersRef = useRef(answers)
-  const remainingRef = useRef(remainingSeconds)
 
   useEffect(() => {
     answersRef.current = answers
   }, [answers])
 
-  useEffect(() => {
-    remainingRef.current = remainingSeconds
-  }, [remainingSeconds])
-
   // Persist draft in localStorage
   useEffect(() => {
     if (submittedRef.current) return
-    saveQuizDraft(quiz.id, {
-      answers,
-      remainingSeconds,
-    })
-  }, [quiz.id, answers, remainingSeconds])
+    saveQuizDraft(quiz.id, { answers, endsAt })
+  }, [quiz.id, answers, endsAt])
 
   const finalizeSubmission = useCallback(
     (autoSubmitted = false) => {
@@ -101,7 +91,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
 
       const timeTakenSeconds = Math.max(
         1,
-        totalDurationSeconds - remainingRef.current,
+        totalDurationSeconds - secondsUntil(endsAt),
       )
 
       onSubmitAttempt({
@@ -111,25 +101,25 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
         autoSubmitted,
       })
     },
-    [quiz, totalDurationSeconds, onSubmitAttempt],
+    [quiz, totalDurationSeconds, endsAt, onSubmitAttempt],
   )
 
   // Countdown timer with automatic submission at 00:00
   useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setRemainingSeconds((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(intervalId)
-          // Schedule finalize outside state updater to avoid React warnings
-          window.setTimeout(() => finalizeSubmission(true), 0)
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-
+    const tick = () => {
+      const left = secondsUntil(endsAt)
+      setRemainingSeconds(left)
+      if (left === 0) finalizeSubmission(true)
+    }
+    const intervalId = window.setInterval(tick, 1000)
     return () => window.clearInterval(intervalId)
-  }, [finalizeSubmission])
+  }, [endsAt, finalizeSubmission])
+
+  // The browser's own dialog keeps the keyboard inside, closes with Escape
+  // and gives the focus back afterwards.
+  useEffect(() => {
+    if (showConfirmModal) confirmRef.current.showModal()
+  }, [showConfirmModal])
 
   const currentQuestion = quiz.questions[currentIndex]
   const totalQuestions = quiz.questions.length
@@ -361,17 +351,14 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
 
       {/* Submit Confirmation Modal */}
       {showConfirmModal && (
-        <div
-          className="quiz-confirm__backdrop"
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          ref={confirmRef}
+          className="quiz-confirm"
           aria-labelledby="quiz-confirm-title"
-          onClick={() => setShowConfirmModal(false)}
+          onClose={() => setShowConfirmModal(false)}
+          onClick={(event) => event.target === confirmRef.current && confirmRef.current.close()}
         >
-          <div
-            className="quiz-confirm__panel"
-            onClick={(event) => event.stopPropagation()}
-          >
+          <div className="quiz-confirm__panel">
             <h2 id="quiz-confirm-title">{t(TEXT.confirm)}</h2>
             <p>
               <Fill
@@ -396,7 +383,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => setShowConfirmModal(false)}
+                onClick={() => confirmRef.current.close()}
               >
                 {t(TEXT.keep)}
               </button>
@@ -409,7 +396,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   )

@@ -156,7 +156,10 @@ export default function App() {
       targetHash = `#/quizzes/${encodeURIComponent(quizId)}/result/${encodeURIComponent(attemptId)}`
     }
 
-    if (window.location.hash !== targetHash) {
+    if (mode === 'result' && window.location.hash.endsWith('/take')) {
+      // Going back from the result must not start the quiz again.
+      window.location.replace(targetHash)
+    } else if (window.location.hash !== targetHash) {
       window.location.hash = targetHash
     }
     setRoute({ page: 'quizzes', mode, quizId, attemptId })

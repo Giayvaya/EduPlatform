@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { CATEGORY_NAMES } from '../data/dashboardData'
 import { DIFFICULTY_NAMES } from '../data/coursesData'
 import { L, useLang } from '../lib/lang'
@@ -33,33 +33,25 @@ export default function CoursePreviewModal({
 }) {
   const { t } = useLang()
 
+  const dialog = useRef(null)
+
+  // The browser's own dialog keeps the keyboard inside, closes with Escape
+  // and gives the focus back afterwards.
   useEffect(() => {
-    if (!course) return undefined
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        onClose()
-      }
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [course, onClose])
+    if (course) dialog.current.showModal()
+  }, [course])
 
   if (!course) return null
 
   return (
-    <div
-      className="course-modal__backdrop"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialog}
+      className="course-modal"
       aria-labelledby="course-modal-title"
-      onClick={onClose}
+      onClose={onClose}
+      onClick={(event) => event.target === dialog.current && dialog.current.close()}
     >
-      <div
-        className="course-modal__panel"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="course-modal__panel">
         <div className="course-modal__header">
           <div className="course-modal__badges">
             <span className="course-modal__badge">
@@ -76,7 +68,7 @@ export default function CoursePreviewModal({
           <button
             type="button"
             className="course-modal__close"
-            onClick={onClose}
+            onClick={() => dialog.current.close()}
             aria-label={t(TEXT.close)}
           >
             <CloseIcon size={20} />
@@ -127,7 +119,7 @@ export default function CoursePreviewModal({
             <button
               type="button"
               className="btn btn-secondary"
-              onClick={onClose}
+              onClick={() => dialog.current.close()}
             >
               {t(TEXT.close)}
             </button>
@@ -146,6 +138,6 @@ export default function CoursePreviewModal({
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

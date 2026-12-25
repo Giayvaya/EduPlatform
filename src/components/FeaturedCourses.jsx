@@ -113,7 +113,7 @@ export default function FeaturedCourses({
                   <span className="course-card__students">
                     {fill(t(TEXT.enrolled), { count: n(course.students) })}
                   </span>
-                  <a href="#why-choose" className="course-card__cta">
+                  <a href="#/courses" className="course-card__cta">
                     {t(TEXT.view)}
                     <ArrowRightIcon size={15} />
                   </a>

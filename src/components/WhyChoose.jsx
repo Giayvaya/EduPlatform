@@ -64,7 +64,7 @@ export default function WhyChoose() {
               {t(TEXT.start)}
               <ArrowRightIcon size={16} />
             </a>
-            <a href="#footer" className="btn btn-secondary">
+            <a href="#/teachers" className="btn btn-secondary">
               {t(TEXT.teach)}
             </a>
           </div>

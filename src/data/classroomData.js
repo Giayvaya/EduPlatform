@@ -17,17 +17,8 @@ export const CLASSROOM_STORAGE_KEYS = {
   LESSON_NOTES: 'eduplatform_demo_lesson_notes_v1',
 }
 
-// Publicly accessible sample MP4 videos for HTML5 <video> testing (demo only)
-const SAMPLE_VIDEOS = {
-  intro:
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
-  fundamentals:
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
-  practice:
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4',
-  advanced:
-    'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4',
-}
+// The same short sample video for every lesson, in /public/resources/
+const SAMPLE_VIDEO = 'resources/sample-lesson.mp4'
 
 // Shared downloadable demo resources hosted in /public/resources/
 const MATERIALS = [
@@ -146,7 +137,6 @@ const BURMESE_NUMBERS = ['၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈',
  * structured chapters so every classroom feels complete and consistent.
  */
 function buildChaptersForEnrolledCourse(course, category) {
-  const videos = [SAMPLE_VIDEOS.intro, SAMPLE_VIDEOS.fundamentals, SAMPLE_VIDEOS.practice, SAMPLE_VIDEOS.advanced]
   const lessons = course.lessons.map((lesson, index) => {
     const number = { my: BURMESE_NUMBERS[index], en: index + 1, ko: index + 1 }
     return named(
@@ -154,7 +144,7 @@ function buildChaptersForEnrolledCourse(course, category) {
         id: lesson.id,
         title: fillText(LESSON_TITLE, { number, title: lesson.title }),
         minutes: lesson.minutes,
-        videoUrl: videos[index] ?? SAMPLE_VIDEOS.intro,
+        videoUrl: SAMPLE_VIDEO,
         ...ENROLLED_TEXT[Math.min(2, Math.floor(index / 2))],
       },
       { course: course.title, lesson: lesson.title, category },
@@ -173,7 +163,7 @@ const CATALOG_LESSONS = [
     {
       title: L('သင်တန်းမှ ကြိုဆိုပါတယ်', 'Welcome to the Course', '강좌를 시작하며'),
       minutes: 12,
-      videoUrl: SAMPLE_VIDEOS.intro,
+      videoUrl: SAMPLE_VIDEO,
       description: L(
         '“{course}” သင်တန်းကို ကြိုဆိုပါတယ်။ သင်ခန်းစာတွေ ဘယ်လို စီစဉ်ထားလဲ၊ အပတ်စဉ် ဘယ်လို လေ့လာရင် အကျိုးအရှိဆုံးလဲဆိုတာ ပြောပြပါမယ်။',
         'Welcome to {course}. Learn how the syllabus is structured and how to get the most out of your weekly study plan.',
@@ -187,7 +177,7 @@ const CATALOG_LESSONS = [
     {
       title: L('သင်တန်း အကျဉ်းနှင့် ရည်ရွယ်ချက်', 'Course Overview & Learning Objectives', '강좌 소개와 학습 목표'),
       minutes: 18,
-      videoUrl: SAMPLE_VIDEOS.fundamentals,
+      videoUrl: SAMPLE_VIDEO,
       objectives: [
         L('{category} အတွက် ဘယ်စွမ်းရည်တွေ လိုအပ်လဲဆိုတာ သိရှိရန်', 'Map out the key competencies for {category}.', '{category}에 필요한 핵심 능력을 정리합니다.'),
         L('သင်ခန်းစာ တိုးတက်မှုကို ဘယ်လို မှတ်တမ်းတင်လဲ နားလည်ရန်', 'Understand how progress is tracked across lessons.', '강의 진도가 어떻게 기록되는지 이해합니다.'),
@@ -198,7 +188,7 @@ const CATALOG_LESSONS = [
     {
       title: L('အဓိက သဘောတရားများ', 'Core Concepts & Important Principles', '핵심 개념과 중요한 원리'),
       minutes: 28,
-      videoUrl: SAMPLE_VIDEOS.practice,
+      videoUrl: SAMPLE_VIDEO,
       description: L(
         '“{course}” မှာ မသိမဖြစ် သိထားရမယ့် အခြေခံစည်းမျဉ်းနဲ့ သဘောတရားတွေကို သေချာလေ့လာပါမယ်။',
         'Dive into the foundational rules and academic principles at the heart of {course}.',
@@ -212,7 +202,7 @@ const CATALOG_LESSONS = [
     {
       title: L('လက်တွေ့ ဥပမာများ', 'Practical Examples & Guided Walkthrough', '실전 예제와 단계별 풀이'),
       minutes: 32,
-      videoUrl: SAMPLE_VIDEOS.advanced,
+      videoUrl: SAMPLE_VIDEO,
       description: L(
         'လေ့ကျင့်ခန်းစာရွက်နဲ့ တွဲပြီး ဥပမာတွေကို တစ်ဆင့်ချင်း လုပ်ကြည့်ပါမယ်။ ကိုယ့်ကိုယ်ကိုယ် ပိုယုံကြည်လာပါလိမ့်မယ်။',
         'Step-by-step practice examples paired with the downloadable worksheet to build confidence.',

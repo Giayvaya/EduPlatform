@@ -1,24 +1,26 @@
-.course-modal__backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background-color: rgba(20, 43, 77, 0.52);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+.course-modal::backdrop {
+  background-color: rgb(20 43 77 / 52%);
 }
 
-.course-modal__panel {
-  width: 100%;
-  max-width: 640px;
+body:has(.course-modal[open]) {
+  overflow: hidden;
+}
+
+.course-modal {
+  width: min(640px, 100% - 40px);
+  max-width: none;
   max-height: 90vh;
   overflow-y: auto;
   background-color: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: 28px 30px;
+  padding: 0;
+  color: inherit;
   box-shadow: 0 20px 48px rgba(20, 43, 77, 0.22);
+}
+
+.course-modal__panel {
+  padding: 28px 30px;
 }
 
 .course-modal__header {

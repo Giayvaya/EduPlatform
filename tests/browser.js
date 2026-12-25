@@ -20,8 +20,6 @@ const WIDTHS = [320, 360, 768, 1101, 1280]
 const STUDY = ['plans', 'plans?exam=ielts', 'course/korean-basics', 'course/ged-math', 'teachers', 'free', 'level-test', 'exams', 'exams/ged', 'help', 'course/unknown']
 const DEMO = ['', 'courses', 'classroom/enrolled-kor-101', 'quizzes', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take']
 const DASHBOARD = ['dashboard', 'dashboard/courses', 'dashboard/schedule', 'dashboard/notes', 'dashboard/settings']
-// The demo classroom plays sample videos from this address.
-const VIDEO_HOST = 'commondatastorage.googleapis.com'
 
 mkdirSync(OUT, { recursive: true })
 const faults = []
@@ -35,10 +33,10 @@ async function visitor(lang) {
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
   page.on('pageerror', (error) => faults.push(`script error: ${error.message}`))
-  page.on('console', (message) => message.type() === 'error' && !message.location().url?.includes(VIDEO_HOST) && faults.push(`console: ${message.text()} ${page.url()}`))
+  page.on('console', (message) => message.type() === 'error' && faults.push(`console: ${message.text()} ${page.url()}`))
   page.on('request', (request) => {
     const url = new URL(request.url())
-    if (url.protocol.startsWith('http') && url.host !== new URL(SITE).host && url.host !== VIDEO_HOST) faults.push(`external request: ${url.host}`)
+    if (url.protocol.startsWith('http') && url.host !== new URL(SITE).host) faults.push(`external request: ${url.host}`)
   })
   await page.evaluateOnNewDocument((value) => localStorage.setItem('eduplatform-lang', value), lang)
   await page.setViewport({ width: 1280, height: 900 })
@@ -165,17 +163,65 @@ async function demoFlow() {
   const before = await done()
   await page.click('.dashboard__next')
   await page.waitForSelector('.classroom-main')
+  await page.waitForFunction(() => document.querySelector('.classroom-main video')?.duration > 1)
   await clickText(page, /mark.*(complete|done)/i)
   await open(page, 'dashboard')
   if ((await done()) !== before + 1) faults.push('a lesson finished in the classroom is missing on the dashboard')
 
   await open(page, 'quizzes/quiz-kor-101-hangul/take')
   if (await page.$('.navbar')) faults.push('the site menu shows during a timed quiz')
+  await page.click('.quiz-option:nth-child(2)')
+
+  // The clock follows real time, also when the tab was asleep, and leaving keeps the answers.
+  const left = () => page.$eval('.quiz-timer', (item) => item.textContent.trim().split(':').reduce((sum, part) => sum * 60 + Number(part), 0))
+  const sleep = (minutes) => page.evaluate((ms) => {
+    const now = Date.now
+    Date.now = () => now() + ms
+  }, minutes * 60000)
+  const start = await left()
+  await sleep(2)
+  await page.waitForFunction((limit) => document.querySelector('.quiz-timer').textContent.trim().split(':').reduce((sum, part) => sum * 60 + Number(part), 0) < limit, {}, start - 110)
+  await clickText(page, /^exit$/i)
+  await clickText(page, /^continue quiz$/i)
+  await page.waitForSelector('.quiz-option')
+  if (!(await page.$('.quiz-option:nth-child(2)[aria-checked=true]'))) faults.push('leaving the quiz lost the answers')
+  if ((await left()) > start - 110) faults.push('leaving the quiz stopped the clock')
+
+  // Escape closes the question and gives the focus back.
+  await clickText(page, /^submit quiz$/i)
+  await page.waitForSelector('dialog[open]')
+  await page.keyboard.press('Escape')
+  await gone(page, 'dialog')
+  if (!(await page.evaluate(() => /submit quiz/i.test(document.activeElement.textContent) && document.activeElement !== document.body))) faults.push('the focus was lost after the quiz question')
   await clickText(page, /^submit quiz$/i)
   await clickText(page, /confirm & submit/i)
   await page.waitForFunction(() => window.location.hash.includes('/result/'))
   await page.reload({ waitUntil: 'networkidle0' })
   if (!(await page.evaluate(() => document.body.innerText)).includes('Total Score')) faults.push('the quiz result was lost after a reload')
+  await page.goBack()
+  await page.waitForSelector('h1')
+  if (await page.$('.quiz-taking')) faults.push('going back from the result starts the quiz again')
+
+  // When the time is over the answers are handed in.
+  await open(page, 'quizzes/quiz-kor-101-hangul/take')
+  await sleep(600)
+  await page.waitForFunction(() => window.location.hash.includes('/result/'))
+
+  // A course preview is a real window, and a popular topic also searches after a subject was chosen.
+  await open(page, 'courses')
+  await page.click('.catalog-card button')
+  await page.waitForSelector('dialog[open]')
+  await inspect(page, 'en', 'course preview')
+  await page.setViewport({ width: 1280, height: 900 })
+  await page.keyboard.press('Escape')
+  await gone(page, 'dialog')
+  await open(page, '')
+  for (let topic = 1; topic <= (await page.$$('.hero__topic-chip')).length; topic++) {
+    await page.$eval('.category-card', (item) => item.click())
+    await page.$eval(`.hero__topic-chip:nth-child(${topic})`, (item) => item.click())
+    await settle(page)
+    if (!(await page.$('#courses .course-card'))) faults.push(`popular topic ${topic} finds nothing`)
+  }
 
   // Old and broken addresses still open a page.
   for (const route of ['courses?exam=ielts', 'classroom/%zz', 'quizzes/none', 'nothing']) await open(page, route)
@@ -362,12 +408,12 @@ async function accountPages() {
   // A new link must not say "Copied" because the one before it was.
   await staff.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }))
   await press(staff, 'လင့်ခ်ကူးရန်')
-  await staff.waitForFunction(() => document.querySelector('.invite-link button').textContent === 'ကူးပြီးပါပြီ')
+  await staff.waitForFunction(() => document.querySelector('.invite-link button').textContent.replaceAll('\u2060', '') === 'ကူးပြီးပါပြီ')
   await fill(staff, 'name', 'Second Student')
   await fill(staff, 'phone', makePhone())
   await press(staff, 'လင့်ခ် ပြုလုပ်ရန်')
   await staff.waitForFunction((old) => document.querySelector('.invite-link code').textContent !== old, {}, studentLink)
-  if ((await staff.$eval('.invite-link button', (item) => item.textContent)) !== 'လင့်ခ်ကူးရန်') faults.push('a new link says it was already copied')
+  if ((await staff.$eval('.invite-link button', (item) => item.textContent.replaceAll('\u2060', ''))) !== 'လင့်ခ်ကူးရန်') faults.push('a new link says it was already copied')
   await join(student, studentLink.split('/').pop())
   await student.waitForSelector('.panel .rows a')
   await inspect(student, 'my', 'learn')
