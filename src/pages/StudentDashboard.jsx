@@ -8,6 +8,7 @@ import RecentActivity from '../components/dashboard/RecentActivity'
 import WeeklyStudyChart from '../components/dashboard/WeeklyStudyChart'
 import UpcomingSchedule from '../components/dashboard/UpcomingSchedule'
 import CourseLessonModal from '../components/dashboard/CourseLessonModal'
+import QuizProgressCard from '../components/dashboard/QuizProgressCard'
 import {
   NotesPlaceholderView,
   SettingsPlaceholderView,
@@ -21,6 +22,12 @@ import {
   UPCOMING_SCHEDULE,
   WEEKLY_STUDY_HOURS,
 } from '../data/dashboardData'
+import {
+  computeQuizSummaryStats,
+  INITIAL_DEMO_ATTEMPTS,
+  loadQuizAttempts,
+  saveQuizAttempts,
+} from '../data/quizzesData'
 import './StudentDashboard.css'
 
 function getDefaultCompletedLessonIds() {
@@ -48,7 +55,11 @@ function loadStoredArray(storageKey, fallback) {
   }
 }
 
-export default function StudentDashboard({ onBackToHome, onOpenClassroom }) {
+export default function StudentDashboard({
+  onBackToHome,
+  onOpenClassroom,
+  onOpenQuizzes,
+}) {
   const [activeTab, setActiveTab] = useState('dashboard')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeCourseId, setActiveCourseId] = useState(null)
@@ -154,13 +165,25 @@ export default function StudentDashboard({ onBackToHome, onOpenClassroom }) {
     )
   }
 
+  const [quizStats, setQuizStats] = useState(() =>
+    computeQuizSummaryStats(loadQuizAttempts()),
+  )
+
   const handleResetDemoData = () => {
     setCompletedLessonIds(getDefaultCompletedLessonIds())
     setCompletedSessionIds(getDefaultCompletedSessionIds())
-    setResetFeedback('Demo lessons and study schedule have been reset.')
+    saveQuizAttempts(INITIAL_DEMO_ATTEMPTS)
+    setQuizStats(computeQuizSummaryStats(INITIAL_DEMO_ATTEMPTS))
+    setResetFeedback(
+      'Demo lessons, study schedule, and quiz history have been reset.',
+    )
   }
 
   const handleSelectTab = (tabId) => {
+    if (tabId === 'quizzes' && onOpenQuizzes) {
+      onOpenQuizzes()
+      return
+    }
     setActiveTab(tabId)
     setResetFeedback('')
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -205,6 +228,13 @@ export default function StudentDashboard({ onBackToHome, onOpenClassroom }) {
                 weeklyHoursTotal={weeklyHoursTotal}
                 achievementsCount={DEMO_ACHIEVEMENTS_COUNT}
               />
+
+              {onOpenQuizzes && (
+                <QuizProgressCard
+                  stats={quizStats}
+                  onOpenQuizzes={onOpenQuizzes}
+                />
+              )}
 
               <ContinueLearning
                 courses={coursesWithProgress}

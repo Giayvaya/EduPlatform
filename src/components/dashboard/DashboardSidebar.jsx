@@ -5,6 +5,7 @@ import {
   DashboardIcon,
   HomeReturnIcon,
   NotesIcon,
+  QuizIcon,
   SettingsIcon,
 } from './DashboardIcons'
 import './DashboardSidebar.css'
@@ -12,6 +13,7 @@ import './DashboardSidebar.css'
 const SIDEBAR_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon },
   { id: 'courses', label: 'My Courses', icon: BookOpenIcon },
+  { id: 'quizzes', label: 'Quizzes & Exams', icon: QuizIcon },
   { id: 'schedule', label: 'Schedule', icon: CalendarIcon },
   { id: 'notes', label: 'Notes', icon: NotesIcon },
   { id: 'settings', label: 'Settings', icon: SettingsIcon },

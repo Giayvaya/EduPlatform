@@ -1,0 +1,82 @@
+/* ==========================================================================
+   EduPlatform Quiz & Examination System — Pastel Academia Tokens & Layout
+   ========================================================================== */
+
+.quizzes-page {
+  --qz-navy: #142b4d;
+  --qz-powder-blue: #dce8f5;
+  --qz-lavender: #e9e2f4;
+  --qz-sage: #dfede3;
+  --qz-peach: #f7e5de;
+  --qz-dusty-pink: #f3e8ed;
+  --qz-cloud: #f7f8fc;
+  --qz-white: #ffffff;
+  --qz-border: #dde4ef;
+
+  min-height: 100vh;
+  background-color: var(--qz-cloud);
+  padding: 32px 24px 64px;
+}
+
+.quizzes-page__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* Not Found / Recovery Card */
+.quiz-not-found {
+  max-width: 520px;
+  margin: 64px auto 0;
+  background-color: var(--qz-white);
+  border: 1px solid var(--qz-border);
+  border-radius: var(--radius-lg);
+  padding: 36px 30px;
+  text-align: center;
+  box-shadow: var(--shadow-md);
+}
+
+.quiz-not-found__tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--qz-navy);
+  background-color: var(--qz-dusty-pink);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.quiz-not-found h1 {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  color: var(--qz-navy);
+  margin-bottom: 10px;
+}
+
+.quiz-not-found p {
+  font-size: 0.93rem;
+  color: var(--color-text-muted);
+  margin-bottom: 22px;
+  line-height: 1.6;
+}
+
+.quiz-not-found code {
+  background-color: var(--qz-powder-blue);
+  color: var(--qz-navy);
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+
+.quiz-not-found__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 768px) {
+  .quizzes-page {
+    padding: 20px 16px 48px;
+  }
+}
