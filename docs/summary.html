@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EduPlatform: what has been built</title>
+<style>
+  @page { size: A4; margin: 0 }
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 12mm 14mm; width: 210mm; font: 9.4pt/1.42 "Segoe UI", Arial, sans-serif; color: #26334a }
+  h1 { margin: 0; font-size: 23pt; line-height: 1.1; color: #152a4d; letter-spacing: -.02em }
+  h2 { margin: 0 0 1.4mm; font-size: 11.5pt; color: #152a4d }
+  p { margin: 0 }
+  .lead { margin: 2mm 0 4mm; font-size: 10.6pt }
+  .top { display: grid; grid-template-columns: 92mm 1fr; gap: 6mm; align-items: center }
+  img { display: block; width: 100%; border: 1px solid #d5dceb; border-radius: 3mm }
+  ul { margin: 0; padding-left: 4.2mm } li { margin-bottom: .7mm }
+  ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.5mm; margin: 0; padding: 0; list-style: none }
+  ol li { padding: 2.6mm; border-radius: 3mm; background: #eef2f9; font-size: 8.7pt; margin: 0 }
+  ol b { display: block; color: #0b5cc4 }
+  section { margin-top: 4.6mm }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm }
+  table { width: 100%; border-collapse: collapse; font-size: 8.8pt }
+  th, td { padding: 1.1mm 2mm 1.1mm 0; text-align: left; vertical-align: top; border-bottom: 1px solid #d5dceb }
+  th { color: #152a4d; white-space: nowrap }
+  .open { padding: 3.4mm 4mm; border-radius: 3mm; background: #fff0cc }
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1>EduPlatform</h1>
+    <p class="lead">Recorded lessons for students in Myanmar: Korean (TOPIK, EPS-TOPIK), IELTS, GED and IGCSE. Teachers send videos. The company publishes each lesson with a handout, workbook, quiz and summary.</p>
+    <p>Status on 23 December 2026: a working development version. It is not open to students, and accounts are switched off in the public build.</p>
+  </div>
+  <img src="summary-home.png" alt="Home page of the development version">
+</div>
+
+<section>
+  <h2>From teacher to student</h2>
+  <ol>
+    <li><b>1. Recruit</b>Staff review an application and send a one-time account link.</li>
+    <li><b>2. Receive</b>The teacher uploads a video with a transcript or notes.</li>
+    <li><b>3. Produce</b>AI drafts four materials from the transcript.</li>
+    <li><b>4. Review</b>Staff correct and approve each one. PDFs are made.</li>
+    <li><b>5. Publish</b>Enrolled students watch, download and take the quiz.</li>
+  </ol>
+</section>
+
+<section class="two">
+  <div>
+    <h2>Website</h2>
+    <ul>
+      <li>Burmese first, with English, and Korean for review</li>
+      <li>Large course promotion on the home page, with drawings made from real lesson content</li>
+      <li>Courses, teachers, exam guides, help and refund rules</li>
+      <li>Free Hangul lesson and a level check, with no account</li>
+      <li>Fits screens from 320 px phones to desktop</li>
+      <li>No invented student numbers, ratings or pass rates</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Accounts</h2>
+    <ul>
+      <li>Four roles: student, instructor, staff, admin</li>
+      <li>Accounts are created by invitation only</li>
+      <li>Passwords are stored only as scrypt hashes. Nobody, including the admin, can read them</li>
+      <li>Repeated wrong passwords are blocked for a time</li>
+      <li>Sensitive actions are written to an audit log</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>Where everything is kept</h2>
+  <table>
+    <tr><th>Accounts (SQL)</th><td>users, sessions, invites, login_attempts, audit_log</td></tr>
+    <tr><th>Recruitment (SQL)</th><td>applications, instructors</td></tr>
+    <tr><th>Production (SQL)</th><td>submissions, files, materials, ai_runs</td></tr>
+    <tr><th>Learning (SQL)</th><td>courses, lessons, enrollments, quiz_attempts</td></tr>
+    <tr><th>File storage</th><td>raw-video (teacher originals), published-video, materials (PDFs)</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>What was checked</h2>
+  <p>Automated tests cover accounts, permissions, lessons and translations. A browser test runs the full path from application to quiz with a stand-in for the AI, and checks the pages in three languages at five screen widths. Every screen text and error message has a Burmese version. A native speaker has not reviewed the wording yet.</p>
+</section>
+
+<section class="open">
+  <h2>Needed before opening</h2>
+  <ul>
+    <li>Legal advice in Myanmar on education registration, personal data, teacher terms and refunds</li>
+    <li>Review of all Burmese text by a native speaker</li>
+    <li>A hosted PostgreSQL database with backups, and a video storage service</li>
+    <li>An AI key, and a trial with real lessons. The real AI has not been run yet</li>
+    <li>Tests on real phones and on Myanmar mobile networks</li>
+    <li>Real teachers, prices, company details and a payment method</li>
+  </ul>
+</section>
+</body>
+</html>

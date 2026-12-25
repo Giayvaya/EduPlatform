@@ -12,7 +12,26 @@ import {
   getFlatLessons,
 } from '../data/classroomData'
 import { ENROLLED_COURSES } from '../data/dashboardData'
+import Fill from '../components/Fill'
+import { L, useLang } from '../lib/lang'
 import './ClassroomPage.css'
+
+const TEXT = {
+  tag: L('အသိပေးချက်', 'Classroom Notice', '강의실 안내'),
+  missing: L('သင်တန်းကို ရှာမတွေ့ပါ', 'Course Not Found', '강좌를 찾을 수 없습니다'),
+  missingBody: L(
+    '{id} ဆိုတဲ့ သင်တန်း မရှိပါ။ နေရာပြောင်းသွားတာ ဒါမှမဟုတ် လင့်ခ်မှားနေတာ ဖြစ်နိုင်ပါတယ်။',
+    'We couldn’t find a course matching {id}. It may have been moved or the link may be invalid.',
+    '{id}에 해당하는 강좌가 없습니다. 옮겨졌거나 주소가 잘못되었을 수 있습니다.',
+  ),
+  mine: L('ကိုယ့်သင်တန်းများသို့ ပြန်သွားရန်', 'Back to My Courses', '내 강좌로 돌아가기'),
+  catalog: L('သင်တန်းစာရင်း ကြည့်ရန်', 'Browse Course Catalog', '강좌 목록 보기'),
+  badLesson: L(
+    'လင့်ခ်ထဲက သင်ခန်းစာကို ဒီသင်တန်းမှာ ရှာမတွေ့လို့ ပထမဆုံး သင်ခန်းစာကို ပြထားပါတယ်။',
+    'The requested lesson link wasn’t found in this course. Showing the first lesson instead.',
+    '주소에 적힌 강의를 이 강좌에서 찾지 못해 첫 강의를 보여 드립니다.',
+  ),
+}
 
 function getDefaultCompletedLessonIds() {
   return ENROLLED_COURSES.flatMap((course) =>
@@ -51,6 +70,7 @@ export default function ClassroomPage({
   onBackToMyCourses,
   onBackToCatalog,
 }) {
+  const { t } = useLang()
   const course = useMemo(() => getClassroomCourseById(courseId), [courseId])
   const flatLessons = useMemo(() => getFlatLessons(course), [course])
 
@@ -94,12 +114,13 @@ export default function ClassroomPage({
       <div className="classroom-page">
         <div className="classroom-not-found">
           <div className="classroom-not-found__card">
-            <span className="classroom-not-found__tag">Classroom Notice</span>
-            <h1>Course Not Found</h1>
+            <span className="classroom-not-found__tag">{t(TEXT.tag)}</span>
+            <h1>{t(TEXT.missing)}</h1>
             <p>
-              We couldn&apos;t find a course matching{' '}
-              <code>{courseId || '(empty)'}</code>. It may have been moved or
-              the link may be invalid.
+              <Fill
+                text={t(TEXT.missingBody)}
+                values={{ id: <code>{courseId || '—'}</code> }}
+              />
             </p>
             <div className="classroom-not-found__actions">
               <button
@@ -107,14 +128,14 @@ export default function ClassroomPage({
                 className="btn btn-primary"
                 onClick={onBackToMyCourses}
               >
-                Back to My Courses
+                {t(TEXT.mine)}
               </button>
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={onBackToCatalog}
               >
-                Browse Course Catalog
+                {t(TEXT.catalog)}
               </button>
             </div>
           </div>
@@ -171,19 +192,11 @@ export default function ClassroomPage({
   const noteKey = `${course.id}::${activeLesson.id}`
   const currentLessonNotes = notesByKey[noteKey] || []
 
-  const formatNoteTimestamp = () =>
-    new Intl.DateTimeFormat('en-US', {
-      month: 'short',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    }).format(new Date())
-
   const handleAddNote = (content) => {
     const newNote = {
       id: `note-${Date.now()}`,
       content,
-      updatedAt: formatNoteTimestamp(),
+      updatedAt: new Date().toISOString(),
     }
     setNotesByKey((prev) => ({
       ...prev,
@@ -196,7 +209,7 @@ export default function ClassroomPage({
       ...prev,
       [noteKey]: (prev[noteKey] || []).map((note) =>
         note.id === noteId
-          ? { ...note, content, updatedAt: formatNoteTimestamp() }
+          ? { ...note, content, updatedAt: new Date().toISOString() }
           : note,
       ),
     }))
@@ -219,15 +232,12 @@ export default function ClassroomPage({
         onBackToMyCourses={onBackToMyCourses}
       />
 
-      <main className="classroom-main">
+      <div className="classroom-main">
         <div className="classroom-main__inner">
           {isInvalidLessonUrl && (
             <div className="classroom-url-warning" role="status">
               <InfoIcon size={17} />
-              <span>
-                The requested lesson link wasn&apos;t found in this course.
-                Showing the first lesson instead.
-              </span>
+              <span>{t(TEXT.badLesson)}</span>
             </div>
           )}
 
@@ -272,7 +282,7 @@ export default function ClassroomPage({
             />
           </div>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

@@ -1,7 +1,21 @@
 import { useState } from 'react'
 import { CheckCircleIcon, ClockMetricIcon } from '../dashboard/DashboardIcons'
+import { L, fill, useLang } from '../../lib/lang'
 import { ChevronDownIcon, PlayIcon } from './ClassroomIcons'
 import './CurriculumSidebar.css'
+
+const TEXT = {
+  label: L('သင်ခန်းစာစာရင်း', 'Course curriculum', '강의 목록'),
+  progress: L('သင်တန်း တိုးတက်မှု', 'Course Progress', '강좌 진도'),
+  total: L('စုစုပေါင်း', 'Total', '전체'),
+  completed: L('ပြီးပါပြီ', 'Completed', '완료'),
+  notCompleted: L('မပြီးသေးပါ', 'Not completed', '미완료'),
+  remaining: L('ကျန်', 'Remaining', '남음'),
+  curriculum: L('သင်ခန်းစာများ', 'Course Curriculum', '강의 구성'),
+  chapters: L('အခန်း {count} ခန်း', '{count} chapters', '{count}개 장'),
+  done: L('{total} ခုထဲက {done} ခု ပြီး', '{done}/{total} completed', '{done}/{total} 완료'),
+  minutes: L('{minutes} မိနစ်', '{minutes} min', '{minutes}분'),
+}
 
 export default function CurriculumSidebar({
   chapters,
@@ -12,6 +26,7 @@ export default function CurriculumSidebar({
   progressPercent,
   onSelectLesson,
 }) {
+  const { t, n } = useLang()
   // All chapters expanded by default so students immediately see the structure
   const [expandedChapters, setExpandedChapters] = useState(() =>
     chapters.map((chapter) => chapter.id),
@@ -28,13 +43,13 @@ export default function CurriculumSidebar({
   }
 
   return (
-    <aside className="curriculum-sidebar" aria-label="Course curriculum">
+    <aside className="curriculum-sidebar" aria-label={t(TEXT.label)}>
       {/* Course Progress Summary Card */}
       <div className="curriculum-progress-card">
         <div className="curriculum-progress-card__top">
-          <h2 className="curriculum-progress-card__title">Course Progress</h2>
+          <h2 className="curriculum-progress-card__title">{t(TEXT.progress)}</h2>
           <span className="curriculum-progress-card__pct">
-            {progressPercent}%
+            {n(progressPercent)}%
           </span>
         </div>
 
@@ -53,16 +68,16 @@ export default function CurriculumSidebar({
 
         <div className="curriculum-progress-card__stats">
           <div className="curriculum-stat curriculum-stat--powder">
-            <span className="curriculum-stat__num">{totalLessons}</span>
-            <span className="curriculum-stat__label">Total</span>
+            <span className="curriculum-stat__num">{n(totalLessons)}</span>
+            <span className="curriculum-stat__label">{t(TEXT.total)}</span>
           </div>
           <div className="curriculum-stat curriculum-stat--sage">
-            <span className="curriculum-stat__num">{completedCount}</span>
-            <span className="curriculum-stat__label">Completed</span>
+            <span className="curriculum-stat__num">{n(completedCount)}</span>
+            <span className="curriculum-stat__label">{t(TEXT.completed)}</span>
           </div>
           <div className="curriculum-stat curriculum-stat--peach">
-            <span className="curriculum-stat__num">{remainingLessons}</span>
-            <span className="curriculum-stat__label">Remaining</span>
+            <span className="curriculum-stat__num">{n(remainingLessons)}</span>
+            <span className="curriculum-stat__label">{t(TEXT.remaining)}</span>
           </div>
         </div>
       </div>
@@ -70,8 +85,8 @@ export default function CurriculumSidebar({
       {/* Expandable Chapters & Lessons */}
       <div className="curriculum-list-card">
         <div className="curriculum-list-card__header">
-          <h2>Course Curriculum</h2>
-          <span>{chapters.length} chapters</span>
+          <h2>{t(TEXT.curriculum)}</h2>
+          <span>{fill(t(TEXT.chapters), { count: n(chapters.length) })}</span>
         </div>
 
         <div className="curriculum-chapters">
@@ -91,10 +106,13 @@ export default function CurriculumSidebar({
                 >
                   <div className="curriculum-chapter__heading">
                     <span className="curriculum-chapter__title">
-                      {chapter.title}
+                      {t(chapter.title)}
                     </span>
                     <span className="curriculum-chapter__count">
-                      {chapterDoneCount}/{chapter.lessons.length} completed
+                      {fill(t(TEXT.done), {
+                        done: n(chapterDoneCount),
+                        total: n(chapter.lessons.length),
+                      })}
                     </span>
                   </div>
                   <span
@@ -130,9 +148,8 @@ export default function CurriculumSidebar({
                                   ? 'curriculum-lesson__status--done'
                                   : ''
                               }`}
-                              aria-label={
-                                isCompleted ? 'Completed' : 'Not completed'
-                              }
+                              role="img"
+                              aria-label={t(isCompleted ? TEXT.completed : TEXT.notCompleted)}
                             >
                               {isCompleted ? (
                                 <CheckCircleIcon size={16} />
@@ -143,11 +160,11 @@ export default function CurriculumSidebar({
 
                             <div className="curriculum-lesson__body">
                               <span className="curriculum-lesson__title">
-                                {lesson.title}
+                                {t(lesson.title)}
                               </span>
                               <span className="curriculum-lesson__duration">
                                 <ClockMetricIcon size={12} />
-                                {lesson.duration}
+                                {fill(t(TEXT.minutes), { minutes: n(lesson.minutes) })}
                               </span>
                             </div>
                           </button>

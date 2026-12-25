@@ -1,6 +1,35 @@
 import { useState } from 'react'
+import { L, fill, useLang } from '../../lib/lang'
 import { EditIcon, TrashIcon } from './ClassroomIcons'
 import './LessonNotes.css'
+
+const TEXT = {
+  title: L('ကိုယ်ပိုင် မှတ်စု', 'Personal Lesson Notes', '내 강의 노트'),
+  subtitle: L(
+    '“{lesson}” အတွက် မှတ်စုကို ဒီဘရောက်ဇာထဲမှာပဲ သိမ်းထားပါတယ်။',
+    'Saved locally in your browser for “{lesson}”.',
+    '“{lesson}” 노트는 이 브라우저에만 저장됩니다.',
+  ),
+  count: L('မှတ်စု {count} ခု', 'Notes: {count}', '노트 {count}개'),
+  add: L('ဒီသင်ခန်းစာအတွက် မှတ်စုရေးရန်', 'Add a note for this lesson', '이 강의에 노트 쓰기'),
+  placeholder: L(
+    'အရေးကြီးတဲ့အချက်၊ မေးချင်တာ ဒါမှမဟုတ် မမေ့ချင်တာကို ရေးထားပါ',
+    'Write key takeaways, questions, or reminders for this lesson...',
+    '핵심 내용, 궁금한 점, 기억할 것을 적어 보세요',
+  ),
+  save: L('မှတ်စု သိမ်းမယ်', 'Save Note', '노트 저장'),
+  editLabel: L('မှတ်စု ပြင်ရန်', 'Edit lesson note', '노트 고치기'),
+  cancel: L('မလုပ်တော့ပါ', 'Cancel', '취소'),
+  saveChanges: L('ပြင်ထားတာ သိမ်းမယ်', 'Save Changes', '고친 내용 저장'),
+  saved: L('{date} မှာ သိမ်းထားပါတယ်', 'Saved {date}', '{date} 저장'),
+  edit: L('ပြင်ရန်', 'Edit', '고치기'),
+  remove: L('ဖျက်ရန်', 'Delete', '삭제'),
+  empty: L(
+    'ဒီသင်ခန်းစာအတွက် မှတ်စု မရှိသေးပါ။ အရေးကြီးတဲ့အချက်တွေ မမေ့အောင် အပေါ်မှာ ရေးထားနိုင်ပါတယ်။',
+    'No notes saved for this lesson yet. Write your first note above to keep track of important ideas.',
+    '아직 이 강의에 저장한 노트가 없습니다. 위에 첫 노트를 써서 중요한 내용을 남겨 보세요.',
+  ),
+}
 
 export default function LessonNotes({
   lessonTitle,
@@ -9,6 +38,7 @@ export default function LessonNotes({
   onUpdateNote,
   onDeleteNote,
 }) {
+  const { t, n, date } = useLang()
   const [draftText, setDraftText] = useState('')
   const [editingId, setEditingId] = useState(null)
   const [editingText, setEditingText] = useState('')
@@ -44,27 +74,27 @@ export default function LessonNotes({
       <div className="classroom-panel__header">
         <div>
           <h2 id="lesson-notes-heading" className="classroom-panel__title">
-            Personal Lesson Notes
+            {t(TEXT.title)}
           </h2>
           <p className="classroom-panel__subtitle">
-            Saved locally in your browser for &ldquo;{lessonTitle}&rdquo;.
+            {fill(t(TEXT.subtitle), { lesson: t(lessonTitle) })}
           </p>
         </div>
         <span className="classroom-panel__badge classroom-panel__badge--peach">
-          {notes.length} {notes.length === 1 ? 'note' : 'notes'}
+          {fill(t(TEXT.count), { count: n(notes.length) })}
         </span>
       </div>
 
       {/* New Note Form */}
       <form className="notes-form" onSubmit={handleCreateSubmit}>
         <label htmlFor="lesson-note-input" className="notes-form__label">
-          Add a note for this lesson
+          {t(TEXT.add)}
         </label>
         <textarea
           id="lesson-note-input"
           className="notes-form__textarea"
           rows={3}
-          placeholder="Write key takeaways, questions, or reminders for this lesson..."
+          placeholder={t(TEXT.placeholder)}
           value={draftText}
           onChange={(event) => setDraftText(event.target.value)}
         />
@@ -74,7 +104,7 @@ export default function LessonNotes({
             className="btn btn-primary"
             disabled={!draftText.trim()}
           >
-            Save Note
+            {t(TEXT.save)}
           </button>
         </div>
       </form>
@@ -94,7 +124,7 @@ export default function LessonNotes({
                       rows={3}
                       value={editingText}
                       onChange={(event) => setEditingText(event.target.value)}
-                      aria-label="Edit lesson note"
+                      aria-label={t(TEXT.editLabel)}
                     />
                     <div className="note-item__edit-actions">
                       <button
@@ -102,7 +132,7 @@ export default function LessonNotes({
                         className="btn btn-secondary note-item__small-btn"
                         onClick={handleCancelEdit}
                       >
-                        Cancel
+                        {t(TEXT.cancel)}
                       </button>
                       <button
                         type="button"
@@ -110,7 +140,7 @@ export default function LessonNotes({
                         onClick={() => handleSaveEdit(note.id)}
                         disabled={!editingText.trim()}
                       >
-                        Save Changes
+                        {t(TEXT.saveChanges)}
                       </button>
                     </div>
                   </div>
@@ -119,7 +149,7 @@ export default function LessonNotes({
                     <p className="note-item__content">{note.content}</p>
                     <div className="note-item__footer">
                       <span className="note-item__time">
-                        Saved {note.updatedAt}
+                        {fill(t(TEXT.saved), { date: date(note.updatedAt) })}
                       </span>
                       <div className="note-item__controls">
                         <button
@@ -128,7 +158,7 @@ export default function LessonNotes({
                           onClick={() => handleStartEdit(note)}
                         >
                           <EditIcon size={14} />
-                          <span>Edit</span>
+                          <span>{t(TEXT.edit)}</span>
                         </button>
                         <button
                           type="button"
@@ -136,7 +166,7 @@ export default function LessonNotes({
                           onClick={() => onDeleteNote(note.id)}
                         >
                           <TrashIcon size={14} />
-                          <span>Delete</span>
+                          <span>{t(TEXT.remove)}</span>
                         </button>
                       </div>
                     </div>
@@ -147,10 +177,7 @@ export default function LessonNotes({
           })}
         </ul>
       ) : (
-        <p className="notes-empty">
-          No notes saved for this lesson yet. Write your first note above to
-          keep track of important ideas.
-        </p>
+        <p className="notes-empty">{t(TEXT.empty)}</p>
       )}
     </section>
   )

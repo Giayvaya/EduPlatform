@@ -1,7 +1,20 @@
+import { L, fill, useLang } from '../../lib/lang'
 import { DownloadIcon, FileDocIcon } from './ClassroomIcons'
 import './CourseMaterials.css'
 
+const TEXT = {
+  title: L('သင်ခန်းစာ ဖိုင်များ', 'Course Materials', '강의 자료'),
+  subtitle: L(
+    'မှတ်စု၊ ဆလိုက်၊ လေ့ကျင့်ခန်းနဲ့ ဖတ်စာ နမူနာဖိုင်တွေကို ဒေါင်းလုဒ်လုပ်နိုင်ပါတယ်။ ဖိုင်တွေကတော့ အင်္ဂလိပ်လို ဖြစ်ပါတယ်။',
+    'Download demo study notes, slides, worksheets, and reading guides.',
+    '학습 노트, 슬라이드, 활동지, 읽기 자료 예시를 내려받으세요. 파일 내용은 영어입니다.',
+  ),
+  files: L('ဖိုင် {count} ခု', '{count} files', '파일 {count}개'),
+  download: L('ဒေါင်းလုဒ်', 'Download', '내려받기'),
+}
+
 export default function CourseMaterials({ materials }) {
+  const { t, n } = useLang()
   const baseUrl = import.meta.env.BASE_URL || '/'
 
   return (
@@ -12,14 +25,12 @@ export default function CourseMaterials({ materials }) {
       <div className="classroom-panel__header">
         <div>
           <h2 id="course-materials-heading" className="classroom-panel__title">
-            Course Materials
+            {t(TEXT.title)}
           </h2>
-          <p className="classroom-panel__subtitle">
-            Download demo study notes, slides, worksheets, and reading guides.
-          </p>
+          <p className="classroom-panel__subtitle">{t(TEXT.subtitle)}</p>
         </div>
         <span className="classroom-panel__badge">
-          {materials.length} files
+          {fill(t(TEXT.files), { count: n(materials.length) })}
         </span>
       </div>
 
@@ -34,9 +45,9 @@ export default function CourseMaterials({ materials }) {
                   <FileDocIcon size={18} />
                 </span>
                 <div className="material-row__info">
-                  <span className="material-row__name">{item.name}</span>
+                  <span className="material-row__name">{t(item.name)}</span>
                   <div className="material-row__meta">
-                    <span className="material-row__type">{item.fileType}</span>
+                    <span className="material-row__type">{t(item.fileType)}</span>
                     {item.fileSize && (
                       <span className="material-row__size">
                         {item.fileSize}
@@ -55,7 +66,7 @@ export default function CourseMaterials({ materials }) {
                 className="btn material-row__download-btn"
               >
                 <DownloadIcon size={15} />
-                <span>Download</span>
+                <span>{t(TEXT.download)}</span>
               </a>
             </li>
           )

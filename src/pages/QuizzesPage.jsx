@@ -10,7 +10,28 @@ import {
   loadQuizAttempts,
   saveQuizAttempts,
 } from '../data/quizzesData'
+import Fill from '../components/Fill'
+import { L, useLang } from '../lib/lang'
 import './QuizzesPage.css'
+
+const TEXT = {
+  tag: L('အသိပေးချက်', 'Assessment Notice', '퀴즈 안내'),
+  missing: L('ဉာဏ်စမ်းကို ရှာမတွေ့ပါ', 'Quiz Not Found', '퀴즈를 찾을 수 없습니다'),
+  missingBody: L(
+    '{id} ဆိုတဲ့ ဉာဏ်စမ်း မရှိပါ။ လင့်ခ်ဟောင်းနေတာ ဒါမှမဟုတ် မှားနေတာ ဖြစ်နိုင်ပါတယ်။',
+    'We couldn’t find a quiz matching {id}. The link may be outdated or incorrect.',
+    '{id}에 해당하는 퀴즈가 없습니다. 오래되었거나 잘못된 주소일 수 있습니다.',
+  ),
+  quizzes: L('ဉာဏ်စမ်းများသို့ ပြန်သွားရန်', 'Back to Quiz Dashboard', '퀴즈 목록으로'),
+  dashboard: L('ဒက်ရှ်ဘုတ်သို့', 'Student Dashboard', '대시보드로'),
+  noAttempt: L('ဖြေထားတဲ့ မှတ်တမ်းကို ရှာမတွေ့ပါ', 'Quiz Attempt Not Found', '응시 기록을 찾을 수 없습니다'),
+  noAttemptBody: L(
+    'ဒီဘရောက်ဇာထဲမှာ အဲဒီမှတ်တမ်း မရှိပါ။ ဉာဏ်စမ်းစာမျက်နှာကို ပြန်သွားနိုင်ပါတယ်။',
+    'We couldn’t locate that attempt record in your local quiz history. You can return to the quiz instructions or Quiz Dashboard.',
+    '이 브라우저에 그 응시 기록이 없습니다. 퀴즈 안내나 퀴즈 목록으로 돌아갈 수 있습니다.',
+  ),
+  instructions: L('ဉာဏ်စမ်းအကြောင်း ကြည့်ရန်', 'View Quiz Instructions', '퀴즈 안내 보기'),
+}
 
 export default function QuizzesPage({
   mode,
@@ -20,6 +41,7 @@ export default function QuizzesPage({
   onBackToDashboard,
   onGoToCourses,
 }) {
+  const { t } = useLang()
   const [attempts, setAttempts] = useState(loadQuizAttempts)
 
   useEffect(() => {
@@ -49,20 +71,9 @@ export default function QuizzesPage({
         totalMarks > 0 ? Math.round((score / totalMarks) * 100) : 0
       const passed = percentage >= quiz.passingPercentage
 
-      const formattedDate = new Intl.DateTimeFormat('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-      }).format(new Date())
-
       const newAttempt = {
         id: `attempt-${Date.now()}`,
         quizId: quiz.id,
-        courseCode: quiz.courseCode,
-        courseTitle: quiz.courseTitle,
-        quizTitle: quiz.title,
         score,
         totalMarks,
         percentage,
@@ -71,11 +82,14 @@ export default function QuizzesPage({
         incorrectCount,
         timeTakenSeconds,
         autoSubmitted,
-        completedAt: formattedDate,
+        completedAt: new Date().toISOString(),
         answers: { ...answers },
       }
 
-      setAttempts((prev) => [newAttempt, ...prev])
+      // Saved before leaving: the result opens as a new page and reads the saved history.
+      const next = [newAttempt, ...loadQuizAttempts()]
+      saveQuizAttempts(next)
+      setAttempts(next)
       onNavigateQuizzes('result', quiz.id, newAttempt.id)
     },
     [onNavigateQuizzes],
@@ -92,12 +106,13 @@ export default function QuizzesPage({
       <div className="quizzes-page">
         <div className="quizzes-page__inner">
           <div className="quiz-not-found">
-            <span className="quiz-not-found__tag">Assessment Notice</span>
-            <h1>Quiz Not Found</h1>
+            <span className="quiz-not-found__tag">{t(TEXT.tag)}</span>
+            <h1>{t(TEXT.missing)}</h1>
             <p>
-              We couldn&apos;t find a quiz matching{' '}
-              <code>{quizId || '(empty)'}</code>. The link may be outdated or
-              incorrect.
+              <Fill
+                text={t(TEXT.missingBody)}
+                values={{ id: <code>{quizId || '—'}</code> }}
+              />
             </p>
             <div className="quiz-not-found__actions">
               <button
@@ -105,14 +120,14 @@ export default function QuizzesPage({
                 className="btn btn-primary"
                 onClick={() => onNavigateQuizzes('dashboard')}
               >
-                Back to Quiz Dashboard
+                {t(TEXT.quizzes)}
               </button>
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={onBackToDashboard}
               >
-                Student Dashboard
+                {t(TEXT.dashboard)}
               </button>
             </div>
           </div>
@@ -132,27 +147,23 @@ export default function QuizzesPage({
         <div className="quizzes-page">
           <div className="quizzes-page__inner">
             <div className="quiz-not-found">
-              <span className="quiz-not-found__tag">Result Notice</span>
-              <h1>Quiz Attempt Not Found</h1>
-              <p>
-                We couldn&apos;t locate that attempt record in your local quiz
-                history. You can return to the quiz instructions or Quiz
-                Dashboard.
-              </p>
+              <span className="quiz-not-found__tag">{t(TEXT.tag)}</span>
+              <h1>{t(TEXT.noAttempt)}</h1>
+              <p>{t(TEXT.noAttemptBody)}</p>
               <div className="quiz-not-found__actions">
                 <button
                   type="button"
                   className="btn btn-primary"
                   onClick={() => onNavigateQuizzes('instructions', activeQuiz.id)}
                 >
-                  View Quiz Instructions
+                  {t(TEXT.instructions)}
                 </button>
                 <button
                   type="button"
                   className="btn btn-secondary"
                   onClick={() => onNavigateQuizzes('dashboard')}
                 >
-                  Back to Quiz Dashboard
+                  {t(TEXT.quizzes)}
                 </button>
               </div>
             </div>

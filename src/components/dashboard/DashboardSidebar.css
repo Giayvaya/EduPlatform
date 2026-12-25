@@ -1,222 +1,95 @@
 .dash-sidebar {
-  width: 260px;
-  min-height: 100vh;
-  background-color: var(--dash-navy);
-  color: var(--dash-white);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 26px 18px 22px;
   position: sticky;
-  top: 0;
-  height: 100vh;
-  flex-shrink: 0;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.dash-sidebar__brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 0 8px 22px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  margin-bottom: 20px;
-}
-
-.dash-sidebar__brand-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.dash-sidebar__brand-name {
-  font-size: 1.1rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--dash-white);
-  line-height: 1.2;
-}
-
-.dash-sidebar__brand-sub {
-  font-size: 0.75rem;
-  color: rgba(220, 232, 245, 0.78);
+  top: 94px;
+  min-width: 0;
+  padding: 16px 12px;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
 }
 
 .dash-sidebar__profile {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  border-radius: var(--radius-md);
-  background-color: rgba(255, 255, 255, 0.07);
-  margin-bottom: 22px;
+  padding: 0 8px 14px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.dash-sidebar__profile strong,
+.dash-sidebar__profile p > span {
+  display: block;
+}
+
+.dash-sidebar__profile strong {
+  font-size: 0.9375rem;
+  color: var(--color-navy);
 }
 
 .dash-sidebar__avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background-color: var(--dash-powder-blue);
-  color: var(--dash-navy);
-  font-weight: 700;
-  font-size: 0.95rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-}
-
-.dash-sidebar__profile-info {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.dash-sidebar__profile-name {
-  font-size: 0.9rem;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--color-soft-blue);
+  color: var(--color-navy);
   font-weight: 600;
-  color: var(--dash-white);
-}
-
-.dash-sidebar__profile-role {
-  font-size: 0.75rem;
-  color: rgba(220, 232, 245, 0.75);
 }
 
 .dash-sidebar__list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  display: grid;
+  gap: 2px;
 }
 
 .dash-sidebar__link {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 14px;
-  border-radius: var(--radius-sm);
-  border: none;
-  background-color: transparent;
-  color: rgba(255, 255, 255, 0.86);
-  font-size: 0.93rem;
-  font-weight: 500;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color var(--transition-fast),
-    color var(--transition-fast);
-}
-
-.dash-sidebar__link:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: var(--dash-white);
-}
-
-/* Soft pastel highlight for the active navigation item */
-.dash-sidebar__link--active {
-  background-color: var(--dash-powder-blue);
-  color: var(--dash-navy);
-  font-weight: 600;
-}
-
-.dash-sidebar__link--active:hover {
-  background-color: var(--dash-powder-blue);
-  color: var(--dash-navy);
-}
-
-.dash-sidebar__bottom {
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.dash-sidebar__back-btn {
-  width: 100%;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 11px 14px;
+  min-height: 44px;
+  padding: 6px 10px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(220, 232, 245, 0.25);
-  background-color: transparent;
-  color: var(--dash-white);
-  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
   font-weight: 500;
-  cursor: pointer;
-  transition: background-color var(--transition-fast),
-    border-color var(--transition-fast);
 }
 
-.dash-sidebar__back-btn:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  border-color: rgba(220, 232, 245, 0.5);
+.dash-sidebar__link svg {
+  flex-shrink: 0;
 }
 
-/* Mobile Header */
-.dash-mobile-bar {
-  display: none;
+.dash-sidebar__link:hover {
+  background-color: var(--color-light-gray);
+  color: var(--color-navy);
 }
 
-.dash-sidebar__backdrop {
-  display: none;
+.dash-sidebar__link--active,
+.dash-sidebar__link--active:hover {
+  background-color: var(--color-navy);
+  color: var(--color-white);
 }
 
-@media (max-width: 960px) {
-  .dash-mobile-bar {
-    position: sticky;
-    top: 0;
-    z-index: 120;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 62px;
-    padding: 0 18px;
-    background-color: var(--dash-navy);
-    color: var(--dash-white);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  }
-
-  .dash-mobile-bar__brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: transparent;
-    border: none;
-    color: var(--dash-white);
-    font-size: 1.05rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .dash-mobile-bar__toggle {
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-sm);
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background-color: transparent;
-    color: var(--dash-white);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-  }
-
-  .dash-sidebar__backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 130;
-    background-color: rgba(20, 43, 77, 0.45);
-  }
-
+/* On narrow screens the menu becomes one row that scrolls sideways. */
+@media (max-width: 1100px) {
   .dash-sidebar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 140;
-    transform: translateX(-100%);
-    transition: transform 0.22s ease;
+    position: static;
+    padding: 8px;
   }
 
-  .dash-sidebar--open {
-    transform: translateX(0);
+  .dash-sidebar__profile {
+    display: none;
+  }
+
+  .dash-sidebar__list {
+    display: flex;
+    overflow-x: auto;
+  }
+
+  .dash-sidebar__link {
+    white-space: nowrap;
   }
 }

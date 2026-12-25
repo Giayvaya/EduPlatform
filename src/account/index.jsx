@@ -1,0 +1,28 @@
+import './account.css'
+import { ApplyPage, Guard, JoinPage, LoginPage } from './EntryPages'
+import { LearnPage, LessonPage } from './LearnPages'
+import { StaffPage, StudioPage } from './MakerPages'
+import WorkPage from './WorkPage'
+
+const PAGES = {
+  login: { page: LoginPage },
+  join: { page: JoinPage },
+  apply: { page: ApplyPage },
+  lesson: { page: LessonPage },
+  learn: { page: LearnPage, roles: ['student', 'instructor', 'staff', 'admin'] },
+  studio: { page: StudioPage, roles: ['instructor'] },
+  staff: { page: StaffPage, roles: ['staff', 'admin'] },
+  work: { page: WorkPage, roles: ['instructor', 'staff', 'admin'] },
+}
+
+/** Every account screen. Visitors download this file only when they open one. */
+export default function AccountPages({ route }) {
+  const { page: Page, roles } = PAGES[route.page]
+  return roles ? (
+    <Guard roles={roles}>
+      <Page route={route} />
+    </Guard>
+  ) : (
+    <Page route={route} />
+  )
+}

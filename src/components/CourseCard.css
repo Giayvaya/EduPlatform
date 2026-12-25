@@ -203,5 +203,7 @@
 
 .catalog-card__btn {
   padding: 9px 14px;
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: 0.86rem;
 }

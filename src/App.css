@@ -8,3 +8,31 @@
 .app__main {
   flex: 1;
 }
+
+.app__main:focus {
+  outline: none;
+}
+
+.app__notice {
+  padding: 5px 20px;
+  background-color: var(--color-soft-blue);
+  color: var(--color-navy);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.app__skip {
+  position: absolute;
+  left: 8px;
+  top: -80px;
+  z-index: 200;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-navy);
+  color: var(--color-white);
+}
+
+.app__skip:focus {
+  top: 8px;
+}

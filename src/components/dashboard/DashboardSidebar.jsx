@@ -1,134 +1,68 @@
-import { CloseIcon, LogoMark, MenuIcon } from '../Icons'
+import { useEffect, useRef } from 'react'
+import { DEMO_STUDENT } from '../../data/dashboardData'
+import { L, useLang } from '../../lib/lang'
 import {
   BookOpenIcon,
   CalendarIcon,
   DashboardIcon,
-  HomeReturnIcon,
   NotesIcon,
   QuizIcon,
   SettingsIcon,
 } from './DashboardIcons'
 import './DashboardSidebar.css'
 
-const SIDEBAR_ITEMS = [
-  { id: 'dashboard', label: 'Dashboard', icon: DashboardIcon },
-  { id: 'courses', label: 'My Courses', icon: BookOpenIcon },
-  { id: 'quizzes', label: 'Quizzes & Exams', icon: QuizIcon },
-  { id: 'schedule', label: 'Schedule', icon: CalendarIcon },
-  { id: 'notes', label: 'Notes', icon: NotesIcon },
-  { id: 'settings', label: 'Settings', icon: SettingsIcon },
+const ITEMS = [
+  { id: 'overview', href: '#/dashboard', icon: DashboardIcon, label: L('ဒက်ရှ်ဘုတ်', 'Dashboard', '대시보드') },
+  { id: 'courses', href: '#/dashboard/courses', icon: BookOpenIcon, label: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌') },
+  { id: 'quizzes', href: '#/quizzes', icon: QuizIcon, label: L('ဉာဏ်စမ်းနှင့် စာမေးပွဲများ', 'Quizzes and exams', '퀴즈와 시험') },
+  { id: 'schedule', href: '#/dashboard/schedule', icon: CalendarIcon, label: L('အချိန်ဇယား', 'Schedule', '일정') },
+  { id: 'notes', href: '#/dashboard/notes', icon: NotesIcon, label: L('မှတ်စုများ', 'Notes', '노트') },
+  { id: 'settings', href: '#/dashboard/settings', icon: SettingsIcon, label: L('ဆက်တင်များ', 'Settings', '설정') },
 ]
 
-export default function DashboardSidebar({
-  activeTab,
-  onSelectTab,
-  onBackToHome,
-  mobileOpen,
-  onToggleMobile,
-  studentName,
-}) {
-  const handleSelect = (tabId) => {
-    onSelectTab(tabId)
-    if (mobileOpen) {
-      onToggleMobile(false)
-    }
-  }
+const TEXT = {
+  nav: L('ဒက်ရှ်ဘုတ် မီနူး', 'Dashboard menu', '대시보드 메뉴'),
+  demo: L('နမူနာ ကျောင်းသား', 'Demo student', '예시 학생'),
+}
+
+export default function DashboardSidebar({ active }) {
+  const { lang, t } = useLang()
+  const list = useRef(null)
+
+  // On a phone the row can be wider than the screen. Keep the open item in view.
+  useEffect(() => {
+    const row = list.current
+    const item = row.querySelector('[aria-current]')
+    if (item) row.scrollLeft = item.offsetLeft - row.offsetLeft - 16
+  }, [active, lang])
 
   return (
-    <>
-      {/* Mobile Top Bar */}
-      <header className="dash-mobile-bar">
-        <button
-          type="button"
-          className="dash-mobile-bar__brand"
-          onClick={onBackToHome}
-          aria-label="Back to EduPlatform Home"
-        >
-          <LogoMark size={26} inverted />
-          <span>EduPlatform</span>
-        </button>
-
-        <button
-          type="button"
-          className="dash-mobile-bar__toggle"
-          onClick={() => onToggleMobile(!mobileOpen)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? 'Close dashboard menu' : 'Open dashboard menu'}
-        >
-          {mobileOpen ? <CloseIcon size={20} /> : <MenuIcon size={20} />}
-        </button>
-      </header>
-
-      {/* Mobile Backdrop */}
-      {mobileOpen && (
-        <div
-          className="dash-sidebar__backdrop"
-          onClick={() => onToggleMobile(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {/* Deep Navy Sidebar */}
-      <aside
-        className={`dash-sidebar ${mobileOpen ? 'dash-sidebar--open' : ''}`}
-        aria-label="Student dashboard navigation"
-      >
-        <div className="dash-sidebar__top">
-          <div className="dash-sidebar__brand">
-            <LogoMark size={30} inverted />
-            <div className="dash-sidebar__brand-text">
-              <span className="dash-sidebar__brand-name">EduPlatform</span>
-              <span className="dash-sidebar__brand-sub">Student Portal</span>
-            </div>
-          </div>
-
-          <div className="dash-sidebar__profile">
-            <div className="dash-sidebar__avatar" aria-hidden="true">
-              {studentName.charAt(0)}
-            </div>
-            <div className="dash-sidebar__profile-info">
-              <span className="dash-sidebar__profile-name">{studentName}</span>
-              <span className="dash-sidebar__profile-role">Demo Workspace</span>
-            </div>
-          </div>
-
-          <nav className="dash-sidebar__nav">
-            <ul className="dash-sidebar__list">
-              {SIDEBAR_ITEMS.map((item) => {
-                const IconComponent = item.icon
-                const isActive = activeTab === item.id
-
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className={`dash-sidebar__link ${
-                        isActive ? 'dash-sidebar__link--active' : ''
-                      }`}
-                      onClick={() => handleSelect(item.id)}
-                      aria-current={isActive ? 'page' : undefined}
-                    >
-                      <IconComponent size={19} />
-                      <span>{item.label}</span>
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
-          </nav>
-        </div>
-
-        <div className="dash-sidebar__bottom">
-          <button
-            type="button"
-            className="dash-sidebar__back-btn"
-            onClick={onBackToHome}
-          >
-            <HomeReturnIcon size={18} />
-            <span>Back to Home</span>
-          </button>
-        </div>
-      </aside>
-    </>
+    <aside className="dash-sidebar">
+      <div className="dash-sidebar__profile">
+        <span className="dash-sidebar__avatar" aria-hidden="true">
+          {DEMO_STUDENT.firstName.charAt(0)}
+        </span>
+        <p>
+          <strong>{DEMO_STUDENT.firstName}</strong>
+          <span>{t(TEXT.demo)}</span>
+        </p>
+      </div>
+      <nav aria-label={t(TEXT.nav)}>
+        <ul ref={list} className="dash-sidebar__list">
+          {ITEMS.map(({ id, href, icon: ItemIcon, label }) => (
+            <li key={id}>
+              <a
+                href={href}
+                className={`dash-sidebar__link ${active === id ? 'dash-sidebar__link--active' : ''}`}
+                aria-current={active === id ? 'page' : undefined}
+              >
+                <ItemIcon size={19} />
+                <span>{t(label)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </aside>
   )
 }

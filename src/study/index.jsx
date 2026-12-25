@@ -1,0 +1,74 @@
+import { Suspense, lazy, useEffect } from 'react'
+import { ACCOUNTS } from '../lib/account'
+import { L, useLang } from '../lib/lang'
+import { useRoute } from '../lib/route'
+import CourseDetailPage from '../pages/CourseDetailPage'
+import ExamGuidePage from '../pages/ExamGuidePage'
+import FreeLessonPage from '../pages/FreeLessonPage'
+import HelpPage from '../pages/HelpPage'
+import LevelTestPage from '../pages/LevelTestPage'
+import PlansPage from '../pages/PlansPage'
+import TeachersPage from '../pages/TeachersPage'
+import './study.css'
+
+const AccountPages = lazy(() => import('../account'))
+const ACCOUNT_PAGES = ['login', 'join', 'apply', 'learn', 'lesson', 'studio', 'staff', 'work']
+
+const TEXT = {
+  title: L('အကောင့် မဖွင့်သေးပါ', 'Accounts are not open yet', '아직 로그인을 열지 않았습니다'),
+  body: L(
+    'အခမဲ့သင်ခန်းစာနဲ့ အဆင့်စစ်ခြင်းကို အကောင့်မလိုဘဲ အခုပဲ စမ်းကြည့်လို့ရပါတယ်။',
+    'You can try the free lesson and the level check now, with no account.',
+    '지금은 가입 없이 무료 강의와 수준 확인을 이용할 수 있습니다.',
+  ),
+  free: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의'),
+}
+
+/** Shown in place of the account screens while they are switched off. */
+function NotOpenPage() {
+  const { t } = useLang()
+  return (
+    <div className="wrap page narrow">
+      <h1>{t(TEXT.title)}</h1>
+      <p className="lead">{t(TEXT.body)}</p>
+      <a className="button" href="#/free">
+        {t(TEXT.free)}
+      </a>
+    </div>
+  )
+}
+
+const PAGES = {
+  plans: PlansPage,
+  course: CourseDetailPage,
+  teachers: TeachersPage,
+  free: FreeLessonPage,
+  'level-test': LevelTestPage,
+  exams: ExamGuidePage,
+  help: HelpPage,
+  ...Object.fromEntries(ACCOUNT_PAGES.map((name) => [name, ACCOUNTS ? AccountPages : NotOpenPage])),
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const isStudyPage = (name) => Object.hasOwn(PAGES, name)
+
+export default function StudyPages() {
+  const route = useRoute()
+  const Page = PAGES[route.page]
+
+  useEffect(() => {
+    // The exam guide scrolls to the chosen exam by itself.
+    if (route.page === 'exams' && route.id) return
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [route.page, route.id])
+
+  // The address changes a moment before the page around this one does.
+  if (!Page) return null
+  return (
+    <div className="study">
+      <Suspense fallback={<div className="wrap page" />}>
+        <Page key={`${route.page}/${route.id ?? ''}`} route={route} />
+      </Suspense>
+    </div>
+  )
+}

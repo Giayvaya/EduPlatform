@@ -1,7 +1,30 @@
 import { ArrowRightIcon, InfoIcon } from '../Icons'
 import { ChevronLeftIcon } from '../classroom/ClassroomIcons'
+import Fill from '../Fill'
+import { DIFFICULTY_NAMES } from '../../data/coursesData'
 import { getQuizTotalMarks } from '../../data/quizzesData'
+import { L, fill, useLang } from '../../lib/lang'
 import './QuizInstructionsView.css'
+
+const TEXT = {
+  back: L('ဉာဏ်စမ်းများသို့ ပြန်သွားရန်', 'Back to Quiz Dashboard', '퀴즈 목록으로'),
+  retakes: L('ပြန်ဖြေလို့ ရပါတယ်', 'Retakes Allowed', '다시 풀기 가능'),
+  once: L('တစ်ကြိမ်ပဲ ဖြေခွင့်ရှိ', 'Single Attempt Exam', '한 번만 응시'),
+  questions: L('မေးခွန်း', 'Questions', '문제 수'),
+  time: L('ဖြေဆိုချိန်', 'Time Limit', '제한 시간'),
+  minutes: L('{minutes} မိနစ်', '{minutes} min', '{minutes}분'),
+  marks: L('စုစုပေါင်း အမှတ်', 'Total Marks', '총점'),
+  passing: L('အောင်မှတ်', 'Passing Score', '합격 점수'),
+  before: L('မဖြေခင် ဖတ်ထားပါ', 'Before You Begin', '시작하기 전에'),
+  taken: L(
+    'ဒီစာမေးပွဲကို ဖြေပြီးသွားပါပြီ။ ရမှတ်က {score} ပါ။ တစ်ကြိမ်ပဲ ဖြေခွင့်ရှိတဲ့အတွက် အဖြေတွေကိုပဲ ပြန်ကြည့်နိုင်ပါတယ်။',
+    'You have already completed this single-attempt exam with a score of {score}. You can review your submitted answers below.',
+    '한 번만 볼 수 있는 시험이며 이미 {score}로 마쳤습니다. 아래에서 제출한 답을 다시 볼 수 있습니다.',
+  ),
+  review: L('အရင်ဖြေထားတာ ပြန်ကြည့်ရန် ({score}%)', 'Review Previous Attempt ({score}%)', '지난 응시 보기 ({score}%)'),
+  again: L('ပြန်ဖြေမယ်', 'Retake Quiz', '다시 풀기'),
+  start: L('စဖြေမယ်', 'Start Quiz', '시작하기'),
+}
 
 export default function QuizInstructionsView({
   quiz,
@@ -10,6 +33,7 @@ export default function QuizInstructionsView({
   onReviewAttempt,
   onBack,
 }) {
+  const { t, n } = useLang()
   const totalMarks = getQuizTotalMarks(quiz)
   const latestAttempt = previousAttempts[0] || null
   const canStart = quiz.allowRetake || previousAttempts.length === 0
@@ -18,7 +42,7 @@ export default function QuizInstructionsView({
     <div className="quiz-instructions">
       <button type="button" className="quiz-back-link" onClick={onBack}>
         <ChevronLeftIcon size={16} />
-        <span>Back to Quiz Dashboard</span>
+        <span>{t(TEXT.back)}</span>
       </button>
 
       <article className="quiz-instructions-card">
@@ -28,52 +52,52 @@ export default function QuizInstructionsView({
             <span
               className={`quiz-card__difficulty quiz-card__difficulty--${quiz.difficulty.toLowerCase()}`}
             >
-              {quiz.difficulty}
+              {t(DIFFICULTY_NAMES[quiz.difficulty])}
             </span>
             <span className="quiz-instructions-card__retake-tag">
-              {quiz.allowRetake ? 'Retakes Allowed' : 'Single Attempt Exam'}
+              {t(quiz.allowRetake ? TEXT.retakes : TEXT.once)}
             </span>
           </div>
 
-          <p className="quiz-instructions-card__course">{quiz.courseTitle}</p>
-          <h1 className="quiz-instructions-card__title">{quiz.title}</h1>
+          <p className="quiz-instructions-card__course">{t(quiz.courseTitle)}</p>
+          <h1 className="quiz-instructions-card__title">{t(quiz.title)}</h1>
         </div>
 
         <div className="quiz-instructions-card__body">
           {/* Key Exam Specifications */}
           <div className="quiz-specs-grid">
             <div className="quiz-spec-box quiz-spec-box--powder">
-              <span className="quiz-spec-box__label">Questions</span>
+              <span className="quiz-spec-box__label">{t(TEXT.questions)}</span>
               <strong className="quiz-spec-box__value">
-                {quiz.questions.length}
+                {n(quiz.questions.length)}
               </strong>
             </div>
             <div className="quiz-spec-box quiz-spec-box--lavender">
-              <span className="quiz-spec-box__label">Time Limit</span>
+              <span className="quiz-spec-box__label">{t(TEXT.time)}</span>
               <strong className="quiz-spec-box__value">
-                {quiz.durationMinutes} min
+                {fill(t(TEXT.minutes), { minutes: n(quiz.durationMinutes) })}
               </strong>
             </div>
             <div className="quiz-spec-box quiz-spec-box--sage">
-              <span className="quiz-spec-box__label">Total Marks</span>
-              <strong className="quiz-spec-box__value">{totalMarks}</strong>
+              <span className="quiz-spec-box__label">{t(TEXT.marks)}</span>
+              <strong className="quiz-spec-box__value">{n(totalMarks)}</strong>
             </div>
             <div className="quiz-spec-box quiz-spec-box--peach">
-              <span className="quiz-spec-box__label">Passing Score</span>
+              <span className="quiz-spec-box__label">{t(TEXT.passing)}</span>
               <strong className="quiz-spec-box__value">
-                {quiz.passingPercentage}%
+                {n(quiz.passingPercentage)}%
               </strong>
             </div>
           </div>
 
           {/* Instructions List */}
           <div className="quiz-instructions-list-box">
-            <h2>Before You Begin</h2>
+            <h2>{t(TEXT.before)}</h2>
             <ul>
               {quiz.instructions.map((line, index) => (
                 <li key={index}>
-                  <span className="quiz-instructions-num">{index + 1}</span>
-                  <span>{line}</span>
+                  <span className="quiz-instructions-num">{n(index + 1)}</span>
+                  <span>{t(line)}</span>
                 </li>
               ))}
             </ul>
@@ -83,9 +107,10 @@ export default function QuizInstructionsView({
             <div className="quiz-instructions-notice" role="note">
               <InfoIcon size={17} />
               <p>
-                You have already completed this single-attempt exam with a score
-                of <strong>{latestAttempt.percentage}%</strong>. You can review
-                your submitted answers below.
+                <Fill
+                  text={t(TEXT.taken)}
+                  values={{ score: <strong>{n(latestAttempt.percentage)}%</strong> }}
+                />
               </p>
             </div>
           )}
@@ -97,7 +122,7 @@ export default function QuizInstructionsView({
                 className="btn btn-secondary"
                 onClick={() => onReviewAttempt(latestAttempt.id)}
               >
-                Review Previous Attempt ({latestAttempt.percentage}%)
+                {fill(t(TEXT.review), { score: n(latestAttempt.percentage) })}
               </button>
             )}
 
@@ -107,7 +132,7 @@ export default function QuizInstructionsView({
                 className="btn btn-primary quiz-instructions-start-btn"
                 onClick={onStartQuiz}
               >
-                {previousAttempts.length > 0 ? 'Retake Quiz' : 'Start Quiz'}
+                {t(previousAttempts.length > 0 ? TEXT.again : TEXT.start)}
                 <ArrowRightIcon size={16} />
               </button>
             )}

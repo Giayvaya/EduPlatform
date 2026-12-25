@@ -5,11 +5,46 @@ import {
   clearQuizDraft,
   formatDurationSeconds,
   loadQuizDraft,
+  optionValue,
   saveQuizDraft,
 } from '../../data/quizzesData'
+import Fill from '../Fill'
+import { L, fill, useLang } from '../../lib/lang'
 import './QuizTakingView.css'
 
+const TEXT = {
+  remaining: L('ကျန်ချိန် {time}', 'Remaining time {time}', '남은 시간 {time}'),
+  exit: L('ထွက်မယ်', 'Exit', '나가기'),
+  answered: L('မေးခွန်း {total} ခုထဲက {done} ခု ဖြေပြီး', 'Answered {done} of {total} questions', '{total}문제 중 {done}문제에 답함'),
+  percent: L('{percent}% ပြီး', '{percent}% answered', '{percent}% 답함'),
+  number: L('မေးခွန်း {total} ခုထဲက နံပါတ် {number}', 'Question {number} of {total}', '{total}문제 중 {number}번'),
+  trueFalse: L('မှန် / မှား', 'True / False', '참 / 거짓'),
+  choice: L('အဖြေရွေးရန်', 'Multiple Choice', '객관식'),
+  marks: L('{count} မှတ်', '{count} marks', '{count}점'),
+  options: L('မေးခွန်း {number} အတွက် အဖြေများ', 'Options for Question {number}', '{number}번 문제의 보기'),
+  previous: L('ရှေ့မေးခွန်း', 'Previous', '이전'),
+  next: L('နောက်မေးခွန်း', 'Next', '다음'),
+  submit: L('အဖြေတင်မယ်', 'Submit Quiz', '제출하기'),
+  navigator: L('မေးခွန်း နံပါတ်များ', 'Question Navigator', '문제 번호'),
+  goAnswered: L('မေးခွန်း {number} သို့ - ဖြေပြီး', 'Go to question {number}, answered', '{number}번 문제로 이동, 답함'),
+  goUnanswered: L('မေးခွန်း {number} သို့ - မဖြေရသေး', 'Go to question {number}, unanswered', '{number}번 문제로 이동, 답 안 함'),
+  current: L('အခုမေးခွန်း', 'Current', '지금 문제'),
+  answeredCount: L('ဖြေပြီး ({count})', 'Answered ({count})', '답함 ({count})'),
+  unansweredCount: L('မဖြေရသေး ({count})', 'Unanswered ({count})', '답 안 함 ({count})'),
+  confirm: L('အဖြေတွေကို တင်တော့မလား။', 'Submit Your Quiz?', '답을 제출할까요?'),
+  confirmBody: L('မေးခွန်း {total} ခုထဲက {done} ခု ဖြေပြီးပါပြီ။', 'You have answered {done} of {total} questions.', '{total}문제 중 {done}문제에 답했습니다.'),
+  confirmLeft: L('မဖြေရသေးတာ {count} ခု ကျန်ပါသေးတယ်။', 'Still unanswered: {count}.', '아직 {count}문제가 남았습니다.'),
+  confirmNote: L(
+    'တင်ပြီးတာနဲ့ ချက်ချင်း အမှတ်ပေးပြီး ဖြေခဲ့တဲ့ မှတ်တမ်းထဲမှာ သိမ်းထားပေးပါမယ်။',
+    'Once submitted, your answers will be graded immediately and saved to your Quiz History.',
+    '제출하면 바로 채점되고 응시 기록에 저장됩니다.',
+  ),
+  keep: L('ပြန်စစ်ဦးမယ်', 'Continue Reviewing', '더 살펴보기'),
+  yes: L('တင်မယ်', 'Confirm & Submit', '제출하기'),
+}
+
 export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
+  const { t, n } = useLang()
   const totalDurationSeconds = quiz.durationMinutes * 60
   const submittedRef = useRef(false)
 
@@ -118,7 +153,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
       <header className="quiz-taking__topbar">
         <div className="quiz-taking__topbar-left">
           <span className="quiz-taking__course-code">{quiz.courseCode}</span>
-          <h1 className="quiz-taking__title">{quiz.title}</h1>
+          <h1 className="quiz-taking__title">{t(quiz.title)}</h1>
         </div>
 
         <div className="quiz-taking__topbar-right">
@@ -126,10 +161,12 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
             className={`quiz-timer ${isLowTime ? 'quiz-timer--warning' : ''}`}
             role="timer"
             aria-live="off"
-            aria-label={`Remaining time ${formatDurationSeconds(remainingSeconds)}`}
+            aria-label={fill(t(TEXT.remaining), {
+              time: n(formatDurationSeconds(remainingSeconds)),
+            })}
           >
             <ClockMetricIcon size={17} />
-            <span>{formatDurationSeconds(remainingSeconds)}</span>
+            <span>{n(formatDurationSeconds(remainingSeconds))}</span>
           </div>
 
           <button
@@ -137,7 +174,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
             className="btn btn-secondary quiz-taking__exit-btn"
             onClick={onExitQuiz}
           >
-            Exit
+            {t(TEXT.exit)}
           </button>
         </div>
       </header>
@@ -146,10 +183,15 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
       <div className="quiz-taking__progress-strip">
         <div className="quiz-taking__progress-meta">
           <span>
-            Answered <strong>{answeredCount}</strong> of{' '}
-            <strong>{totalQuestions}</strong> questions
+            <Fill
+              text={t(TEXT.answered)}
+              values={{
+                done: <strong>{n(answeredCount)}</strong>,
+                total: <strong>{n(totalQuestions)}</strong>,
+              }}
+            />
           </span>
-          <span>{progressPercent}% answered</span>
+          <span>{fill(t(TEXT.percent), { percent: n(progressPercent) })}</span>
         </div>
         <div
           className="quiz-progress-track"
@@ -171,46 +213,48 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
         <section className="quiz-question-card" aria-live="polite">
           <div className="quiz-question-card__header">
             <span className="quiz-question-card__number">
-              Question {currentIndex + 1} of {totalQuestions}
+              {fill(t(TEXT.number), {
+                number: n(currentIndex + 1),
+                total: n(totalQuestions),
+              })}
             </span>
             <div className="quiz-question-card__tags">
               <span className="quiz-question-card__type">
-                {currentQuestion.type === 'tf'
-                  ? 'True / False'
-                  : 'Multiple Choice'}
+                {t(currentQuestion.type === 'tf' ? TEXT.trueFalse : TEXT.choice)}
               </span>
               <span className="quiz-question-card__marks">
-                {currentQuestion.marks} marks
+                {fill(t(TEXT.marks), { count: n(currentQuestion.marks) })}
               </span>
             </div>
           </div>
 
           <h2 className="quiz-question-card__prompt">
-            {currentQuestion.prompt}
+            {t(currentQuestion.prompt)}
           </h2>
 
           <div
             className="quiz-options-list"
             role="radiogroup"
-            aria-label={`Options for Question ${currentIndex + 1}`}
+            aria-label={fill(t(TEXT.options), { number: n(currentIndex + 1) })}
           >
             {currentQuestion.options.map((option, optIdx) => {
-              const isSelected = answers[currentQuestion.id] === option
+              const value = optionValue(option)
+              const isSelected = answers[currentQuestion.id] === value
               const letter = String.fromCharCode(65 + optIdx)
 
               return (
                 <button
-                  key={option}
+                  key={value}
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
                   className={`quiz-option ${
                     isSelected ? 'quiz-option--selected' : ''
                   }`}
-                  onClick={() => handleSelectOption(currentQuestion.id, option)}
+                  onClick={() => handleSelectOption(currentQuestion.id, value)}
                 >
                   <span className="quiz-option__letter">{letter}</span>
-                  <span className="quiz-option__text">{option}</span>
+                  <span className="quiz-option__text">{t(option)}</span>
                 </button>
               )
             })}
@@ -225,7 +269,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
               onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
             >
               <ChevronLeftIcon size={16} />
-              <span>Previous</span>
+              <span>{t(TEXT.previous)}</span>
             </button>
 
             <div className="quiz-question-card__footer-right">
@@ -239,7 +283,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
                     )
                   }
                 >
-                  <span>Next</span>
+                  <span>{t(TEXT.next)}</span>
                   <ChevronRightIcon size={16} />
                 </button>
               ) : (
@@ -248,7 +292,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
                   className="btn btn-primary"
                   onClick={() => setShowConfirmModal(true)}
                 >
-                  Submit Quiz
+                  {t(TEXT.submit)}
                 </button>
               )}
             </div>
@@ -258,9 +302,9 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
         {/* Question Navigation Sidebar */}
         <aside
           className="quiz-navigator-card"
-          aria-label="Question navigation panel"
+          aria-label={t(TEXT.navigator)}
         >
-          <h2 className="quiz-navigator-card__title">Question Navigator</h2>
+          <h2 className="quiz-navigator-card__title">{t(TEXT.navigator)}</h2>
 
           <div className="quiz-navigator-grid">
             {quiz.questions.map((question, idx) => {
@@ -279,12 +323,12 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
                         : ''
                   }`}
                   onClick={() => setCurrentIndex(idx)}
-                  aria-label={`Go to question ${idx + 1}${
-                    isAnswered ? ', answered' : ', unanswered'
-                  }`}
+                  aria-label={fill(t(isAnswered ? TEXT.goAnswered : TEXT.goUnanswered), {
+                    number: n(idx + 1),
+                  })}
                   aria-current={isCurrent ? 'step' : undefined}
                 >
-                  {idx + 1}
+                  {n(idx + 1)}
                 </button>
               )
             })}
@@ -293,15 +337,15 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
           <div className="quiz-navigator-legend">
             <div>
               <span className="legend-dot legend-dot--current" />
-              <span>Current</span>
+              <span>{t(TEXT.current)}</span>
             </div>
             <div>
               <span className="legend-dot legend-dot--answered" />
-              <span>Answered ({answeredCount})</span>
+              <span>{fill(t(TEXT.answeredCount), { count: n(answeredCount) })}</span>
             </div>
             <div>
               <span className="legend-dot legend-dot--unanswered" />
-              <span>Unanswered ({unansweredCount})</span>
+              <span>{fill(t(TEXT.unansweredCount), { count: n(unansweredCount) })}</span>
             </div>
           </div>
 
@@ -310,7 +354,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
             className="btn btn-primary quiz-navigator-submit-btn"
             onClick={() => setShowConfirmModal(true)}
           >
-            Submit Quiz
+            {t(TEXT.submit)}
           </button>
         </aside>
       </div>
@@ -328,36 +372,40 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
             className="quiz-confirm__panel"
             onClick={(event) => event.stopPropagation()}
           >
-            <h2 id="quiz-confirm-title">Submit Your Quiz?</h2>
+            <h2 id="quiz-confirm-title">{t(TEXT.confirm)}</h2>
             <p>
-              You have answered <strong>{answeredCount}</strong> of{' '}
-              <strong>{totalQuestions}</strong> questions.
+              <Fill
+                text={t(TEXT.confirmBody)}
+                values={{
+                  done: <strong>{n(answeredCount)}</strong>,
+                  total: <strong>{n(totalQuestions)}</strong>,
+                }}
+              />
               {unansweredCount > 0 && (
                 <>
                   {' '}
-                  You still have <strong>{unansweredCount}</strong> unanswered{' '}
-                  {unansweredCount === 1 ? 'question' : 'questions'}.
+                  <Fill
+                    text={t(TEXT.confirmLeft)}
+                    values={{ count: <strong>{n(unansweredCount)}</strong> }}
+                  />
                 </>
               )}
             </p>
-            <p className="quiz-confirm__sub">
-              Once submitted, your answers will be graded immediately and saved
-              to your Quiz History.
-            </p>
+            <p className="quiz-confirm__sub">{t(TEXT.confirmNote)}</p>
             <div className="quiz-confirm__actions">
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => setShowConfirmModal(false)}
               >
-                Continue Reviewing
+                {t(TEXT.keep)}
               </button>
               <button
                 type="button"
                 className="btn btn-primary"
                 onClick={() => finalizeSubmission(false)}
               >
-                Confirm &amp; Submit
+                {t(TEXT.yes)}
               </button>
             </div>
           </div>

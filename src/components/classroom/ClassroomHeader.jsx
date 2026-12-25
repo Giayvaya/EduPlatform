@@ -1,5 +1,14 @@
+import { L, fill, useLang } from '../../lib/lang'
 import { ChevronLeftIcon } from './ClassroomIcons'
 import './ClassroomHeader.css'
+
+const TEXT = {
+  back: L('ကိုယ့်သင်တန်းများသို့', 'Back to My Courses', '내 강좌로 돌아가기'),
+  demo: L('နမူနာ စာသင်ခန်း', 'Demo Classroom', '예시 강의실'),
+  instructor: L('ဆရာ -', 'Instructor:', '강사:'),
+  progress: L('စုစုပေါင်း တိုးတက်မှု', 'Overall Progress', '전체 진도'),
+  done: L('သင်ခန်းစာ {total} ခုထဲက {done} ခု ပြီးပါပြီ', '{done} of {total} lessons completed', '강의 {total}개 중 {done}개 완료'),
+}
 
 export default function ClassroomHeader({
   course,
@@ -8,6 +17,8 @@ export default function ClassroomHeader({
   progressPercent,
   onBackToMyCourses,
 }) {
+  const { t, n } = useLang()
+
   return (
     <header className="classroom-header">
       <div className="classroom-header__inner">
@@ -18,28 +29,28 @@ export default function ClassroomHeader({
             onClick={onBackToMyCourses}
           >
             <ChevronLeftIcon size={16} />
-            <span>Back to My Courses</span>
+            <span>{t(TEXT.back)}</span>
           </button>
 
           <div className="classroom-header__meta">
-            <span className="classroom-header__category">{course.category}</span>
+            <span className="classroom-header__category">{t(course.category)}</span>
             <span className="classroom-header__code">{course.code}</span>
-            <span className="classroom-header__demo">Demo Classroom</span>
+            <span className="classroom-header__demo">{t(TEXT.demo)}</span>
           </div>
 
-          <h1 className="classroom-header__title">{course.title}</h1>
+          <h1 className="classroom-header__title">{t(course.title)}</h1>
           <p className="classroom-header__instructor">
-            Instructor: <strong>{course.instructorName}</strong>
+            {t(TEXT.instructor)} <strong>{course.instructorName}</strong>
           </p>
         </div>
 
         <div className="classroom-header__progress-card">
           <div className="classroom-header__progress-top">
             <span className="classroom-header__progress-label">
-              Overall Progress
+              {t(TEXT.progress)}
             </span>
             <span className="classroom-header__progress-pct">
-              {progressPercent}%
+              {n(progressPercent)}%
             </span>
           </div>
 
@@ -49,7 +60,7 @@ export default function ClassroomHeader({
             aria-valuenow={progressPercent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Overall course progress"
+            aria-label={t(TEXT.progress)}
           >
             <div
               className="classroom-progress-bar__fill"
@@ -58,7 +69,7 @@ export default function ClassroomHeader({
           </div>
 
           <p className="classroom-header__progress-count">
-            {completedCount} of {totalLessons} lessons completed
+            {fill(t(TEXT.done), { done: n(completedCount), total: n(totalLessons) })}
           </p>
         </div>
       </div>

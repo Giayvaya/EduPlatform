@@ -1,144 +1,126 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
+import { L, fill, useLang } from '../../lib/lang'
+import { CATEGORY_NAMES } from '../../data/dashboardData'
 import { CloseIcon, InfoIcon } from '../Icons'
 import { CheckCircleIcon, ClockMetricIcon } from './DashboardIcons'
 import './CourseLessonModal.css'
 
-export default function CourseLessonModal({
-  course,
-  completedLessonIds,
-  onToggleLesson,
-  onOpenClassroom,
-  onClose,
-}) {
+const TEXT = {
+  close: L('ပိတ်ရန်', 'Close course workspace', '강좌 창 닫기'),
+  done: L('နမူနာ သင်ခန်းစာ {total} ခုထဲက {done} ခု ပြီးပါပြီ', '{done} of {total} demo lessons completed', '예시 강의 {total}개 중 {done}개 완료'),
+  notice: L(
+    'ဒါက နမူနာပါ။ သင်ခန်းစာတွေကို ပြီးကြောင်း မှတ်ကြည့်လို့ရပါတယ်။ မှတ်တမ်းကို ဒီဘရောက်ဇာမှာပဲ သိမ်းပါတယ်။ ဗီဒီယိုနဲ့ PDF တွေကို နောက်မှ ချိတ်ဆက်ပေးပါမယ်။',
+    'This is a demo. Mark any lesson to try progress tracking. It is saved only in this browser. Real videos and PDFs will be connected later.',
+    '예시 화면입니다. 강의를 완료로 표시해 진도를 시험해 볼 수 있으며, 기록은 이 브라우저에만 저장됩니다. 실제 영상과 PDF는 나중에 연결합니다.',
+  ),
+  lessons: L('သင်ခန်းစာများ', 'Course Lessons', '강의 목록'),
+  minutes: L('{minutes} မိနစ်', '{minutes} min', '{minutes}분'),
+  completed: L('ပြီးပါပြီ', 'Completed', '완료'),
+  mark: L('ပြီးကြောင်း မှတ်ရန်', 'Mark Done', '완료로 표시'),
+  finish: L('ပြန်သွားရန်', 'Close', '닫기'),
+  classroom: L('အွန်လိုင်း စာသင်ခန်းသို့', 'Enter Online Classroom', '온라인 강의실로 가기'),
+  progress: L('တိုးတက်မှု', 'progress', '진도'),
+  sample: L('နမူနာဆရာ - {name}', 'Sample Instructor: {name}', '예시 선생님: {name}'),
+}
+
+export default function CourseLessonModal({ course, completedLessonIds, onToggleLesson, onOpenClassroom, onClose }) {
+  const { t, n } = useLang()
+  const dialog = useRef(null)
+
+  // The browser's own dialog keeps the keyboard inside, closes with Escape
+  // and gives the focus back afterwards.
   useEffect(() => {
-    if (!course) return undefined
-
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') onClose()
-    }
-
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [course, onClose])
-
-  if (!course) return null
+    dialog.current.showModal()
+  }, [])
 
   return (
-    <div
-      className="lesson-modal__backdrop"
-      role="dialog"
-      aria-modal="true"
+    <dialog
+      ref={dialog}
+      className="lesson-modal__panel"
       aria-labelledby="lesson-modal-title"
-      onClick={onClose}
+      onClose={onClose}
+      onClick={(event) => event.target === dialog.current && dialog.current.close()}
     >
-      <div
-        className="lesson-modal__panel"
-        onClick={(event) => event.stopPropagation()}
-      >
+      <div className="lesson-modal__inside">
         <div className="lesson-modal__header">
           <div className="lesson-modal__tags">
-            <span className={`pastel-tag pastel-tag--${course.thumbnailTheme}`}>
-              {course.category}
+            <span className="lesson-modal__category">
+              {t(CATEGORY_NAMES[course.category] ?? course.category)}
             </span>
             <span className="lesson-modal__code">{course.code}</span>
           </div>
-          <button
-            type="button"
-            className="lesson-modal__close"
-            onClick={onClose}
-            aria-label="Close course workspace"
-          >
+          <button type="button" className="lesson-modal__close" onClick={() => dialog.current.close()} aria-label={t(TEXT.close)}>
             <CloseIcon size={19} />
           </button>
         </div>
 
         <h2 id="lesson-modal-title" className="lesson-modal__title">
-          {course.title}
+          {t(course.title)}
         </h2>
-        <p className="lesson-modal__instructor">{course.instructor}</p>
+        <p className="lesson-modal__instructor">
+          {fill(t(TEXT.sample), { name: course.instructor })}
+        </p>
 
         <div className="lesson-modal__progress-card">
           <div className="lesson-modal__progress-row">
-            <span>
-              <strong>{course.completedLessons}</strong> of{' '}
-              <strong>{course.totalLessons}</strong> demo lessons completed
-            </span>
-            <span className="lesson-modal__pct">{course.progressPercent}%</span>
+            <span>{fill(t(TEXT.done), { done: n(course.completedLessons), total: n(course.totalLessons) })}</span>
+            <span className="lesson-modal__pct">{n(course.progressPercent)}%</span>
           </div>
-          <div className="pastel-progress">
-            <div
-              className="pastel-progress__fill"
-              style={{ width: `${course.progressPercent}%` }}
-            />
+          <div
+            className="dashboard__bar"
+            role="progressbar"
+            aria-label={`${t(course.title)} ${t(TEXT.progress)}`}
+            aria-valuenow={course.progressPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <span style={{ width: `${course.progressPercent}%` }} />
           </div>
         </div>
 
         <div className="lesson-modal__notice" role="note">
           <InfoIcon size={17} />
-          <p>
-            <strong>Demo Lesson Workspace:</strong> Toggle any lesson below to
-            test live progress tracking (saved locally in your browser). Real
-            video lectures, PDFs, and Supabase sync will connect here in a
-            future update.
-          </p>
+          <p>{t(TEXT.notice)}</p>
         </div>
 
-        <h3 className="lesson-modal__list-heading">Course Lessons</h3>
-        <ul className="lesson-modal__list">
-          {course.lessons.map((lesson) => {
+        <h3 className="lesson-modal__list-heading">{t(TEXT.lessons)}</h3>
+        <ol className="lesson-modal__list">
+          {course.lessons.map((lesson, index) => {
             const isCompleted = completedLessonIds.includes(lesson.id)
-
             return (
-              <li
-                key={lesson.id}
-                className={`lesson-modal__item ${
-                  isCompleted ? 'lesson-modal__item--done' : ''
-                }`}
-              >
+              <li key={lesson.id} className={`lesson-modal__item ${isCompleted ? 'lesson-modal__item--done' : ''}`}>
                 <div className="lesson-modal__item-info">
                   <span className="lesson-modal__item-title">
-                    {lesson.title}
+                    {n(index + 1)}. {t(lesson.title)}
                   </span>
                   <span className="lesson-modal__item-duration">
                     <ClockMetricIcon size={13} />
-                    {lesson.duration}
+                    {fill(t(TEXT.minutes), { minutes: n(lesson.minutes) })}
                   </span>
                 </div>
-
                 <button
                   type="button"
-                  className={`btn lesson-modal__toggle-btn ${
-                    isCompleted ? 'dash-btn-sage' : 'btn-primary'
-                  }`}
+                  className={`btn lesson-modal__toggle-btn ${isCompleted ? 'btn-secondary' : 'btn-primary'}`}
                   onClick={() => onToggleLesson(lesson.id)}
                   aria-pressed={isCompleted}
                 >
                   <CheckCircleIcon size={15} />
-                  {isCompleted ? 'Completed' : 'Mark Done'}
+                  {t(isCompleted ? TEXT.completed : TEXT.mark)}
                 </button>
               </li>
             )
           })}
-        </ul>
+        </ol>
 
-        <div className="lesson-modal__footer" style={{ gap: '10px' }}>
-          <button type="button" className="btn btn-secondary" onClick={onClose}>
-            Close
+        <div className="lesson-modal__footer">
+          <button type="button" className="btn btn-secondary" onClick={() => dialog.current.close()}>
+            {t(TEXT.finish)}
           </button>
-          {onOpenClassroom && (
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => {
-                onClose()
-                onOpenClassroom(course)
-              }}
-            >
-              Enter Online Classroom
-            </button>
-          )}
+          <button type="button" className="btn btn-primary" onClick={() => onOpenClassroom(course)}>
+            {t(TEXT.classroom)}
+          </button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

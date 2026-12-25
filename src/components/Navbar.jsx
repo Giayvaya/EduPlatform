@@ -1,15 +1,84 @@
 import { useState } from 'react'
+import { ACCOUNTS, homeOf, useSession } from '../lib/account'
+import { L, LANGUAGES, useLang } from '../lib/lang'
+import { useRoute } from '../lib/route'
 import { CloseIcon, LogoMark, MenuIcon } from './Icons'
 import './Navbar.css'
 
-export default function Navbar({ currentPage, onNavigate }) {
+// `page` and `section` are for onNavigate. A link without them is a plain address.
+const LINKS = [
+  { href: '#/', page: 'home', label: L('ပင်မ', 'Home', '홈') },
+  { href: '#/courses', page: 'courses', label: L('သင်တန်းများ', 'Courses', '강좌') },
+  { href: '#/dashboard', page: 'dashboard', label: L('ဒက်ရှ်ဘုတ်', 'Dashboard', '대시보드') },
+  { href: '#categories', page: 'home', section: 'categories', label: L('ဘာသာရပ်များ', 'Categories', '분야') },
+  { href: '#why-choose', page: 'home', section: 'why-choose', label: L('ဘာကြောင့် EduPlatform လဲ', 'Why EduPlatform', '소개') },
+]
+
+const TEXT = {
+  home: L('EduPlatform ပင်မစာမျက်နှာ', 'EduPlatform Home', 'EduPlatform 홈'),
+  nav: L('အဓိက မီနူး', 'Primary navigation', '주 메뉴'),
+  open: L('မီနူး ဖွင့်ရန်', 'Open navigation menu', '메뉴 열기'),
+  close: L('မီနူး ပိတ်ရန်', 'Close navigation menu', '메뉴 닫기'),
+  language: L('ဘာသာစကား', 'Language', '언어'),
+  signIn: L('အကောင့်ဝင်ရန်', 'Sign In', '로그인'),
+  account: L('အကောင့်', 'Account', '계정'),
+  mine: L('ကိုယ့်စာမျက်နှာ', 'My page', '내 페이지'),
+  browse: L('သင်တန်းများ ကြည့်ရန်', 'Browse Courses', '강좌 보기'),
+}
+
+function LanguageSelect() {
+  const { lang, setLang, t } = useLang()
+  return (
+    <select
+      className="navbar__lang"
+      aria-label={t(TEXT.language)}
+      value={lang}
+      onChange={(event) => setLang(event.target.value)}
+    >
+      {LANGUAGES.map((item) => (
+        <option key={item.code} value={item.code}>
+          {item.label}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+export default function Navbar({ route, onNavigate }) {
+  const { t } = useLang()
+  const { user } = useSession()
+  const { hash } = useRoute()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
-  const handleNavClick = (event, page, sectionId = null) => {
+  const closeMenus = () => setMobileMenuOpen(false)
+
+  const follow = (event, link) => {
+    closeMenus()
+    if (!link.page) return
     event.preventDefault()
-    setMobileMenuOpen(false)
-    onNavigate(page, sectionId)
+    onNavigate(link.page, link.section)
   }
+
+  // Signed-in people have their own real page, so the demo dashboard is left out.
+  const links = user
+    ? LINKS.map((link) => (link.page === 'dashboard' ? { href: homeOf(user.role), label: TEXT.mine } : link))
+    : LINKS
+  const isCurrent = (link) =>
+    link.page ? link.page === route.page && !link.section : hash.startsWith(link.href)
+  const signIn = t(ACCOUNTS && user ? TEXT.account : TEXT.signIn)
+
+  const renderLink = (link, className) => (
+    <li key={link.href}>
+      <a
+        href={link.href}
+        className={`${className} ${isCurrent(link) ? `${className}--active` : ''}`}
+        aria-current={isCurrent(link) ? 'page' : undefined}
+        onClick={(event) => follow(event, link)}
+      >
+        {t(link.label)}
+      </a>
+    </li>
+  )
 
   return (
     <header className="navbar">
@@ -17,8 +86,8 @@ export default function Navbar({ currentPage, onNavigate }) {
         <a
           href="#/"
           className="navbar__brand"
-          aria-label="EduPlatform Home"
-          onClick={(event) => handleNavClick(event, 'home')}
+          aria-label={t(TEXT.home)}
+          onClick={(event) => follow(event, LINKS[0])}
         >
           <LogoMark size={30} />
           <span className="navbar__brand-text">
@@ -26,79 +95,23 @@ export default function Navbar({ currentPage, onNavigate }) {
           </span>
         </a>
 
-        <nav className="navbar__nav" aria-label="Primary navigation">
+        <nav className="navbar__nav" aria-label={t(TEXT.nav)}>
           <ul className="navbar__links">
-            <li>
-              <a
-                href="#/"
-                className={`navbar__link ${
-                  currentPage === 'home' ? 'navbar__link--active' : ''
-                }`}
-                aria-current={currentPage === 'home' ? 'page' : undefined}
-                onClick={(event) => handleNavClick(event, 'home')}
-              >
-                Home
-              </a>
-            </li>
-            <li>
-              <a
-                href="#/courses"
-                className={`navbar__link ${
-                  currentPage === 'courses' ? 'navbar__link--active' : ''
-                }`}
-                aria-current={currentPage === 'courses' ? 'page' : undefined}
-                onClick={(event) => handleNavClick(event, 'courses')}
-              >
-                Courses
-              </a>
-            </li>
-            <li>
-              <a
-                href="#/dashboard"
-                className={`navbar__link ${
-                  currentPage === 'dashboard' ? 'navbar__link--active' : ''
-                }`}
-                aria-current={currentPage === 'dashboard' ? 'page' : undefined}
-                onClick={(event) => handleNavClick(event, 'dashboard')}
-              >
-                Dashboard
-              </a>
-            </li>
-            <li>
-              <a
-                href="#categories"
-                className="navbar__link"
-                onClick={(event) => handleNavClick(event, 'home', 'categories')}
-              >
-                Categories
-              </a>
-            </li>
-            <li>
-              <a
-                href="#why-choose"
-                className="navbar__link"
-                onClick={(event) => handleNavClick(event, 'home', 'why-choose')}
-              >
-                Why EduPlatform
-              </a>
-            </li>
+            {links.map((link) => renderLink(link, 'navbar__link'))}
           </ul>
         </nav>
 
         <div className="navbar__actions">
-          <a
-            href="#/courses"
-            className="btn btn-ghost"
-            onClick={(event) => handleNavClick(event, 'courses')}
-          >
-            Sign In
+          <LanguageSelect />
+          <a href="#/login" className="btn btn-ghost" onClick={closeMenus}>
+            {signIn}
           </a>
           <a
             href="#/courses"
-            className="btn btn-primary"
-            onClick={(event) => handleNavClick(event, 'courses')}
+            className="btn btn-primary navbar__browse"
+            onClick={(event) => follow(event, LINKS[1])}
           >
-            Browse Courses
+            {t(TEXT.browse)}
           </a>
         </div>
 
@@ -107,9 +120,7 @@ export default function Navbar({ currentPage, onNavigate }) {
           className="navbar__menu-toggle"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-expanded={mobileMenuOpen}
-          aria-label={
-            mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'
-          }
+          aria-label={t(mobileMenuOpen ? TEXT.close : TEXT.open)}
         >
           {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
         </button>
@@ -120,80 +131,19 @@ export default function Navbar({ currentPage, onNavigate }) {
         <div className="navbar__mobile-drawer">
           <div className="container navbar__mobile-content">
             <ul className="navbar__mobile-links">
-              <li>
-                <a
-                  href="#/"
-                  className={`navbar__mobile-link ${
-                    currentPage === 'home' ? 'navbar__mobile-link--active' : ''
-                  }`}
-                  onClick={(event) => handleNavClick(event, 'home')}
-                >
-                  Home
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#/courses"
-                  className={`navbar__mobile-link ${
-                    currentPage === 'courses'
-                      ? 'navbar__mobile-link--active'
-                      : ''
-                  }`}
-                  onClick={(event) => handleNavClick(event, 'courses')}
-                >
-                  Courses
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#/dashboard"
-                  className={`navbar__mobile-link ${
-                    currentPage === 'dashboard'
-                      ? 'navbar__mobile-link--active'
-                      : ''
-                  }`}
-                  onClick={(event) => handleNavClick(event, 'dashboard')}
-                >
-                  Dashboard
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#categories"
-                  className="navbar__mobile-link"
-                  onClick={(event) =>
-                    handleNavClick(event, 'home', 'categories')
-                  }
-                >
-                  Categories
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#why-choose"
-                  className="navbar__mobile-link"
-                  onClick={(event) =>
-                    handleNavClick(event, 'home', 'why-choose')
-                  }
-                >
-                  Why EduPlatform
-                </a>
-              </li>
+              {links.map((link) => renderLink(link, 'navbar__mobile-link'))}
             </ul>
+            <LanguageSelect />
             <div className="navbar__mobile-actions">
-              <a
-                href="#/courses"
-                className="btn btn-secondary"
-                onClick={(event) => handleNavClick(event, 'courses')}
-              >
-                Sign In
+              <a href="#/login" className="btn btn-secondary" onClick={closeMenus}>
+                {signIn}
               </a>
               <a
                 href="#/courses"
                 className="btn btn-primary"
-                onClick={(event) => handleNavClick(event, 'courses')}
+                onClick={(event) => follow(event, LINKS[1])}
               >
-                Browse Courses
+                {t(TEXT.browse)}
               </a>
             </div>
           </div>

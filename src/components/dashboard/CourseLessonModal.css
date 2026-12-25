@@ -1,24 +1,26 @@
-.lesson-modal__backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 220;
-  background-color: rgba(20, 43, 77, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+.lesson-modal__panel::backdrop {
+  background-color: rgb(20 43 77 / 50%);
+}
+
+body:has(.lesson-modal__panel[open]) {
+  overflow: hidden;
 }
 
 .lesson-modal__panel {
-  width: 100%;
-  max-width: 650px;
+  width: min(650px, 100% - 32px);
+  max-width: none;
   max-height: 90vh;
   overflow-y: auto;
-  background-color: var(--dash-white);
-  border: 1px solid var(--dash-border);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: 26px 28px;
+  padding: 0;
+  color: inherit;
   box-shadow: 0 20px 48px rgba(20, 43, 77, 0.22);
+}
+
+.lesson-modal__inside {
+  padding: 26px 28px;
 }
 
 .lesson-modal__header {
@@ -35,19 +37,29 @@
   gap: 10px;
 }
 
+.lesson-modal__category {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background-color: var(--color-soft-blue);
+  color: var(--color-navy);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
 .lesson-modal__code {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--color-text-muted);
 }
 
 .lesson-modal__close {
-  width: 36px;
-  height: 36px;
+  flex: none;
+  width: 44px;
+  height: 44px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--dash-border);
-  background-color: var(--dash-white);
-  color: var(--dash-navy);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-navy);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -55,14 +67,13 @@
 }
 
 .lesson-modal__close:hover {
-  background-color: var(--dash-powder-blue);
+  background-color: var(--color-soft-blue);
 }
 
-.lesson-modal__title {
-  font-family: var(--font-serif);
+.dashboard .lesson-modal__title {
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--dash-navy);
+  color: var(--color-navy);
   margin-bottom: 4px;
 }
 
@@ -73,7 +84,7 @@
 }
 
 .lesson-modal__progress-card {
-  background-color: var(--dash-cloud);
+  background-color: var(--color-light-gray);
   border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-sm);
   padding: 14px 16px;
@@ -91,7 +102,7 @@
 
 .lesson-modal__progress-row strong,
 .lesson-modal__pct {
-  color: var(--dash-navy);
+  color: var(--color-navy);
   font-weight: 700;
 }
 
@@ -100,10 +111,10 @@
   align-items: flex-start;
   gap: 10px;
   padding: 12px 14px;
-  background-color: var(--dash-powder-blue);
+  background-color: var(--color-soft-blue);
   border-radius: var(--radius-sm);
   font-size: 0.84rem;
-  color: var(--dash-navy);
+  color: var(--color-navy);
   line-height: 1.5;
   margin-bottom: 20px;
 }
@@ -113,10 +124,10 @@
   margin-top: 2px;
 }
 
-.lesson-modal__list-heading {
+.dashboard .lesson-modal__list-heading {
   font-size: 0.92rem;
   font-weight: 700;
-  color: var(--dash-navy);
+  color: var(--color-navy);
   margin-bottom: 12px;
 }
 
@@ -134,13 +145,13 @@
   gap: 12px;
   padding: 12px 14px;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--dash-border);
-  background-color: var(--dash-white);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
 }
 
 .lesson-modal__item--done {
-  background-color: var(--dash-sage);
-  border-color: #c5dcc9;
+  background-color: var(--color-soft-blue);
+  border-color: var(--color-border);
 }
 
 .lesson-modal__item-info {
@@ -152,14 +163,14 @@
 .lesson-modal__item-title {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--dash-navy);
+  color: var(--color-navy);
 }
 
 .lesson-modal__item-duration {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--color-text-muted);
 }
 
@@ -171,13 +182,15 @@
 
 .lesson-modal__footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 10px;
   padding-top: 14px;
   border-top: 1px solid var(--color-border-subtle);
 }
 
 @media (max-width: 560px) {
-  .lesson-modal__panel {
+  .lesson-modal__inside {
     padding: 20px 16px;
   }
 

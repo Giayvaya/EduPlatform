@@ -1,12 +1,38 @@
 import { useEffect } from 'react'
+import { CATEGORY_NAMES } from '../data/dashboardData'
+import { DIFFICULTY_NAMES } from '../data/coursesData'
+import { L, useLang } from '../lib/lang'
 import { ClockSmallIcon, CloseIcon, InfoIcon } from './Icons'
 import './CoursePreviewModal.css'
+
+const TEXT = {
+  demo: L('နမူနာ', 'Demo Preview', '예시 미리보기'),
+  close: L('ပိတ်ရန်', 'Close', '닫기'),
+  instructor: L('ဆရာ -', 'Instructor:', '강사:'),
+  notice: L('နမူနာ ဖြစ်ပါတယ် -', 'Demo Content Notice:', '예시 안내:'),
+  noticeBody: L(
+    'ဒါက သင်တန်းစာမျက်နှာ ဘယ်လိုပုံစံလဲဆိုတာ ပြထားတဲ့ နမူနာပါ။ တကယ့်ဆရာ၊ ဗီဒီယို၊ PDF၊ ဉာဏ်စမ်းနဲ့ သင်တန်းစာရင်းသွင်းခြင်းကို နောက်ပိုင်းမှာ ထည့်ပေးပါမယ်။',
+    'This is a sample course placeholder for catalog preview. Real instructor profiles, video lectures, downloadable PDFs, quizzes, and student enrollment will be connected in upcoming phases.',
+    '강좌 화면을 보여 주기 위한 예시입니다. 실제 강사 소개, 영상 강의, PDF, 퀴즈, 수강 신청은 이후 단계에서 연결합니다.',
+  ),
+  overview: L('သင်တန်းအကြောင်း', 'Course Overview', '강좌 소개'),
+  syllabus: L('သင်ခန်းစာ အစီအစဉ်', 'Planned Syllabus Structure', '예정된 강의 구성'),
+  soon: L('သင်ခန်းစာနဲ့ PDF တွေ မကြာခင် လာပါမယ်', 'Lessons & PDFs coming soon', '강의와 PDF 준비 중'),
+  status: L(
+    'အွန်လိုင်း စာသင်ခန်းထဲဝင်ပြီး သင်ခန်းစာတွေကို စမ်းကြည့်နိုင်ပါတယ်။',
+    'Demo course preview — open in the classroom to test lessons.',
+    '예시 강좌입니다. 강의실에서 강의를 체험해 보세요.',
+  ),
+  open: L('စာသင်ခန်းထဲ ဝင်မယ်', 'Open in Classroom', '강의실에서 열기'),
+}
 
 export default function CoursePreviewModal({
   course,
   onClose,
   onOpenClassroom,
 }) {
+  const { t } = useLang()
+
   useEffect(() => {
     if (!course) return undefined
 
@@ -36,12 +62,14 @@ export default function CoursePreviewModal({
       >
         <div className="course-modal__header">
           <div className="course-modal__badges">
-            <span className="course-modal__badge">{course.category}</span>
+            <span className="course-modal__badge">
+              {t(CATEGORY_NAMES[course.category] ?? course.category)}
+            </span>
             <span className="course-modal__badge course-modal__badge--outline">
-              {course.difficulty}
+              {t(DIFFICULTY_NAMES[course.difficulty])}
             </span>
             <span className="course-modal__badge course-modal__badge--demo">
-              Demo Preview
+              {t(TEXT.demo)}
             </span>
           </div>
 
@@ -49,66 +77,59 @@ export default function CoursePreviewModal({
             type="button"
             className="course-modal__close"
             onClick={onClose}
-            aria-label="Close course preview"
+            aria-label={t(TEXT.close)}
           >
             <CloseIcon size={20} />
           </button>
         </div>
 
         <h2 id="course-modal-title" className="course-modal__title">
-          {course.title}
+          {t(course.title)}
         </h2>
 
         <div className="course-modal__meta">
           <span>
-            <strong>Instructor:</strong> {course.instructor.name}
+            <strong>{t(TEXT.instructor)}</strong> {course.instructor.name}
           </span>
           <span className="course-modal__duration">
             <ClockSmallIcon size={15} />
-            {course.duration}
+            {t(course.duration)}
           </span>
         </div>
 
         <div className="course-modal__notice" role="note">
           <InfoIcon size={18} />
           <p>
-            <strong>Demo Content Notice:</strong> This is a sample course
-            placeholder for catalog preview. Real instructor profiles, video
-            lectures, downloadable PDFs, quizzes, and student enrollment will be
-            connected in upcoming phases.
+            <strong>{t(TEXT.notice)}</strong> {t(TEXT.noticeBody)}
           </p>
         </div>
 
         <div className="course-modal__section">
-          <h3>Course Overview</h3>
-          <p>{course.fullDescription}</p>
+          <h3>{t(TEXT.overview)}</h3>
+          <p>{t(course.fullDescription)}</p>
         </div>
 
         <div className="course-modal__section">
-          <h3>Planned Syllabus Structure</h3>
+          <h3>{t(TEXT.syllabus)}</h3>
           <ul className="course-modal__syllabus">
             {course.sections.map((section) => (
               <li key={section.id} className="course-modal__syllabus-item">
-                <span>{section.title}</span>
-                <span className="course-modal__syllabus-tag">
-                  Lessons &amp; PDFs coming soon
-                </span>
+                <span>{t(section.title)}</span>
+                <span className="course-modal__syllabus-tag">{t(TEXT.soon)}</span>
               </li>
             ))}
           </ul>
         </div>
 
         <div className="course-modal__footer">
-          <span className="course-modal__status">
-            Demo course preview — open in the classroom to test lessons.
-          </span>
+          <span className="course-modal__status">{t(TEXT.status)}</span>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn btn-secondary"
               onClick={onClose}
             >
-              Close
+              {t(TEXT.close)}
             </button>
             {onOpenClassroom && (
               <button
@@ -119,7 +140,7 @@ export default function CoursePreviewModal({
                   onOpenClassroom(course.id)
                 }}
               >
-                Open in Classroom
+                {t(TEXT.open)}
               </button>
             )}
           </div>

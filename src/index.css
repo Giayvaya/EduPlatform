@@ -19,9 +19,10 @@
   --color-border-subtle: #e8eef5;
 
   /* Typography */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    sans-serif;
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', 'Noto Sans Myanmar', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --font-serif: 'Source Serif 4', Georgia, 'Noto Sans Myanmar', 'Malgun Gothic',
+    'Apple SD Gothic Neo', serif;
 
   /* Spacing & Layout */
   --container-max: 1180px;
@@ -57,6 +58,24 @@ body {
   background-color: var(--color-white);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Burmese stacks marks above and below the line and needs more height. */
+body:lang(my) {
+  line-height: 1.8;
+}
+
+body:lang(ko) {
+  word-break: keep-all;
+}
+
+:lang(my) :is(h1, h2, h3, .curriculum-lesson__title) {
+  line-height: 1.6;
+}
+
+/* Burmese digits hang below the line, so large numbers need the height too. */
+:lang(my) :is(.quiz-stat-card__value, .quiz-history-row__pct, .quiz-results-hero__pct, .curriculum-stat__num, .courses-page__count-number) {
+  line-height: 1.6;
 }
 
 #root {
@@ -150,6 +169,7 @@ ul {
 
 /* Shared Buttons */
 .btn {
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -73,8 +73,8 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background-color: var(--color-white);
@@ -120,7 +120,71 @@
   gap: 10px;
 }
 
-@media (max-width: 900px) {
+.navbar__link,
+.navbar .btn {
+  white-space: nowrap;
+}
+
+/* Every control is at least 44px high, so it is easy to tap. */
+.navbar__brand,
+.navbar__link,
+.navbar__mobile-link,
+.navbar .btn {
+  min-height: 44px;
+}
+
+.navbar__link,
+.navbar__mobile-link {
+  display: flex;
+  align-items: center;
+}
+
+.navbar__lang {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.navbar__mobile-content .navbar__lang {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 1240px) {
+  .navbar__inner {
+    gap: 16px;
+  }
+
+  .navbar__links {
+    gap: 20px;
+  }
+
+  .navbar__browse {
+    display: none;
+  }
+}
+
+/* Burmese labels are longer. */
+@media (max-width: 1400px) {
+  :lang(my) .navbar__browse {
+    display: none;
+  }
+
+  :lang(my) .navbar__links {
+    gap: 16px;
+  }
+
+  :lang(my) .navbar__link {
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 1100px) {
   .navbar__nav,
   .navbar__actions {
     display: none;

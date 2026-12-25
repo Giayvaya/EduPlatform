@@ -3,25 +3,27 @@ import Hero from '../components/Hero'
 import FeaturedCourses from '../components/FeaturedCourses'
 import Categories from '../components/Categories'
 import WhyChoose from '../components/WhyChoose'
-import { FEATURED_COURSES } from '../data/homepageData'
+import { FEATURED_COURSES, LEARNING_CATEGORIES } from '../data/homepageData'
+import { matches } from '../lib/lang'
 
 export default function HomePage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
 
   const filteredCourses = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase()
-
     return FEATURED_COURSES.filter((course) => {
       const matchesCategory =
         !selectedCategory || course.category === selectedCategory
 
-      const matchesSearch =
-        !normalizedQuery ||
-        course.title.toLowerCase().includes(normalizedQuery) ||
-        course.category.toLowerCase().includes(normalizedQuery) ||
-        course.instructor.toLowerCase().includes(normalizedQuery) ||
-        course.summary.toLowerCase().includes(normalizedQuery)
+      const category = LEARNING_CATEGORIES.find((item) => item.id === course.category)
+      const matchesSearch = matches(
+        searchQuery,
+        course.title,
+        course.summary,
+        course.instructor,
+        category.name,
+        category.description,
+      )
 
       return matchesCategory && matchesSearch
     })
@@ -34,8 +36,8 @@ export default function HomePage() {
     }
   }
 
-  const handleSelectCategory = (categoryName) => {
-    setSelectedCategory((prev) => (prev === categoryName ? '' : categoryName))
+  const handleSelectCategory = (categoryId) => {
+    setSelectedCategory((prev) => (prev === categoryId ? '' : categoryId))
     scrollToCourses()
   }
 

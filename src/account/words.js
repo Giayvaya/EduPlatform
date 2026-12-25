@@ -1,0 +1,33 @@
+import { L } from '../lib/lang'
+
+export const ROLES = {
+  student: L('ကျောင်းသား', 'Student', '학생'),
+  instructor: L('ဆရာ', 'Instructor', '강사'),
+  staff: L('ဝန်ထမ်း', 'Staff', '직원'),
+  admin: L('စီမံခန့်ခွဲသူ', 'Admin', '관리자'),
+}
+
+export const STATUS = {
+  submitted: L('ရောက်ရှိပြီး', 'Received', '접수됨'),
+  changes_requested: L('ပြင်ဖို့ လိုပါတယ်', 'Changes needed', '수정 필요'),
+  in_production: L('ပြုလုပ်နေဆဲ', 'In production', '제작 중'),
+  ready: L('ထုတ်ဝေရန် အသင့်', 'Ready to publish', '공개 준비됨'),
+  published: L('ထုတ်ဝေပြီး', 'Published', '공개 중'),
+  unpublished: L('ထုတ်ဝေမှု ရပ်ထားပါတယ်', 'Taken down', '공개 중지'),
+}
+
+export const KINDS = [
+  { id: 'summary', name: L('အနှစ်ချုပ်', 'Summary', '핵심 요약') },
+  { id: 'handout', name: L('သင်ခန်းစာ စာရွက်', 'Handout', '강의 자료') },
+  { id: 'workbook', name: L('လေ့ကျင့်ခန်းစာအုပ်', 'Workbook', '교재') },
+  { id: 'quiz', name: L('ဉာဏ်စမ်း', 'Quiz', '퀴즈') },
+]
+
+export const APPLICATION = {
+  new: L('အသစ်', 'New', '새 지원'),
+  reviewing: L('စစ်ဆေးဆဲ', 'Reviewing', '검토 중'),
+  approved: L('လက်ခံပြီး', 'Approved', '승인'),
+  rejected: L('လက်မခံပါ', 'Declined', '거절'),
+}
+
+export const courseTitle = (row) => ({ my: row.title_my, en: row.title_en, ko: row.title_ko })

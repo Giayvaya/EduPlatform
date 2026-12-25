@@ -3,19 +3,37 @@ import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import HomePage from './pages/HomePage'
 import CoursesPage from './pages/CoursesPage'
-import StudentDashboard from './pages/StudentDashboard'
+import DashboardPage from './pages/DashboardPage'
 import ClassroomPage from './pages/ClassroomPage'
 import QuizzesPage from './pages/QuizzesPage'
+import StudyPages, { isStudyPage } from './study'
+import { L, useLang } from './lib/lang'
 import './App.css'
+
+const NOTICE = L(
+  'ဒါက စမ်းသပ်ဝဘ်ဆိုက်ပါ။ ကျောင်းသားလက်ခံတာ၊ ငွေလက်ခံတာ မလုပ်သေးပါဘူး။',
+  'Preview site. We are not recruiting students or taking payments yet.',
+  '시안 사이트입니다. 아직 학생 모집과 결제를 하지 않습니다.',
+)
+const SKIP = L('အဓိကအကြောင်းအရာသို့', 'Skip to content', '본문으로 이동')
+
+/** A broken address such as "%zz" is used as it is instead of stopping the page. */
+function decode(part) {
+  try {
+    return decodeURIComponent(part)
+  } catch {
+    return part
+  }
+}
 
 function parseRouteFromHash() {
   const hash = window.location.hash || '#/'
 
-  if (hash === '#/courses') {
+  if (/^#\/courses(\?|\/|$)/.test(hash)) {
     return { page: 'courses' }
   }
 
-  if (hash === '#/dashboard') {
+  if (/^#\/dashboard(\?|\/|$)/.test(hash)) {
     return { page: 'dashboard' }
   }
 
@@ -26,8 +44,8 @@ function parseRouteFromHash() {
       .filter(Boolean)
     return {
       page: 'classroom',
-      courseId: parts[0] ? decodeURIComponent(parts[0]) : '',
-      lessonId: parts[1] ? decodeURIComponent(parts[1]) : null,
+      courseId: parts[0] ? decode(parts[0]) : '',
+      lessonId: parts[1] ? decode(parts[1]) : null,
     }
   }
 
@@ -41,7 +59,7 @@ function parseRouteFromHash() {
       return { page: 'quizzes', mode: 'dashboard', quizId: null, attemptId: null }
     }
 
-    const quizId = decodeURIComponent(parts[0])
+    const quizId = decode(parts[0])
     if (parts[1] === 'take') {
       return { page: 'quizzes', mode: 'take', quizId, attemptId: null }
     }
@@ -50,10 +68,15 @@ function parseRouteFromHash() {
         page: 'quizzes',
         mode: 'result',
         quizId,
-        attemptId: parts[2] ? decodeURIComponent(parts[2]) : null,
+        attemptId: parts[2] ? decode(parts[2]) : null,
       }
     }
     return { page: 'quizzes', mode: 'instructions', quizId, attemptId: null }
+  }
+
+  const name = hash.replace(/^#\/?/, '').split(/[/?]/)[0]
+  if (isStudyPage(name)) {
+    return { page: 'study', name }
   }
 
   return { page: 'home' }
@@ -61,11 +84,17 @@ function parseRouteFromHash() {
 
 export default function App() {
   const [route, setRoute] = useState(parseRouteFromHash)
+  const { t } = useLang()
 
   // Keep route state synced with browser back/forward navigation
   useEffect(() => {
     const handleHashChange = () => {
-      setRoute(parseRouteFromHash())
+      const next = parseRouteFromHash()
+      setRoute(next)
+      // The feature pages move the view themselves (see src/study).
+      if (window.location.hash.startsWith('#/') && next.page !== 'study') {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      }
     }
 
     window.addEventListener('hashchange', handleHashChange)
@@ -134,9 +163,25 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  // Dedicated Quiz & Examination System
-  if (route.page === 'quizzes') {
-    return (
+  const pages = {
+    home: () => <HomePage />,
+    courses: () => <CoursesPage onOpenClassroom={handleOpenClassroom} />,
+    dashboard: () => (
+      <DashboardPage
+        onNavigate={handleNavigate}
+        onOpenClassroom={handleOpenClassroom}
+      />
+    ),
+    classroom: () => (
+      <ClassroomPage
+        courseId={route.courseId}
+        lessonId={route.lessonId}
+        onSelectLessonRoute={handleOpenClassroom}
+        onBackToMyCourses={() => handleNavigate('dashboard')}
+        onBackToCatalog={() => handleNavigate('courses')}
+      />
+    ),
+    quizzes: () => (
       <QuizzesPage
         mode={route.mode}
         quizId={route.quizId}
@@ -145,42 +190,28 @@ export default function App() {
         onBackToDashboard={() => handleNavigate('dashboard')}
         onGoToCourses={() => handleNavigate('courses')}
       />
-    )
+    ),
+    study: () => <StudyPages />,
   }
 
-  // Dedicated Online Classroom view
-  if (route.page === 'classroom') {
-    return (
-      <ClassroomPage
-        courseId={route.courseId}
-        lessonId={route.lessonId}
-        onSelectLessonRoute={handleOpenClassroom}
-        onBackToMyCourses={() => handleNavigate('dashboard')}
-        onBackToCatalog={() => handleNavigate('courses')}
-      />
-    )
-  }
-
-  // Dedicated Student Dashboard uses its own LMS sidebar layout
-  if (route.page === 'dashboard') {
-    return (
-      <StudentDashboard
-        onBackToHome={() => handleNavigate('home')}
-        onOpenClassroom={handleOpenClassroom}
-        onOpenQuizzes={() => handleNavigateQuizzes('dashboard')}
-      />
-    )
+  // Nothing else is on screen while a timed quiz is running.
+  if (route.page === 'quizzes' && route.mode === 'take') {
+    return <main>{pages.quizzes()}</main>
   }
 
   return (
     <div className="app">
-      <Navbar currentPage={route.page} onNavigate={handleNavigate} />
-      <main className="app__main">
-        {route.page === 'courses' ? (
-          <CoursesPage onOpenClassroom={handleOpenClassroom} />
-        ) : (
-          <HomePage />
-        )}
+      <button
+        type="button"
+        className="app__skip"
+        onClick={() => document.getElementById('main')?.focus()}
+      >
+        {t(SKIP)}
+      </button>
+      <p className="app__notice">{t(NOTICE)}</p>
+      <Navbar route={route} onNavigate={handleNavigate} />
+      <main id="main" className="app__main" tabIndex={-1}>
+        {pages[route.page]()}
       </main>
       <Footer onNavigate={handleNavigate} />
     </div>
