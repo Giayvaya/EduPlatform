@@ -993,7 +993,7 @@ async function sampleStudent(lang) {
     await page.click(`.dash-sidebar li:nth-child(${index + 1}) a`)
     // A part without anything in it says so.
     await page.waitForSelector(`.dash-sidebar a[href="#/learn/course/${COURSE}${name}"][aria-current]`)
-    await page.waitForSelector('.dashboard__panel :is(li, h2 + p)')
+    await page.waitForSelector('.dashboard__panel :is(li, .room-empty)')
     await inspect(page, lang, `student course${name}`)
     await shot(page, `student-course${name.replace('/', '-')}-${lang}`, 1280)
     await page.setViewport({ width: 1280, height: 900 })

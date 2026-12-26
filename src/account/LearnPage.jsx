@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import CourseCards from '../components/dashboard/CourseCards'
-import { RoomPanel, RoomRow } from '../components/dashboard/CourseRoom'
+import CourseCards, { CardsLoading } from '../components/dashboard/CourseCards'
+import { RoomLoading, RoomPanel, RoomRow } from '../components/dashboard/CourseRoom'
 import DashboardFrame from '../components/dashboard/DashboardFrame'
 import { BookOpenIcon, ReceiptIcon } from '../components/dashboard/DashboardIcons'
 import { SHARED, categoryOf, priceOf, timeLeft } from '../data/catalogue'
@@ -58,11 +58,13 @@ export function LearnPage({ route }) {
   const [slug, part] = route.rest
   const course = route.id === 'course' && list.data?.courses.find((item) => item.slug === slug)
   if (course) return <MyCourse course={course} data={list.data} part={part} person={person} />
+  const waiting = !list.data && !list.error
+  if (waiting && route.id === 'course') return <RoomLoading base="#/learn" id={slug} part={part} person={person} label={t(TEXT.opening)} />
   const tab = Object.hasOwn(TABS, route.id ?? '') ? route.id : 'courses'
   const { title, intro, view: View } = TABS[tab]
   return (
     <DashboardFrame title={t(title)} intro={t(intro)} sidebar={{ ...person, active: tab, items: MENU }}>
-      <Loaded from={list}>{(data) => <View data={data} />}</Loaded>
+      {waiting ? <CardsLoading label={t(TEXT.opening)} /> : <Loaded from={list}>{(data) => <View data={data} />}</Loaded>}
     </DashboardFrame>
   )
 }
@@ -93,8 +95,8 @@ function Courses({ data: { courses, questions } }) {
       href: `#/learn/course/${course.slug}`,
       category: categoryOf(course.exam),
       title: course.title,
-      teacher: t(course.teacher),
-      note: course.active ? timeLeft(course.endsAt, { t, n }) : t(SHARED.ended),
+      facts: [t(course.teacher), course.active ? timeLeft(course.endsAt, { t, n }) : t(SHARED.ended)],
+      next: course.next?.title,
       done: course.done,
       total: course.lessons,
       ended: !course.active,
@@ -106,11 +108,12 @@ function Courses({ data: { courses, questions } }) {
 function Purchases({ data: { purchases } }) {
   const { t, n, date } = useLang()
   return (
-    <RoomPanel title={TEXT.history} empty={purchases.length === 0 && TEXT.noHistory}>
+    <RoomPanel title={TEXT.history} empty={purchases.length === 0 && TEXT.noHistory} icon={ReceiptIcon} action={{ href: '#/courses', label: TEXT.browse }}>
       <ul>
         {purchases.map((row) => (
           <RoomRow
             key={row.id}
+            mark={<ReceiptIcon />}
             title={t(row.title)}
             href={`#/courses/${row.slug}`}
             facts={[date(row.at), row.days && fill(t(SHARED.days), { count: n(row.days) }), row.method === 'test' && t(TEXT.test)]}

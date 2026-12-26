@@ -1,43 +1,6 @@
 // Minimal, consistent stroke-based SVG icons for MiriStudy.
 // Keeping icons in one file avoids extra dependencies and ensures uniform styling.
 
-export function LogoMark({ size = 28, inverted = false }) {
-  const bg = inverted ? '#FFFFFF' : '#142B4D'
-  const fg = inverted ? '#142B4D' : '#FFFFFF'
-  const accent = inverted ? '#243F66' : '#EAF1F8'
-
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 32 32"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect width="32" height="32" rx="7" fill={bg} />
-      <path
-        d="M7 13L16 8.5L25 13L16 17.5L7 13Z"
-        stroke={fg}
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M10.5 15V20.5C10.5 21.8 13 23 16 23C19 23 21.5 21.8 21.5 20.5V15"
-        stroke={fg}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M25 13V19.5"
-        stroke={accent}
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-    </svg>
-  )
-}
-
 export function SearchIcon({ size = 18 }) {
   return (
     <svg

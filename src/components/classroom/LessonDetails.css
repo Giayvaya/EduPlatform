@@ -50,11 +50,11 @@
 .lesson-nav-bar__complete-btn--done {
   background-color: var(--cls-sage);
   color: var(--cls-navy);
-  border-color: #accab4;
+  border-color: #9fd3c8;
 }
 
 .lesson-nav-bar__complete-btn--done:hover {
-  background-color: #d1e5d6;
+  background-color: #cbe9e2;
 }
 
 .lesson-details__body {

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { ACCOUNTS, homeOf, useSession } from '../lib/account'
 import { L, LANGUAGES, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
-import { CloseIcon, LogoMark, MenuIcon } from './Icons'
+import { CloseIcon, MenuIcon } from './Icons'
+import Logo from './Logo'
 import './Navbar.css'
 
 // `page` and `section` are for onNavigate. A link without them is a plain address.
@@ -91,10 +92,7 @@ export default function Navbar({ route, onNavigate }) {
           aria-label={t(TEXT.home)}
           onClick={(event) => follow(event, LINKS[0])}
         >
-          <LogoMark size={30} />
-          <span className="navbar__brand-text">
-            Miri<span>Study</span>
-          </span>
+          <Logo height={32} />
         </a>
 
         <nav className="navbar__nav" aria-label={t(TEXT.nav)}>

@@ -16,15 +16,7 @@
 .footer__brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   margin-bottom: 14px;
-}
-
-.footer__brand-name {
-  font-size: 1.15rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--color-white);
 }
 
 .footer__tagline {

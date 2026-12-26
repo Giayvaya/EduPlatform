@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import CourseCards from '../components/dashboard/CourseCards'
 import CourseRoom, { RoomLessons, RoomPanel, RoomRow } from '../components/dashboard/CourseRoom'
 import DashboardFrame from '../components/dashboard/DashboardFrame'
+import { BookOpenIcon, QuizIcon } from '../components/dashboard/DashboardIcons'
 import { InfoIcon } from '../components/Icons'
 import { getClassroomCourseById } from '../data/classroomData'
 import {
@@ -142,15 +143,12 @@ export default function DashboardPage() {
       <InfoIcon size={18} />
       <p>
         <strong>{t(TEXT.demo)}</strong> {t(TEXT.notice)}
-        {payments === 'test' && (
-          <>
-            <br />
-            <a className="dashboard__sample" href="#/sample-student">
-              {t(TEXT.student)}
-            </a>
-          </>
-        )}
       </p>
+      {payments === 'test' && (
+        <a className="dashboard__sample" href="#/sample-student">
+          {t(TEXT.student)}
+        </a>
+      )}
     </div>
   )
 
@@ -201,6 +199,9 @@ export default function DashboardPage() {
           </li>
         ))}
       </ul>
+      <div className="dashboard__bar" aria-hidden="true">
+        <span style={{ width: `${Math.min(100, (weekHours / WEEKLY_GOAL_HOURS) * 100)}%` }} />
+      </div>
       <p className="dashboard__goal">
         {fill(t(TEXT.goal), {
           hours: n(weekHours.toFixed(1)),
@@ -228,15 +229,15 @@ export default function DashboardPage() {
     href: `#/dashboard/course/${course.id}`,
     category: course.category,
     title: course.title,
-    teacher: course.code,
-    note: fill(t(TEXT.last), { day: t(course.lastAccessed) }),
+    facts: [course.code, fill(t(TEXT.last), { day: t(course.lastAccessed) })],
+    next: course.lessons.find((lesson) => !lessonIds.includes(lesson.id))?.title,
     done: course.lessons.filter((lesson) => lessonIds.includes(lesson.id)).length,
     total: course.lessons.length,
   }))
   const views = {
     courses: <CourseCards courses={cards} />,
     schedule: (
-      <div className="dashboard__side">
+      <div className="dashboard__side dashboard__side--two">
         {tasksPanel}
         {timePanel}
       </div>
@@ -276,11 +277,13 @@ function DemoRoom({ course, part, lessonIds, notice }) {
             return (
               <RoomRow
                 key={quiz.id}
+                mark={<QuizIcon />}
+                look={own.length > 0 && 'done'}
                 title={t(quiz.title)}
                 href={`#/quizzes/${quiz.id}`}
                 facts={[fill(t(TEXT.questions), { count: n(quiz.questions.length) }), minutes(quiz.durationMinutes)]}
                 state={own.length > 0 ? fill(t(TEXT.best), { score: n(Math.max(...own.map((attempt) => attempt.percentage))) }) : t(TEXT.untaken)}
-                look={own.length > 0 ? 'good' : ''}
+                tone={own.length > 0 && 'good'}
                 action={t(own.length > 0 ? TEXT.again : TEXT.take)}
               />
             )
@@ -294,6 +297,7 @@ function DemoRoom({ course, part, lessonIds, notice }) {
           {getClassroomCourseById(course.id).materials.map((file) => (
             <RoomRow
               key={file.id}
+              mark={<BookOpenIcon />}
               title={t(file.name)}
               href={`${import.meta.env.BASE_URL}${file.path}`}
               download={file.fileName}
@@ -325,6 +329,7 @@ function DemoRoom({ course, part, lessonIds, notice }) {
       part={part}
       title={t(course.title)}
       intro={[course.code, fill(t(TEXT.sample), { name: course.instructor })].join(' · ')}
+      progress={{ done: lessons.filter((lesson) => lesson.done).length, total: lessons.length }}
       notice={notice}
       views={views}
     />

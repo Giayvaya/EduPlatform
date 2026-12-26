@@ -46,7 +46,7 @@
 }
 
 .catalog-card__thumb--slate {
-  background-color: #1d3961;
+  background-color: var(--color-teal-dark);
   color: var(--color-white);
 }
 

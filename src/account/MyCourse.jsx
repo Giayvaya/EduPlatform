@@ -1,4 +1,5 @@
 import CourseRoom, { RoomLessons, RoomPanel, RoomRow } from '../components/dashboard/CourseRoom'
+import { BookOpenIcon, NotesIcon, QuestionIcon, QuizIcon } from '../components/dashboard/DashboardIcons'
 import { SHARED, categoryName, timeLeft } from '../data/catalogue'
 import { L, fill, useLang } from '../lib/lang'
 import Icon from '../study/Icons'
@@ -38,6 +39,7 @@ const TEXT = {
     'You have not asked anything yet. Ask under “Questions” on a lesson page.',
     '아직 질문이 없습니다. 강의 화면의 ‘질문’에서 물어볼 수 있습니다.',
   ),
+  toLesson: L('သင်ခန်းစာ ကြည့်ရန်', 'Go to the lesson', '강의 들으러 가기'),
   fresh: L('အဖြေအသစ်', 'New answer', '새 답변'),
   answered: L('ဖြေပြီးပါပြီ', 'Answered', '답변 완료'),
   waiting: L('အဖြေ စောင့်နေပါတယ်', 'Waiting for an answer', '답변 기다리는 중'),
@@ -50,12 +52,13 @@ export default function MyCourse({ course, data, part, person }) {
   const { t, n } = useLang()
   const mine = (rows) => rows.filter((row) => row.slug === course.slug)
   const questions = data.questions.filter((row) => row.lesson.slug === course.slug)
+  const toLesson = (tab) => course.next && { href: `#/lesson/${course.next.id}?part=${tab}`, label: TEXT.toLesson }
   const views = {
     lessons: () => <Lessons course={course} />,
     quizzes: () => <Quizzes course={course} tests={mine(data.tests)} scores={mine(data.quizzes)} />,
     files: () => <Files course={course} />,
-    notes: () => <Notes notes={mine(data.notes)} />,
-    questions: () => <Questions questions={questions} />,
+    notes: () => <Notes notes={mine(data.notes)} action={toLesson('notes')} />,
+    questions: () => <Questions questions={questions} action={toLesson('questions')} />,
   }
   return (
     <CourseRoom
@@ -64,6 +67,7 @@ export default function MyCourse({ course, data, part, person }) {
       part={part}
       title={t(course.title)}
       intro={[t(categoryName(course.exam)), t(course.teacher), course.active ? timeLeft(course.endsAt, { t, n }) : t(SHARED.ended)].filter(Boolean).join(' · ')}
+      progress={{ done: course.done, total: course.lessons }}
       person={person}
       fresh={questions.filter((row) => row.fresh).length}
       views={views}
@@ -111,17 +115,19 @@ function Quizzes({ course, tests: [test], scores }) {
   const quizzes = course.list.filter((lesson) => lesson.quiz || best(lesson))
   return (
     <div className="dashboard__side">
-      <RoomPanel title={TEXT.quizzes} empty={quizzes.length === 0 && TEXT.noQuizzes}>
+      <RoomPanel title={TEXT.quizzes} empty={quizzes.length === 0 && TEXT.noQuizzes} icon={QuizIcon}>
         <ul>
           {quizzes.map((lesson) => {
             const score = best(lesson)
             return (
               <RoomRow
                 key={lesson.id}
+                mark={<QuizIcon />}
+                look={score && 'done'}
                 title={t(lesson.title)}
                 href={lesson.open && lesson.quiz && `#/lesson/${lesson.id}?part=quiz`}
                 state={score ? fill(t(TEXT.best), { score: mark(score) }) : t(TEXT.unsolved)}
-                look={score ? 'good' : ''}
+                tone={score && 'good'}
                 action={t(score ? TEXT.retake : TEXT.takeQuiz)}
               />
             )
@@ -132,6 +138,8 @@ function Quizzes({ course, tests: [test], scores }) {
         <RoomPanel title={TEXT.test}>
           <ul>
             <RoomRow
+              mark={<QuizIcon />}
+              look={test.best?.passed && 'done'}
               title={t(course.title)}
               href={test.open && `#/test/${course.slug}`}
               facts={[
@@ -141,7 +149,7 @@ function Quizzes({ course, tests: [test], scores }) {
                 test.count > 0 && fill(t(TEXT.best), { score: mark(test.best) }),
               ]}
               state={t(state()[0])}
-              look={state()[1]}
+              tone={state()[1]}
               action={t(TEXT.takeTest)}
             />
           </ul>
@@ -156,9 +164,9 @@ function Files({ course: { slug, title, book, active, list } }) {
   const lessons = active ? list.filter((lesson) => lesson.open && lesson.pdfs.length > 0) : []
   return (
     <div className="dashboard__side">
-      <RoomPanel title={TEXT.book} empty={!book && (active ? TEXT.noBook : SHARED.ended)}>
+      <RoomPanel title={TEXT.book} empty={!book && (active ? TEXT.noBook : SHARED.ended)} icon={BookOpenIcon}>
         <ul>
-          <RoomRow title={t(title)} href={`/api/courses/${slug}/book`} action={t(TEXT.openBook)} />
+          <RoomRow mark={<BookOpenIcon />} title={t(title)} href={`/api/courses/${slug}/book`} action={t(TEXT.openBook)} />
         </ul>
       </RoomPanel>
       {active && (
@@ -166,6 +174,9 @@ function Files({ course: { slug, title, book, active, list } }) {
           <ul>
             {lessons.map((lesson) => (
               <li key={lesson.id} className="room-row">
+                <span className="room-row__mark" aria-hidden="true">
+                  <NotesIcon />
+                </span>
                 <p className="room-row__text">
                   <strong>{t(lesson.title)}</strong>
                 </p>
@@ -186,10 +197,10 @@ function Files({ course: { slug, title, book, active, list } }) {
   )
 }
 
-function Notes({ notes }) {
+function Notes({ notes, action }) {
   const { t, date } = useLang()
   return (
-    <RoomPanel title={TEXT.notes} empty={notes.length === 0 && TEXT.noNotes}>
+    <RoomPanel title={TEXT.notes} empty={notes.length === 0 && TEXT.noNotes} action={action}>
       <ul>
         {notes.map((row) => (
           <li key={row.id} className="dashboard__note">
@@ -203,20 +214,22 @@ function Notes({ notes }) {
   )
 }
 
-function Questions({ questions }) {
+function Questions({ questions, action }) {
   const { t, date } = useLang()
   const state = (row) => (row.fresh ? [TEXT.fresh, 'new'] : row.answers > 0 ? [TEXT.answered, 'good'] : [TEXT.waiting, 'open'])
   return (
-    <RoomPanel title={TEXT.questions} empty={questions.length === 0 && TEXT.noQuestions}>
+    <RoomPanel title={TEXT.questions} empty={questions.length === 0 && TEXT.noQuestions} icon={QuestionIcon} action={action}>
       <ul>
         {questions.map((row) => (
           <RoomRow
             key={row.id}
+            mark={<QuestionIcon />}
+            look={row.fresh ? 'next' : row.answers > 0 && 'done'}
             title={row.text}
             href={row.lesson.open && `#/lesson/${row.lesson.id}?part=questions`}
             facts={[t(row.lesson.title), date(row.at)]}
             state={t(state(row)[0])}
-            look={state(row)[1]}
+            tone={state(row)[1]}
           />
         ))}
       </ul>

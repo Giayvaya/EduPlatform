@@ -5,8 +5,8 @@
 .quizzes-page {
   --qz-navy: #142b4d;
   --qz-powder-blue: #dce8f5;
-  --qz-lavender: #e9e2f4;
-  --qz-sage: #dfede3;
+  --qz-lavender: var(--color-gold-soft);
+  --qz-sage: var(--color-teal-soft);
   --qz-peach: #f7e5de;
   --qz-dusty-pink: #f3e8ed;
   --qz-cloud: #f7f8fc;

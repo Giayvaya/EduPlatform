@@ -17,20 +17,6 @@
 .navbar__brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  color: var(--color-navy);
-}
-
-.navbar__brand-text {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--color-navy);
-}
-
-.navbar__brand-text span {
-  font-weight: 500;
-  color: var(--color-navy-muted);
 }
 
 .navbar__nav {
@@ -56,7 +42,7 @@
 .navbar__link:hover,
 .navbar__link--active {
   color: var(--color-navy);
-  border-bottom-color: var(--color-navy);
+  border-bottom-color: var(--color-teal);
 }
 
 .navbar__link--active {

@@ -2,18 +2,23 @@
   display: block;
 }
 
-.course-progress .dashboard__bar {
-  display: block;
-  margin: 0 0 8px;
-}
-
 .course-progress__text {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }
 
-.dashboard__panel > .course-progress {
-  margin-bottom: 16px;
+.course-progress__text b {
+  color: var(--color-teal-dark);
+  font-size: 1rem;
+}
+
+.course-progress .dashboard__bar {
+  display: block;
 }
 
 /* The lesson to go on with. */
@@ -22,9 +27,9 @@
   align-items: center;
   gap: 18px;
   margin-bottom: 24px;
-  padding: 22px 20px;
+  padding: 20px;
   border-radius: var(--radius-lg);
-  background: var(--color-navy) linear-gradient(115deg, #142b4d, #24487c);
+  background: var(--color-navy) linear-gradient(115deg, #142b4d, #17505c);
   color: var(--color-white);
 }
 
@@ -40,7 +45,7 @@
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: #f5b93d;
+  background: var(--color-gold);
   color: var(--color-navy);
 }
 
@@ -50,7 +55,7 @@
 }
 
 .resume__label {
-  color: #f5b93d;
+  color: var(--color-gold);
   font-size: 0.92rem;
   font-weight: 600;
 }
@@ -85,6 +90,12 @@
   border-top: 1px solid var(--color-border-subtle);
 }
 
+/* A line that can be pressed lights up a little wider than its words. */
+.room-row:has(.room-row__text a):hover {
+  background-color: var(--color-light-gray);
+  box-shadow: -12px 0 var(--color-light-gray), 12px 0 var(--color-light-gray);
+}
+
 .room-row__mark {
   display: grid;
   flex: none;
@@ -99,8 +110,12 @@
 }
 
 .room-row__mark--done {
-  background-color: #d5eddf;
-  color: #14513a;
+  background-color: var(--color-teal-soft);
+  color: var(--color-teal-dark);
+}
+
+.room-row__mark--next {
+  background-color: var(--color-gold);
 }
 
 .room-row__text {
@@ -127,7 +142,7 @@
 
 .room-row:hover .btn-secondary {
   border-color: var(--color-navy);
-  background-color: var(--color-soft-blue);
+  background-color: var(--color-white);
 }
 
 .room-row__state {
@@ -139,12 +154,12 @@
 }
 
 .room-row__state--good {
-  background-color: #d5eddf;
-  color: #14513a;
+  background-color: var(--color-teal-soft);
+  color: var(--color-teal-dark);
 }
 
 .room-row__state--open {
-  background-color: #ffe9b5;
+  background-color: var(--color-gold-soft);
 }
 
 .room-row__state--new {
@@ -168,4 +183,42 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+}
+
+.room-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 20px 12px 16px;
+  text-align: center;
+}
+
+.room-empty > span {
+  display: grid;
+  place-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: var(--color-teal-soft);
+  color: var(--color-teal-dark);
+}
+
+.room-empty p {
+  max-width: 46ch;
+  text-wrap: balance;
+}
+
+/* On a phone the result and the button share the line below the words. */
+@media (max-width: 640px) {
+  .room-row:has(.room-row__state + .btn) .room-row__text {
+    flex-basis: calc(100% - 48px);
+  }
+
+  .room-row__mark ~ .room-row__state:has(+ .btn) {
+    margin-left: 48px;
+  }
+
+  .room-row__state + .btn {
+    margin-left: auto;
+  }
 }

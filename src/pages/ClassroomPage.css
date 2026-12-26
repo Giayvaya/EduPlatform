@@ -5,8 +5,8 @@
 .classroom-page {
   --cls-navy: #142b4d;
   --cls-powder-blue: #dce8f5;
-  --cls-lavender: #e9e2f4;
-  --cls-sage: #dfede3;
+  --cls-lavender: var(--color-gold-soft);
+  --cls-sage: var(--color-teal-soft);
   --cls-peach: #f7e5de;
   --cls-dusty-pink: #f3e8ed;
   --cls-cloud: #f7f8fc;
@@ -63,7 +63,7 @@
 }
 
 .classroom-progress-bar__fill--lavender {
-  background-color: #8f7fb8;
+  background-color: var(--color-teal);
 }
 
 /* Shared Content Panel (Materials & Notes) */

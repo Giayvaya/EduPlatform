@@ -2,8 +2,8 @@ import DashboardSidebar from './DashboardSidebar'
 import Icon from '../../study/Icons'
 import '../../pages/DashboardPage.css'
 
-/** The heading, the menu on the left and the content. `back` is { href, name }; `sidebar` goes to the menu. */
-export default function DashboardFrame({ back, title, intro, notice, sidebar, children }) {
+/** The heading, the menu on the left and the content. `back` is { href, name }; `aside` stands beside the title; `sidebar` goes to the menu. */
+export default function DashboardFrame({ back, title, intro, aside, notice, sidebar, children }) {
   return (
     <div className="dashboard">
       <section className="dashboard__header">
@@ -14,8 +14,13 @@ export default function DashboardFrame({ back, title, intro, notice, sidebar, ch
               {back.name}
             </a>
           )}
-          <h1 className="dashboard__title">{title}</h1>
-          <p className="dashboard__intro">{intro}</p>
+          <div className="dashboard__heading">
+            <div>
+              <h1 className="dashboard__title">{title}</h1>
+              <p className="dashboard__intro">{intro}</p>
+            </div>
+            {aside}
+          </div>
         </div>
       </section>
       <section className="dashboard__body">

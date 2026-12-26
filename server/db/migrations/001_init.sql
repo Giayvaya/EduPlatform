@@ -1,4 +1,4 @@
--- EduPlatform database.
+-- MiriStudy database.
 -- Four areas, kept apart: accounts, recruitment, production, published.
 -- Passwords and tokens are stored only as one-way hashes.
 

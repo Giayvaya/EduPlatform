@@ -100,6 +100,12 @@
   .dash-sidebar__list {
     display: flex;
     overflow-x: auto;
+    /* A shadow at the side where the row goes on. The white parts move with the row and cover it at the ends. */
+    background:
+      linear-gradient(to right, var(--color-white) 40%, transparent) left / 40px 100% no-repeat local,
+      linear-gradient(to left, var(--color-white) 40%, transparent) right / 40px 100% no-repeat local,
+      linear-gradient(to right, rgb(20 43 77 / 18%), transparent) left / 14px 100% no-repeat scroll,
+      linear-gradient(to left, rgb(20 43 77 / 18%), transparent) right / 14px 100% no-repeat scroll;
   }
 
   .dash-sidebar__link {

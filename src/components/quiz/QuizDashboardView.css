@@ -176,7 +176,7 @@
 }
 
 .upcoming-exam-card--lavender {
-  border-left: 4px solid #a896cf;
+  border-left: 4px solid var(--color-gold);
 }
 
 .upcoming-exam-card__code {
@@ -463,11 +463,11 @@
   font-size: 0.84rem;
   background-color: var(--qz-lavender);
   color: var(--qz-navy);
-  border-color: #d2c5e6;
+  border-color: #efd48a;
 }
 
 .quiz-card__secondary-btn:hover {
-  background-color: #dfd5ef;
+  background-color: #f9e4a8;
 }
 
 .quiz-card__primary-btn {

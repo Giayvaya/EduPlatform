@@ -1,5 +1,5 @@
 import { L, useLang } from '../lib/lang'
-import { LogoMark } from './Icons'
+import Logo from './Logo'
 import './Footer.css'
 
 const TEXT = {
@@ -59,8 +59,7 @@ export default function Footer({ onNavigate }) {
                 onNavigate('home')
               }}
             >
-              <LogoMark size={28} inverted />
-              <span className="footer__brand-name">MiriStudy</span>
+              <Logo height={32} inverted />
             </a>
             <p className="footer__tagline">{t(TEXT.tagline)}</p>
           </div>

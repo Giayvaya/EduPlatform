@@ -11,6 +11,14 @@
   --color-soft-blue: #eaf1f8;
   --color-light-gray: #f5f7fa;
 
+  /* The other two colours of the logo. Teal: progress and what is done. Gold: what comes next. */
+  --color-teal: #12806f;
+  --color-teal-dark: #0f6a5d;
+  --color-teal-soft: #dff2ee;
+  --color-teal-light: #4cc2ae;
+  --color-gold: #f4b62b;
+  --color-gold-soft: #fdf0cf;
+
   /* Neutral Text & Border Tokens */
   --color-text-primary: #142b4d;
   --color-text-body: #334155;

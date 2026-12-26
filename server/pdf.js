@@ -85,8 +85,9 @@ ${burmeseFont()}
 body{margin:0;font:11pt/1.65 Myanmar,'Segoe UI','Malgun Gothic','Noto Sans','Noto Sans KR',sans-serif;color:#1d1d1f}
 :lang(my){line-height:2}
 :lang(ko){word-break:keep-all}
-header{border-bottom:2px solid #142b4d;padding-bottom:4mm;margin-bottom:7mm}
+header{border-bottom:2px solid #12806f;padding-bottom:4mm;margin-bottom:7mm}
 header p{margin:0;color:#5b6a7f;font-size:9.5pt}
+header svg{width:5mm;height:5mm;margin-right:1.5mm;vertical-align:-1mm}header b{color:#142b4d}header b i{color:#12806f;font-style:normal}
 h1{margin:1mm 0 0;font-size:21pt;line-height:1.6;color:#142b4d}
 h2{margin:7mm 0 2mm;font-size:14pt;line-height:1.7;color:#142b4d;break-after:avoid}
 h3{margin:5mm 0 1mm;font-size:11.5pt;break-after:avoid}
@@ -103,7 +104,10 @@ table{width:100%;border-collapse:collapse}td,th{padding:2mm 3mm;border-bottom:1p
 .contents a{display:flex;justify-content:space-between;gap:6mm;padding:2mm 0;color:inherit;text-decoration:none}
 </style></head><body>${body}</body></html>`
 
-const heading = (line, title) => `<header><p>MiriStudy | ${line.map(e).join(' | ')}</p><h1>${e(title)}</h1></header>`
+// The logo's mark, as in src/components/Logo.jsx.
+const MARK = '<svg viewBox="8 8 104 104"><path d="M14 38C34 38 49 48 56 64V106C48 93 34 88 14 88Z" fill="#142b4d"/><path d="M106 38C86 38 71 48 64 64V106C72 93 86 88 106 88Z" fill="#12806f"/><circle cx="60" cy="26" r="14" fill="#f4b62b"/></svg>'
+
+const heading = (line, title) => `<header><p>${MARK}<b>Miri<i>Study</i></b> | ${line.map(e).join(' | ')}</p><h1>${e(title)}</h1></header>`
 
 /** One material of one lesson. */
 export const materialHtml = ({ kind, lang, content, course }) =>

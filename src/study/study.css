@@ -12,12 +12,12 @@
   --white: var(--color-white);
   --action: var(--color-navy);
   /* Parts of a syllable: consonant, vowel, final consonant. */
-  --gold: #f5b93d;
+  --gold: var(--color-gold);
   --sky: #8fc1f7;
   --coral: #f3917f;
   /* Right and wrong answers. */
-  --ged: #28705a;
-  --ged-soft: #e4f3ec;
+  --ged: var(--color-teal-dark);
+  --ged-soft: var(--color-teal-soft);
   --ielts: #a03a53;
   --korean: var(--color-navy);
   --korean-soft: var(--color-soft-blue);
@@ -775,7 +775,7 @@
     margin-top: 16px;
     padding: 10px 14px;
     border-radius: 12px;
-    background: #fff1cc;
+    background: var(--color-gold-soft);
     color: var(--ink);
   }
 

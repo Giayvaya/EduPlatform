@@ -7,7 +7,7 @@
   margin-bottom: 16px;
 }
 
-.my-cards__top h2 {
+.dashboard .my-cards__top .my-cards__title.my-cards__title {
   margin: 0;
   font-size: 1.25rem;
 }
@@ -18,7 +18,7 @@
 
 .my-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
   gap: 20px;
 }
 
@@ -31,39 +31,78 @@
   border-radius: var(--radius-md);
   background-color: var(--color-white);
   color: var(--color-navy);
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
 }
 
 .my-card:hover {
   border-color: var(--color-navy);
   box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
 }
 
+/* In one row of cards every part stands at the same height, also when a title takes two lines. */
+@supports (grid-template-rows: subgrid) {
+  .my-cards {
+    row-gap: 0;
+  }
+
+  .my-cards > li {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    padding-bottom: 20px;
+  }
+
+  .my-cards .my-card {
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    height: auto;
+  }
+
+  .my-cards .my-card__body {
+    display: grid;
+    grid-row: span 4;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: subgrid;
+  }
+
+  .my-cards .my-card :is(.course-progress, .my-card__next) {
+    align-self: end;
+  }
+}
+
+/* The same dots and colours as on the cards of the course list. */
 .my-card__band {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 52px;
+  min-height: 60px;
   padding: 8px 20px;
-  background-color: var(--color-navy);
+  background: var(--color-navy) radial-gradient(rgb(255 255 255 / 14%) 1px, transparent 1px) 0 0 / 16px 16px;
   color: var(--color-white);
   font-size: 0.875rem;
   font-weight: 600;
 }
 
 .my-card__band--iel {
-  background-color: #1d3961;
+  background-color: var(--color-teal-dark);
 }
 
 .my-card__band--ged {
   background-color: #274775;
 }
 
+.my-card--ended .my-card__band {
+  background-color: #5a6a7e;
+}
+
 .my-card__band b {
   padding: 1px 10px;
   border-radius: 99px;
-  background-color: #a03a53;
+  background-color: var(--color-gold);
+  color: var(--color-navy);
   font-size: 0.8125rem;
 }
 
@@ -71,16 +110,22 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding: 20px;
+  padding: 18px 20px 20px;
 }
 
-.my-card__body h3 {
+.my-card .my-card__body h3 {
   margin: 0;
   font-size: 1.125rem;
   line-height: 1.4;
 }
 
-.my-card__teacher {
+.my-card .my-card__body h3:lang(my) {
+  line-height: 1.7;
+}
+
+.my-card__facts {
+  display: grid;
+  align-content: start;
   margin: 4px 0 auto;
   color: var(--color-text-muted);
   font-size: 0.875rem;
@@ -90,37 +135,84 @@
   margin-top: 18px;
 }
 
-.my-card__foot {
+.my-card__next {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 16px;
+  gap: 12px;
   margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--color-border-subtle);
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-light-gray);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.my-card__next svg {
+  flex: none;
+  color: var(--color-teal);
+}
+
+.my-card__next > span {
+  min-width: 0;
+}
+
+.my-card__next small {
+  display: block;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.my-card__next--finished {
+  background-color: var(--color-teal-soft);
+  color: var(--color-teal-dark);
 }
 
 .my-card__enter {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  color: var(--color-navy);
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 20px;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 0.9375rem;
   font-weight: 600;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
-.my-card:hover .my-card__enter {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.my-card:is(:hover, :focus-visible) .my-card__enter {
+  background-color: var(--color-navy);
+  color: var(--color-white);
 }
 
-.my-card--ended .my-card__band {
-  background-color: var(--color-navy-muted);
+.dashboard__loading {
+  border-radius: var(--radius-md);
+  background-color: #e6ecf4;
+  animation: dashboard-loading 1.4s ease-in-out infinite alternate;
 }
 
-:lang(my) .my-card__body h3 {
-  line-height: 1.7;
+.dashboard__loading--card {
+  min-height: 300px;
+}
+
+.dashboard__loading--panel {
+  min-height: 260px;
+}
+
+@keyframes dashboard-loading {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard__loading {
+    animation: none;
+  }
+
+  .my-card:hover {
+    transform: none;
+  }
 }
