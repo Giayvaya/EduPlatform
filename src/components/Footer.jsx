@@ -30,6 +30,7 @@ const COLUMNS = [
     links: [
       { href: '#/dashboard', label: L('ဒက်ရှ်ဘုတ် နမူနာ', 'Dashboard demo', '대시보드 예시') },
       { href: '#/quizzes', label: L('ဉာဏ်စမ်းနှင့် စာမေးပွဲများ', 'Quizzes and exams', '퀴즈와 시험') },
+      { href: '#/lectures', label: L('ဗီဒီယို သင်ခန်းစာများ', 'Video lessons', '영상 강의') },
       { href: '#/free', label: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의') },
       { href: '#/level-test', label: L('အဆင့်စစ်ခြင်း', 'Level check', '수준 확인') },
     ],

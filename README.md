@@ -14,6 +14,7 @@
 | 주소 | 화면 | 언어 |
 |---|---|---|
 | `#/`, `#/courses` | 홈, 강좌 목록 (예시 데이터) | 3개 언어 |
+| `#/lectures`, `#/lectures/korean-intro` | 영상 강의 예시 3개: 영상과 자막, 짧은 요약, 퀴즈, 시험, 교재, 선생님용 자료 | 3개 언어 |
 | `#/dashboard` | 대시보드 예시: 내 강좌, 일정, 노트, 설정 | 3개 언어 |
 | `#/classroom/...`, `#/quizzes` | 온라인 강의실, 퀴즈와 시험 (예시 데이터) | 3개 언어 |
 | `#/free`, `#/level-test`, `#/exams`, `#/plans`, `#/teachers`, `#/help` | 무료 강의, 수준 확인, 시험 안내, 개설 예정 강좌, 선생님, 도움말 | 3개 언어 |
@@ -85,13 +86,14 @@ npm test
 npm run test:browser
 ```
 
-`test:browser`는 `npm run dev`를 켜고 `npm run api`를 끈 상태에서 실행합니다.
+`test:browser`는 `npm run dev`를 켜고 `npm run api`를 끈 상태에서 실행합니다. 끝에 사이트 주소, 사진 폴더, `lessons` 또는 `site`를 붙이면 둘로 나눠 동시에 돌릴 수 있습니다.
 
 ## 내용 고치기
 
 | 고칠 것 | 파일 |
 |---|---|
 | 강좌, 강의 목차 | `src/data/courses.js` |
+| 영상 강의 예시 | `src/data/lectures.js`, `src/data/lectureContent.js`. 고친 뒤 `npm run lectures`로 영상, 자막, PDF를 다시 만듭니다(Chrome과 ffmpeg 필요). |
 | 시험 정보, 선생님, 환불, 자주 묻는 질문, 수준 확인 문제 | `src/data/info.js` |
 | 홈 화면, 강좌 목록 예시 | `src/data/homepageData.js`, `src/data/coursesData.js` |
 | 대시보드, 강의실, 퀴즈 예시 | `src/data/dashboardData.js`, `classroomData.js`, `quizzesData.js` |
@@ -110,4 +112,5 @@ npm run test:browser
 - 데이터베이스 백업과 복구를 시험합니다.
 - 시험 정보를 공식 사이트와 다시 비교하고 `CHECKED_ON` 날짜를 바꿉니다.
 - 홈과 강좌 목록의 학생 수, 평점, 강사 이름은 지어낸 예시입니다. 실제 기록으로 바꾸거나 지웁니다.
+- 영상 강의 3개와 선생님 A, B, C도 지어낸 예시입니다. 실제 강의가 생기면 바꾸고, 정답이 있는 시험지는 선생님만 볼 수 있게 합니다.
 - `index.html`의 `noindex` 줄을 지웁니다.

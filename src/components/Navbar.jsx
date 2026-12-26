@@ -9,9 +9,10 @@ import './Navbar.css'
 const LINKS = [
   { href: '#/', page: 'home', label: L('ပင်မ', 'Home', '홈') },
   { href: '#/courses', page: 'courses', label: L('သင်တန်းများ', 'Courses', '강좌') },
+  { href: '#/lectures', label: L('ဗီဒီယို သင်ခန်းစာ', 'Video Lessons', '영상 강의') },
   { href: '#/dashboard', page: 'dashboard', label: L('ဒက်ရှ်ဘုတ်', 'Dashboard', '대시보드') },
   { href: '#categories', page: 'home', section: 'categories', label: L('ဘာသာရပ်များ', 'Categories', '분야') },
-  { href: '#why-choose', page: 'home', section: 'why-choose', label: L('ဘာကြောင့် MiriStudy လဲ', 'Why MiriStudy', '소개') },
+  { href: '#why-choose', page: 'home', section: 'why-choose', label: L('အကြောင်း', 'Why MiriStudy', '소개') },
 ]
 
 const TEXT = {

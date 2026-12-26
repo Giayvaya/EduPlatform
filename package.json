@@ -9,6 +9,7 @@
     "admin": "node server/create-admin.js",
     "test": "node --test \"tests/*.test.js\"",
     "test:browser": "node tests/browser.js",
+    "lectures": "node scripts/make-lectures.js",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
