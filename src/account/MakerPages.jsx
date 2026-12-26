@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { COURSES, EXAMS, findCourse } from '../data/courses'
+import { EXAMS } from '../data/courses'
 import { call, useApi, useSession } from '../lib/account'
 import { L, useLang } from '../lib/lang'
+import CataloguePanel from './CataloguePanel'
 import { ApplicationForm } from './EntryPages'
 import { Action, Field, Form, InviteLink, Loaded } from './Form'
-import { APPLICATION, ROLES, STATUS } from './words'
+import { APPLICATION, ROLES, STATUS, courseTitle } from './words'
 
 const TEXT = {
   mine: L('ကိုယ့်သင်ခန်းစာများ', 'My lessons', '내 강의'),
@@ -27,7 +28,8 @@ const TEXT = {
   rights: L('ဒီသင်ခန်းစာမှာပါတဲ့ အကြောင်းအရာအားလုံးကို သုံးပိုင်ခွင့် ရှိပါတယ်။', 'I hold the rights to everything in this lesson.', '이 강의에 쓴 모든 내용의 권리가 있습니다.'),
   send: L('ပို့ရန်', 'Send', '보내기'),
   staff: L('လုပ်ငန်းစီမံခန့်ခွဲမှု', 'Operations', '운영 관리'),
-  lessons: L('သင်ခန်းစာများ', 'Lessons', '강의'),
+  catalogue: L('ဆရာနဲ့ သင်တန်းများ', 'Teachers and courses', '선생님·강좌'),
+  lessons: L('သင်ခန်းစာ ပြုလုပ်ခြင်း', 'Lesson production', '강의 제작'),
   applications: L('ဆရာလျှောက်လွှာများ', 'Applications', '강사 지원'),
   unchecked: L('ဖုန်းနံပါတ် မစစ်ရသေး', 'Phone not checked', '전화번호 미확인'),
   people: L('အကောင့်များ', 'Accounts', '계정'),
@@ -49,13 +51,24 @@ const TEXT = {
   give: L('သင်တန်း ပေးရန်', 'Give a course', '강좌 주기'),
 }
 
-function CourseSelect(props) {
+/** Every course in the database, hidden ones too. */
+function useCourseNames() {
+  const { data } = useApi('/course-names')
+  const courses = data?.courses ?? []
+  const nameOf = (slug) => {
+    const course = courses.find((item) => item.slug === slug)
+    return course ? courseTitle(course) : slug
+  }
+  return { courses, nameOf }
+}
+
+function CourseSelect({ courses, ...props }) {
   const { t } = useLang()
   return (
     <select name="courseSlug" required {...props}>
-      {COURSES.map((course) => (
+      {courses.map((course) => (
         <option key={course.slug} value={course.slug}>
-          {t(course.title)}
+          {t(courseTitle(course))}
         </option>
       ))}
     </select>
@@ -64,6 +77,7 @@ function CourseSelect(props) {
 
 function LessonList() {
   const { t, n } = useLang()
+  const { nameOf } = useCourseNames()
   const list = useApi('/submissions')
   return (
     <Loaded from={list}>
@@ -78,7 +92,7 @@ function LessonList() {
                   <span>
                     <strong>{item.title}</strong>
                     <span className="small">
-                      {t(findCourse(item.course_slug)?.title)} | {item.instructor}
+                      {t(nameOf(item.course_slug))} | {item.instructor}
                     </span>
                   </span>
                   <span className="rows__side">
@@ -99,6 +113,7 @@ function LessonList() {
 
 export function StudioPage() {
   const { t } = useLang()
+  const { courses } = useCourseNames()
   return (
     <div className="wrap page">
       <h1>{t(TEXT.mine)}</h1>
@@ -114,7 +129,7 @@ export function StudioPage() {
           }}
         >
           <Field label={TEXT.course}>
-            <CourseSelect />
+            <CourseSelect courses={courses} />
           </Field>
           <LessonFields />
           <label className="check">
@@ -198,6 +213,7 @@ function Applications() {
 
 function People() {
   const { t } = useLang()
+  const { courses, nameOf } = useCourseNames()
   const { user } = useSession()
   const list = useApi('/people')
   const [token, setToken] = useState(null)
@@ -238,7 +254,7 @@ function People() {
           </Field>
           {role === 'student' && (
             <Field label={TEXT.course}>
-              <CourseSelect />
+              <CourseSelect courses={courses} />
             </Field>
           )}
         </Form>
@@ -254,7 +270,7 @@ function People() {
                   {!person.phone_confirmed && <span className="status">{t(TEXT.unchecked)}</span>}{' '}
                   {!person.active && <span className="status status--changes_requested">{t(TEXT.disabled)}</span>}
                   <p className="small">
-                    {[person.phone, ...person.courses.map((slug) => t(findCourse(slug)?.title))].join(' | ')}
+                    {[person.phone, ...person.courses.map((slug) => t(nameOf(slug)))].join(' | ')}
                   </p>
                 </div>
                 {manages(person) && (
@@ -273,7 +289,7 @@ function People() {
                         submit={TEXT.give}
                         onSend={(values) => act(`/people/${person.id}/courses`, values)()}
                       >
-                        <CourseSelect aria-label={t(TEXT.course)} />
+                        <CourseSelect courses={courses} aria-label={t(TEXT.course)} />
                       </Form>
                     )}
                   </div>
@@ -288,6 +304,7 @@ function People() {
 }
 
 const TABS = [
+  { id: 'catalogue', name: TEXT.catalogue, view: CataloguePanel },
   { id: 'lessons', name: TEXT.lessons, view: LessonList },
   { id: 'applications', name: TEXT.applications, view: Applications },
   { id: 'people', name: TEXT.people, view: People },
@@ -307,7 +324,7 @@ export function StaffPage({ route }) {
           </a>
         ))}
       </nav>
-      <View />
+      <View route={route} />
     </div>
   )
 }

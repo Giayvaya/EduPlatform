@@ -177,13 +177,6 @@
     accent-color: var(--action);
   }
 
-  .error-note {
-    padding: 12px 16px;
-    border-radius: var(--radius-sm);
-    background: #fdeef0;
-    color: #8c1d33;
-  }
-
   .invite-link {
     display: grid;
     gap: 12px;
@@ -231,10 +224,6 @@
     padding: 24px 20px;
     border-radius: var(--radius-large);
     background: var(--tint);
-  }
-
-  .pre {
-    white-space: pre-line;
   }
 
   .rows {
@@ -313,15 +302,6 @@
   .work {
     display: grid;
     gap: 0 24px;
-  }
-
-  .player {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    border: 0;
-    border-radius: var(--radius-md);
-    background: #000;
   }
 
   .upload {
@@ -499,9 +479,49 @@
     font-weight: 700;
   }
 
+  .words {
+    display: grid;
+    gap: 10px 14px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .words legend {
+    padding: 0;
+  }
+
+  .photo-field {
+    display: grid;
+    gap: 16px;
+  }
+
+  details > summary {
+    padding-block: 10px;
+    cursor: pointer;
+  }
+
+  details > .form {
+    padding-block: 12px 18px;
+  }
+
   @media (min-width: 640px) {
     .account > .form {
       padding: 32px;
+    }
+
+    .words {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .words__hint {
+      grid-column: 1 / -1;
+    }
+
+    .photo-field {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
     }
   }
 

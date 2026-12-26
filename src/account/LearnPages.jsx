@@ -1,23 +1,23 @@
 import { useState } from 'react'
+import LessonPlayer from '../components/LessonPlayer'
 import Icon from '../study/Icons'
 import { call, useAction, useApi, useSession } from '../lib/account'
 import { L, useLang } from '../lib/lang'
 import { ErrorNote, Loaded } from './Form'
-import { courseTitle } from './words'
+import { courseTitle, lessonTitle } from './words'
 
 const TEXT = {
   mine: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
   none: L(
-    'သင်တန်း မရှိသေးပါဘူး။ ဝန်ထမ်းက သင်တန်းဖွင့်ပေးပြီးရင် ဒီနေရာမှာ ပေါ်လာပါမယ်။ အခုတော့ အခမဲ့သင်ခန်းစာကို စလေ့လာနိုင်ပါတယ်။',
-    'You have no courses yet. A course appears here once our staff open it for you. Until then, try the free lesson.',
-    '아직 받은 강좌가 없습니다. 직원이 강좌를 열면 여기에 나타납니다. 그동안 무료 강의를 들어 보세요.',
+    'သင်တန်း မရှိသေးပါဘူး။ ဝယ်ထားတဲ့ သင်တန်းတွေက ဒီနေရာမှာ ပေါ်လာပါမယ်။ အခုတော့ အခမဲ့သင်ခန်းစာကို စလေ့လာနိုင်ပါတယ်။',
+    'You have no courses yet. The courses you buy appear here. Until then, try the free lesson.',
+    '아직 강좌가 없습니다. 구매한 강좌가 여기에 나타납니다. 그동안 무료 강의를 들어 보세요.',
   ),
   free: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의'),
   plans: L('သင်တန်းများ ကြည့်ရန်', 'See the courses', '강좌 살펴보기'),
   lessons: L('သင်ခန်းစာ', 'lessons', '강'),
   practised: L('ဉာဏ်စမ်း ဖြေပြီး', 'quizzes done', '퀴즈 완료'),
   lesson: L('သင်ခန်းစာ', 'Lesson', '강의'),
-  watch: L('သင်ခန်းစာ ဗီဒီယို', 'Lesson video', '강의 영상'),
   summary: L('အနှစ်ချုပ်', 'Summary', '핵심 요약'),
   core: L('အဓိက မှတ်ရန်', 'Remember this', '이것만 기억하세요'),
   mistakes: L('မှားတတ်သောအချက်များ', 'Common mistakes', '자주 하는 실수'),
@@ -51,7 +51,7 @@ export function LearnPage() {
                 <a className="button" href="#/free">
                   {t(TEXT.free)}
                 </a>
-                <a className="button button--quiet" href="#/plans">
+                <a className="button button--quiet" href="#/courses">
                   {t(TEXT.plans)}
                 </a>
               </div>
@@ -74,6 +74,7 @@ export function LearnPage() {
 }
 
 function CourseLessons({ slug }) {
+  const { t } = useLang()
   const list = useApi(`/courses/${slug}/lessons`)
   return (
     <Loaded from={list}>
@@ -82,7 +83,7 @@ function CourseLessons({ slug }) {
           {lessons.map((lesson) => (
             <li key={lesson.id}>
               <a href={`#/lesson/${lesson.id}`}>
-                <strong>{lesson.title}</strong>
+                <strong>{t(lessonTitle(lesson))}</strong>
                 <Icon name="play" />
               </a>
             </li>
@@ -117,13 +118,12 @@ function Lesson({ lesson, materials, best: saved }) {
   const pdfs = materials.filter((item) => item.pdf)
   return (
     <>
-      <p>{t(courseTitle(lesson))}</p>
-      <h1>{lesson.title}</h1>
-      {lesson.video_embed ? (
-        <iframe className="player" src={lesson.video_embed} title={t(TEXT.watch)} allow="fullscreen; encrypted-media; picture-in-picture" allowFullScreen />
-      ) : (
-        <video className="player" src={`/api/lessons/${lesson.id}/video`} controls preload="metadata" playsInline />
-      )}
+      <a className="text-link" href={`#/courses/${lesson.course_slug}`}>
+        <Icon name="back" size={18} />
+        {t(courseTitle(lesson.course))}
+      </a>
+      <h1>{t(lessonTitle(lesson))}</h1>
+      <LessonPlayer lesson={lesson} />
       <div className="work">
         <div>
           {summary && (

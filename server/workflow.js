@@ -14,3 +14,12 @@ export const TERMS_VERSION = '2026-12-draft'
 export const PRIVACY_VERSION = '2026-12-draft'
 
 export const canMove = (from, to) => MOVES[from]?.includes(to) ?? false
+
+export const EXAMS = ['korean', 'ielts', 'ged', 'igcse']
+export const LANGS = ['my', 'en', 'ko']
+export const LEVELS = ['Beginner', 'Intermediate', 'Advanced']
+export const STAFF = ['staff', 'admin']
+export const isStaff = (user) => STAFF.includes(user?.role)
+
+// Players we allow inside a lesson page.
+export const EMBED_HOSTS = ['www.youtube-nocookie.com', 'iframe.mediadelivery.net']

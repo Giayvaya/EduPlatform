@@ -1,13 +1,17 @@
 import { useMemo, useState } from 'react'
 import CourseCard from '../components/CourseCard'
 import CourseFilters from '../components/CourseFilters'
-import CoursePreviewModal from '../components/CoursePreviewModal'
 import Fill from '../components/Fill'
 import { InfoIcon } from '../components/Icons'
-import { DEMO_COURSES, DIFFICULTY_NAMES } from '../data/coursesData'
+import TeacherRow from '../components/TeacherRow'
+import { SHARED, categoryOf } from '../data/catalogue'
+import { DIFFICULTY_NAMES } from '../data/coursesData'
 import { CATEGORY_NAMES } from '../data/dashboardData'
+import { useApi } from '../lib/account'
+import { errorText } from '../lib/errors'
 import { L, matches, useLang } from '../lib/lang'
 import './CoursesPage.css'
+import './catalogue.css'
 
 const TEXT = {
   eyebrow: L('သင်တန်းစာရင်း', 'Course Catalog', '강좌 목록'),
@@ -18,49 +22,61 @@ const TEXT = {
     '한국어, IELTS, GED/IGCSE 대비 강좌입니다. 분야와 난이도로 고르거나 강좌 이름으로 바로 검색하세요.',
   ),
   total: L('သင်တန်း စုစုပေါင်း', 'Total courses', '전체 강좌 수'),
-  available: L('နမူနာ သင်တန်း', 'Demo Courses Available', '예시 강좌'),
-  notice: L('နမူနာစာရင်း -', 'Demo Catalog:', '예시 목록:'),
+  available: L('လေ့လာနိုင်တဲ့ သင်တန်း', 'Courses Available', '개 강좌'),
+  notice: L('နမူနာတွေ ပါပါတယ် -', 'Samples:', '예시 안내:'),
   noticeBody: L(
-    'အောက်မှာ ပြထားတဲ့ သင်တန်း၊ ဆရာနာမည်နဲ့ သင်ခန်းစာအစီအစဉ် အားလုံးဟာ နမူနာတွေပါ။ ဗီဒီယို၊ PDF၊ ဉာဏ်စမ်းနဲ့ သင်တန်းစာရင်းသွင်းခြင်းကို နောက်ပိုင်းမှာ ထည့်ပေးပါမယ်။',
-    'All courses, instructor names, and syllabi shown below are sample demo placeholders prepared for future database integration. Live video lectures, downloadable PDFs, quizzes, and enrollment will be added in upcoming updates.',
-    '아래 강좌, 강사 이름, 강의 계획은 모두 예시입니다. 영상 강의, PDF, 퀴즈, 수강 신청은 이후 업데이트에서 추가합니다.',
+    '“နမူနာ” လို့ ရေးထားတဲ့ ဆရာနဲ့ သင်တန်းတွေဟာ ဝဘ်ဆိုက်ပုံစံကို ပြဖို့ပါ။ တကယ့်ဆရာ မဟုတ်ပါဘူး။',
+    'Teachers and courses marked “Sample” only show how the site works. They are not real people.',
+    '‘예시’라고 적힌 선생님과 강좌는 사이트 모양을 보여 주기 위한 것이며 실제 인물이 아닙니다.',
   ),
-  showing: L('နမူနာသင်တန်း {total} ခုထဲက {shown} ခုကို ပြထားပါတယ်', 'Showing {shown} of {total} demo courses', '예시 강좌 {total}개 중 {shown}개'),
+  showing: L('သင်တန်း {total} ခုထဲက {shown} ခုကို ပြထားပါတယ်', 'Showing {shown} of {total} courses', '강좌 {total}개 중 {shown}개'),
   none: L('ရွေးထားတာနဲ့ ကိုက်ညီတဲ့ သင်တန်း မရှိပါ', 'No courses match your filters', '조건에 맞는 강좌가 없습니다'),
   noneBody: L(
     'ရှာတဲ့စကားလုံးကို ပြောင်းကြည့်ပါ။ ဒါမှမဟုတ် ရွေးထားတဲ့ ဘာသာရပ်နဲ့ အဆင့်ကို ဖျက်ပြီး အားလုံးကို ပြန်ကြည့်ပါ။',
-    'Try adjusting your search term or clearing the active category and difficulty filters to view all demo courses.',
-    '검색어를 바꾸거나 분야와 난이도 필터를 지우고 전체 예시 강좌를 보세요.',
+    'Try adjusting your search term or clearing the active category and difficulty filters to view all courses.',
+    '검색어를 바꾸거나 분야와 난이도 필터를 지우고 전체 강좌를 보세요.',
   ),
+  soon: L('သင်တန်းတွေ ပြင်ဆင်နေပါတယ်။ မကြာခင် ဒီမှာ ကြည့်နိုင်ပါမယ်။', 'We are preparing the courses. You will see them here soon.', '강좌를 준비하고 있습니다. 곧 여기에서 볼 수 있습니다.'),
   clear: L('ရွေးထားတာ အားလုံးဖျက်ရန်', 'Clear All Filters', '필터 모두 지우기'),
 }
 
-export default function CoursesPage({ onOpenClassroom }) {
+const NOTHING = []
+
+export default function CoursesPage() {
   const { t, n } = useLang()
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('')
   const [selectedDifficulty, setSelectedDifficulty] = useState('')
-  const [previewCourse, setPreviewCourse] = useState(null)
+  const { data, error } = useApi('/catalogue')
+  const courses = data?.courses ?? NOTHING
+  const teachers = data?.teachers ?? NOTHING
 
-  const totalCourses = DEMO_COURSES.length
+  const totalCourses = courses.length
 
   const hasActiveFilters = Boolean(
     searchQuery.trim() || selectedCategory || selectedDifficulty,
   )
 
   const filteredCourses = useMemo(() => {
-    return DEMO_COURSES.filter((course) => {
-      const matchesTitle = matches(searchQuery, course.title)
+    return courses.filter((course) => {
+      const matchesTitle = matches(searchQuery, course.title, course.teacher.name)
 
       const matchesCategory =
-        !selectedCategory || course.category === selectedCategory
+        !selectedCategory || categoryOf(course.exam) === selectedCategory
 
       const matchesDifficulty =
-        !selectedDifficulty || course.difficulty === selectedDifficulty
+        !selectedDifficulty || course.level === selectedDifficulty
 
       return matchesTitle && matchesCategory && matchesDifficulty
     })
-  }, [searchQuery, selectedCategory, selectedDifficulty])
+  }, [courses, searchQuery, selectedCategory, selectedDifficulty])
+
+  // A teacher stays in the row while one of their courses is on the page, or while only the subject is chosen.
+  const shownTeachers = teachers.filter(
+    (teacher) =>
+      filteredCourses.some((course) => course.teacher.slug === teacher.slug) ||
+      (!selectedDifficulty && matches(searchQuery, teacher.name) && (!selectedCategory || categoryOf(teacher.exam) === selectedCategory)),
+  )
 
   const handleClearFilters = () => {
     setSearchQuery('')
@@ -79,23 +95,26 @@ export default function CoursesPage({ onOpenClassroom }) {
             <p className="courses-page__intro">{t(TEXT.intro)}</p>
           </div>
 
-          <div className="courses-page__count-card" role="group" aria-label={t(TEXT.total)}>
-            <span className="courses-page__count-number">{n(totalCourses)}</span>
-            <span className="courses-page__count-label">{t(TEXT.available)}</span>
-          </div>
+          {data && (
+            <div className="courses-page__count-card" role="group" aria-label={t(TEXT.total)}>
+              <span className="courses-page__count-number">{n(totalCourses)}</span>
+              <span className="courses-page__count-label">{t(TEXT.available)}</span>
+            </div>
+          )}
         </div>
       </section>
 
       {/* Catalog Workspace */}
       <section className="courses-page__catalog">
         <div className="container">
-          {/* Clear Demo Content Notice */}
-          <div className="courses-page__demo-banner" role="note">
-            <InfoIcon size={18} />
-            <p>
-              <strong>{t(TEXT.notice)}</strong> {t(TEXT.noticeBody)}
-            </p>
-          </div>
+          {courses.some((course) => course.sample) && (
+            <div className="courses-page__demo-banner" role="note">
+              <InfoIcon size={18} />
+              <p>
+                <strong>{t(TEXT.notice)}</strong> {t(TEXT.noticeBody)}
+              </p>
+            </div>
+          )}
 
           <CourseFilters
             searchQuery={searchQuery}
@@ -108,52 +127,54 @@ export default function CoursesPage({ onOpenClassroom }) {
             hasActiveFilters={hasActiveFilters}
           />
 
-          <div className="courses-page__results-bar" role="status">
-            <p className="courses-page__results-text">
-              <Fill
-                text={t(TEXT.showing)}
-                values={{
-                  shown: <strong>{n(filteredCourses.length)}</strong>,
-                  total: <strong>{n(totalCourses)}</strong>,
-                }}
-              />
-              {selectedCategory && ` • ${t(CATEGORY_NAMES[selectedCategory] ?? selectedCategory)}`}
-              {selectedDifficulty && ` • ${t(DIFFICULTY_NAMES[selectedDifficulty])}`}
-              {searchQuery.trim() && ` • “${searchQuery.trim()}”`}
+          {!data && (
+            <p className="courses-page__empty" role="status">
+              {t(!error ? SHARED.loading : error.code === 'not_open' ? TEXT.soon : errorText(error))}
             </p>
-          </div>
+          )}
+          {data && <TeacherRow teachers={shownTeachers} />}
+          {data && totalCourses === 0 && <p className="courses-page__empty">{t(TEXT.soon)}</p>}
+          {totalCourses > 0 && (
+            <>
+              <h2 className="courses-page__heading">{t(SHARED.courses)}</h2>
+              <div className="courses-page__results-bar" role="status">
+                <p className="courses-page__results-text">
+                  <Fill
+                    text={t(TEXT.showing)}
+                    values={{
+                      shown: <strong>{n(filteredCourses.length)}</strong>,
+                      total: <strong>{n(totalCourses)}</strong>,
+                    }}
+                  />
+                  {selectedCategory && ` • ${t(CATEGORY_NAMES[selectedCategory] ?? selectedCategory)}`}
+                  {selectedDifficulty && ` • ${t(DIFFICULTY_NAMES[selectedDifficulty])}`}
+                  {searchQuery.trim() && ` • “${searchQuery.trim()}”`}
+                </p>
+              </div>
 
-          {filteredCourses.length > 0 ? (
-            <div className="courses-page__grid">
-              {filteredCourses.map((course) => (
-                <CourseCard
-                  key={course.id}
-                  course={course}
-                  onViewCourse={setPreviewCourse}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="courses-page__empty">
-              <h2>{t(TEXT.none)}</h2>
-              <p>{t(TEXT.noneBody)}</p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={handleClearFilters}
-              >
-                {t(TEXT.clear)}
-              </button>
-            </div>
+              {filteredCourses.length > 0 ? (
+                <div className="courses-page__grid">
+                  {filteredCourses.map((course) => (
+                    <CourseCard key={course.slug} course={course} />
+                  ))}
+                </div>
+              ) : (
+                <div className="courses-page__empty">
+                  <h2>{t(TEXT.none)}</h2>
+                  <p>{t(TEXT.noneBody)}</p>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={handleClearFilters}
+                  >
+                    {t(TEXT.clear)}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </section>
-
-      <CoursePreviewModal
-        course={previewCourse}
-        onClose={() => setPreviewCourse(null)}
-        onOpenClassroom={onOpenClassroom}
-      />
     </div>
   )
 }

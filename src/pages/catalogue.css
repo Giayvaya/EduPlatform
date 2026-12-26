@@ -1,0 +1,305 @@
+/* The teacher page, the course page and the teacher row on Courses. */
+.teacher-photo {
+  flex: none;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.teacher-row {
+  margin-bottom: 36px;
+}
+
+.teacher-row h2,
+.courses-page__heading {
+  margin-bottom: 16px;
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+}
+
+.teacher-row ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 16px;
+}
+
+.teacher-row a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 100%;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-white);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.teacher-row a:hover {
+  border-color: var(--color-navy);
+  box-shadow: var(--shadow-md);
+}
+
+.teacher-row .teacher-photo {
+  width: 72px;
+  height: 72px;
+}
+
+.teacher-row a > span {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.teacher-row strong {
+  color: var(--color-navy);
+}
+
+.teacher-row small {
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
+}
+
+.study {
+  .player--empty {
+    display: grid;
+    place-content: center;
+    padding: 24px;
+    background: var(--tint);
+    text-align: center;
+  }
+
+  .teacher-top {
+    display: grid;
+    gap: 32px;
+    margin-top: 8px;
+  }
+
+  .teacher-top__name {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 16px;
+  }
+
+  .teacher-top__name h1 {
+    margin-bottom: 0;
+  }
+
+  .teacher-top__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .curriculum {
+    margin-top: 48px;
+  }
+
+  .curriculum > ol {
+    display: grid;
+    gap: 16px;
+    margin-top: 20px;
+  }
+
+  .curriculum > ol > li {
+    padding: 22px 20px;
+    border-radius: var(--radius-large);
+    background: var(--korean-soft);
+  }
+
+  .curriculum > ol > .curriculum__later {
+    background: var(--tint);
+  }
+
+  .curriculum h3 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+
+  .curriculum__step {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+  }
+
+  .curriculum__soon {
+    margin-top: 16px;
+    color: var(--muted);
+  }
+
+  .curriculum__course {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 12px;
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--resting);
+    color: var(--ink);
+    transition: box-shadow 0.2s;
+  }
+
+  .curriculum__course:hover {
+    box-shadow: var(--lifted);
+  }
+
+  .curriculum__course .small {
+    grid-row: 2;
+    margin: 0;
+  }
+
+  .curriculum__course svg {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+
+  .course-page {
+    display: grid;
+    gap: 28px 48px;
+    margin-top: 8px;
+  }
+
+  .course-page__intro .lead {
+    margin-bottom: 0;
+  }
+
+  .course-page__buy {
+    align-self: start;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-large);
+    background: var(--white);
+    box-shadow: var(--resting);
+  }
+
+  .course-page__buy dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .course-page__buy dt {
+    color: var(--muted);
+  }
+
+  .course-page__buy dd {
+    color: var(--ink);
+    font-weight: 700;
+    text-align: right;
+  }
+
+  .course-page__buy .button {
+    width: 100%;
+    margin-top: 18px;
+  }
+
+  .course-page__buy [role='status']:not(:empty) {
+    margin-top: 14px;
+  }
+
+  .course-page__body {
+    display: grid;
+    gap: 40px;
+    min-width: 0;
+  }
+
+  .ticks {
+    display: grid;
+    gap: 10px;
+  }
+
+  .ticks li {
+    display: flex;
+    gap: 12px;
+  }
+
+  .ticks svg {
+    flex: none;
+    margin-top: 0.2em;
+    color: var(--ink);
+  }
+
+  .lesson-list {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .lesson-list > li {
+    border-top: 1px solid var(--line);
+  }
+
+  .lesson-list > li > * {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 12px 4px;
+  }
+
+  .lesson-list a:hover strong {
+    text-decoration: underline;
+  }
+
+  .lesson-list b {
+    flex: none;
+    width: 1.6em;
+    color: var(--muted);
+  }
+
+  .lesson-list b + span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .lesson-list strong {
+    color: var(--ink);
+  }
+
+  .lesson-list .small {
+    margin: 0;
+  }
+
+  .lesson-list em {
+    flex: none;
+    padding: 1px 12px;
+    border-radius: 999px;
+    background: #ffe7ae;
+    color: var(--ink);
+    font-size: 0.86rem;
+    font-style: normal;
+    font-weight: 700;
+  }
+
+  .lesson-list svg {
+    flex: none;
+    color: var(--muted);
+  }
+
+  @media (min-width: 900px) {
+    .teacher-top--video {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 48px;
+    }
+
+    .curriculum > ol {
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    }
+
+    .course-page {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-rows: auto 1fr;
+    }
+
+    .course-page__buy {
+      position: sticky;
+      top: 100px;
+      grid-area: 1 / 2 / 3 / 3;
+    }
+  }
+}

@@ -10,7 +10,7 @@ import './CourseFilters.css'
 
 const TEXT = {
   label: L('သင်တန်း ရှာဖွေရေး', 'Course search and filters', '강좌 검색과 필터'),
-  search: L('သင်တန်းအမည်နဲ့ ရှာပါ', 'Search courses by title...', '강좌 이름으로 검색'),
+  search: L('သင်တန်း၊ ဆရာနာမည်နဲ့ ရှာပါ', 'Search by course or teacher', '강좌나 선생님 이름으로 검색'),
   clear: L('ရွေးထားတာ ဖျက်ရန်', 'Clear Filters', '필터 지우기'),
   category: L('ဘာသာရပ်', 'Category', '분야'),
   allCategories: L('ဘာသာရပ်အားလုံး', 'All Categories', '전체 분야'),

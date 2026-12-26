@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream'
+import { ON_SALE, createCatalogue } from './catalogue.js'
 import { contentProblems, evidenceWarnings, forStudent } from './content.js'
 import { need, readCookie, readJson, requireSameOrigin, sendFile, sendJson, storable } from './http.js'
 import {
@@ -12,7 +13,7 @@ import {
 } from './passwords.js'
 import { materialHtml } from './pdf.js'
 import { Problem } from './problem.js'
-import { KINDS, PRIVACY_VERSION, TERMS_VERSION, canMove } from './workflow.js'
+import { EMBED_HOSTS, EXAMS, KINDS, LANGS, PRIVACY_VERSION, STAFF, TERMS_VERSION, canMove, isStaff } from './workflow.js'
 
 const COOKIE = 'edu_session'
 const SESSION_DAYS = 30
@@ -20,14 +21,8 @@ const INVITE_DAYS = 7
 // From one address in 15 minutes. A whole class may share one connection.
 const MAX_REGISTRATIONS = 40
 const MAX_VIDEO_BYTES = 4 * 1024 ** 3
-const EXAMS = ['korean', 'ielts', 'ged', 'igcse']
-const LANGS = ['my', 'en', 'ko']
-const STAFF = ['staff', 'admin']
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
-// Players we allow inside a lesson page.
-const EMBED_HOSTS = ['www.youtube-nocookie.com', 'iframe.mediadelivery.net']
 
-const isStaff = (user) => STAFF.includes(user?.role)
 const missing = () => new Problem(404, 'not_found')
 
 /**
@@ -625,7 +620,7 @@ export async function createApp(deps) {
     if (!material) throw new Problem(409, 'approve_first')
     if (material.pdf_file_id) return { id: material.pdf_file_id }
     const pdf = await printPdf(
-      materialHtml({ ...material, course: material[`title_${material.lang}`] }),
+      materialHtml({ ...material, course: material[`title_${material.lang}`] || material.title_en }),
     )
     const saved = await storage.save('materials', Readable.from([pdf]), {
       types: ['application/pdf'],
@@ -735,15 +730,16 @@ export async function createApp(deps) {
   /** The lesson, if it is live and this visitor may open it. */
   async function openLesson(user, id) {
     const [lesson] = await db.query(
-      `SELECT l.*, c.title_my, c.title_en, c.title_ko,
+      `SELECT l.*, c.title_my AS course_my, c.title_en AS course_en, c.title_ko AS course_ko, ${ON_SALE} AS on_sale,
               EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = l.course_slug AND e.user_id = $2) AS enrolled,
               s.instructor_id
-       FROM lessons l JOIN courses c ON c.slug = l.course_slug JOIN submissions s ON s.id = l.submission_id
+       FROM lessons l JOIN courses c ON c.slug = l.course_slug
+       LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN submissions s ON s.id = l.submission_id
        WHERE l.id = $1 AND l.live`,
       [id, user?.id ?? null],
     )
     if (!lesson) throw missing()
-    const allowed = lesson.is_free || lesson.enrolled || isStaff(user) || lesson.instructor_id === user?.id
+    const allowed = (lesson.is_free && lesson.on_sale) || lesson.enrolled || isStaff(user) || lesson.instructor_id === user?.id
     if (!allowed) throw missing()
     return lesson
   }
@@ -758,10 +754,12 @@ export async function createApp(deps) {
   async function courseLessons({ user, params }) {
     return {
       lessons: await db.query(
-        `SELECT l.id, l.title, l.is_free,
-                (l.is_free OR $2 OR EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = l.course_slug AND e.user_id = $3)) AS open
-         FROM lessons l WHERE l.course_slug = $1 AND l.live ORDER BY l.position, l.published_at`,
-        [params[0], isStaff(user), user?.id ?? null],
+        // Only for people who have the course. Everyone else reads the course page.
+        `SELECT l.id, l.title, l.title_my, l.title_ko FROM lessons l
+         WHERE l.course_slug = $1 AND l.live
+           AND ($2 OR EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = l.course_slug AND e.user_id = $3))
+         ORDER BY l.position, l.published_at, l.id`,
+        [params[0], isStaff(user), user.id],
       ),
     }
   }
@@ -791,9 +789,11 @@ export async function createApp(deps) {
         title: lesson.title,
         course_slug: lesson.course_slug,
         title_my: lesson.title_my,
-        title_en: lesson.title_en,
         title_ko: lesson.title_ko,
+        course: { title_my: lesson.course_my, title_en: lesson.course_en, title_ko: lesson.course_ko },
         video_embed: lesson.video_embed,
+        sample_video: lesson.sample_video,
+        has_file: Boolean(lesson.video_file_id),
       },
       materials: materials.map(({ kind, lang, content, pdf_file_id }) => ({
         kind,
@@ -884,11 +884,13 @@ export async function createApp(deps) {
     ['GET', `/files/${id}`, makers, productionFile],
 
     ['GET', '/learn', signedIn, learn],
-    ['GET', '/courses/([a-z0-9-]{1,80})/lessons', anyone, courseLessons],
+    ['GET', '/courses/([a-z0-9-]{1,80})/lessons', signedIn, courseLessons],
     ['GET', `/lessons/${id}`, anyone, showLesson],
     ['GET', `/lessons/${id}/video`, anyone, lessonVideo],
     ['GET', `/lessons/${id}/pdf/${kind}`, anyone, lessonPdf],
     ['POST', `/lessons/${id}/quiz`, anyone, answerQuiz],
+
+    ...createCatalogue({ db, audit }),
   ].map(([method, path, roles, run]) => ({ method, roles, run, pattern: new RegExp(`^/api${path}$`) }))
 
   return async function handle(req, res) {

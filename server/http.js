@@ -101,6 +101,13 @@ export const need = {
     if (value.length > max) throw new Problem(400, 'text_long', { field })
     return value.trim()
   },
+  /** A whole number from 1 to `max`, or null when the field was left empty. */
+  whole(body, field, max) {
+    if (body[field] === undefined || body[field] === null || body[field] === '') return null
+    const value = Number(body[field])
+    if (!Number.isInteger(value) || value < 1 || value > max) throw new Problem(400, 'number_wrong', { field })
+    return value
+  },
   oneOf(body, field, allowed) {
     if (!allowed.includes(body[field])) throw new Problem(400, 'field_missing', { field })
     return body[field]

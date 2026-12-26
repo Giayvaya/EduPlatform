@@ -97,7 +97,11 @@ test('from application to quiz: the whole path', async () => {
     assert.equal((await who.get(`/lessons/${lesson.id}/pdf/handout`)).status, 404)
   }
 
-  // Taking it down, and putting it back as a free lesson
+  // Taking it down, and putting it back as a free lesson of a course that is on the site
+  const { id: teacherId } = await ok(staff.post('/manage/teachers', { exam: 'korean', name_en: 'Teacher', live: true }))
+  const { stages } = await ok(staff.get('/manage'))
+  const stageId = stages.find((stage) => stage.teacher_id === teacherId).id
+  await ok(staff.post('/manage/courses/korean-basics', { stageId, exam: 'korean', level: 'Beginner', lang: 'my', title_en: 'Korean Basics', live: true }))
   await ok(move(staff, id, 'unpublished'))
   assert.equal((await student.get(`/lessons/${lesson.id}`)).status, 404)
   await ok(move(staff, id, 'published', { isFree: true }))

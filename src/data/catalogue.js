@@ -1,0 +1,35 @@
+import { L } from '../lib/lang'
+import { CATEGORY_NAMES } from './dashboardData'
+
+/** The subject filter joins GED and IGCSE. These are the ids in the database. */
+const CATEGORY_OF = { korean: 'Korean', ielts: 'IELTS', ged: 'GED/IGCSE', igcse: 'GED/IGCSE' }
+export const categoryOf = (exam) => CATEGORY_OF[exam]
+/** IELTS and GED/IGCSE are written the same in every language. */
+export const categoryName = (exam) => CATEGORY_NAMES[categoryOf(exam)] ?? { en: categoryOf(exam) }
+
+export const SHARED = {
+  sample: L('နမူနာ', 'Sample', '예시'),
+  courses: L('သင်တန်းများ', 'Courses', '강좌'),
+  lessons: L('သင်ခန်းစာ {count} ခု', '{count} lessons', '강의 {count}개'),
+  days: L('{count} ရက်', '{count} days', '{count}일'),
+  minutes: L('{count} မိနစ်', '{count} min', '{count}분'),
+  soon: L('ပြင်ဆင်နေပါတယ်', 'Coming soon', '준비 중'),
+  price: L('{count} ကျပ်', '{count} MMK', '{count}짯'),
+  noPrice: L('ဈေးနှုန်း မသတ်မှတ်ရသေးပါ', 'Price not set yet', '가격 준비 중'),
+  hidden: L(
+    'ဒီစာမျက်နှာကို ဝန်ထမ်းတွေပဲ မြင်ရပါတယ်။ ဝဘ်ဆိုက်မှာ မဖော်ပြသေးပါဘူး။',
+    'Only staff can see this page. It is not on the site yet.',
+    '직원에게만 보이는 화면입니다. 아직 사이트에 공개하지 않았습니다.',
+  ),
+  missing: L('ဒီစာမျက်နှာကို ရှာမတွေ့ပါဘူး', 'We could not find this page', '페이지를 찾을 수 없습니다'),
+  loading: L('ဖွင့်နေပါတယ်…', 'Loading…', '불러오는 중…'),
+}
+
+/** 45000 → "45,000" */
+export const groupDigits = (value) => value.toLocaleString('en-US')
+
+/** Splits a text into its lines, for lists that staff type one per line. */
+export const linesOf = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean)
+
+/** The heading while a page has nothing to show: still loading, no such page, or another error (told below it). */
+export const waitingTitle = (error) => (!error ? SHARED.loading : error.code === 'not_found' ? SHARED.missing : SHARED.courses)

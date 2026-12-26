@@ -23,7 +23,6 @@ const TEXT = {
   signIn: L('အကောင့်ဝင်ရန်', 'Sign In', '로그인'),
   register: L('အကောင့်ဖွင့်ရန်', 'Register', '회원가입'),
   account: L('အကောင့်', 'Account', '계정'),
-  mine: L('ကိုယ့်စာမျက်နှာ', 'My page', '내 페이지'),
   browse: L('သင်တန်းများ ကြည့်ရန်', 'Browse Courses', '강좌 보기'),
 }
 
@@ -60,9 +59,9 @@ export default function Navbar({ route, onNavigate }) {
     onNavigate(link.page, link.section)
   }
 
-  // Signed-in people have their own real page, so the demo dashboard is left out.
+  // The same five links for everyone. Signed-in people go to their own page instead of the demo dashboard.
   const links = user
-    ? LINKS.map((link) => (link.page === 'dashboard' ? { href: homeOf(user.role), label: TEXT.mine } : link))
+    ? LINKS.map((link) => (link.page === 'dashboard' ? { href: homeOf(user.role), label: link.label } : link))
     : LINKS
   const isCurrent = (link) =>
     link.page ? link.page === route.page && !link.section : hash.startsWith(link.href)

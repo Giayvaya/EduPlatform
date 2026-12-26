@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import HomePage from './pages/HomePage'
+import CoursePage from './pages/CoursePage'
 import CoursesPage from './pages/CoursesPage'
 import DashboardPage from './pages/DashboardPage'
 import ClassroomPage from './pages/ClassroomPage'
 import QuizzesPage from './pages/QuizzesPage'
+import TeacherPage from './pages/TeacherPage'
 import StudyPages, { isStudyPage } from './study'
 import { L, useLang } from './lib/lang'
 import './App.css'
@@ -30,7 +32,9 @@ function parseRouteFromHash() {
   const hash = window.location.hash || '#/'
 
   if (/^#\/courses(\?|\/|$)/.test(hash)) {
-    return { page: 'courses' }
+    // #/courses, #/courses/<course> and #/courses/teacher/<teacher>
+    const [first, second] = hash.split('?')[0].split('/').slice(2).filter(Boolean).map(decode)
+    return first === 'teacher' && second ? { page: 'courses', teacher: second } : { page: 'courses', course: first }
   }
 
   if (/^#\/dashboard(\?|\/|$)/.test(hash)) {
@@ -168,7 +172,14 @@ export default function App() {
 
   const pages = {
     home: () => <HomePage />,
-    courses: () => <CoursesPage onOpenClassroom={handleOpenClassroom} />,
+    courses: () =>
+      route.teacher ? (
+        <TeacherPage key={route.teacher} slug={encodeURIComponent(route.teacher)} />
+      ) : route.course ? (
+        <CoursePage key={route.course} slug={encodeURIComponent(route.course)} />
+      ) : (
+        <CoursesPage />
+      ),
     dashboard: () => <DashboardPage onOpenClassroom={handleOpenClassroom} />,
     classroom: () => (
       <ClassroomPage

@@ -30,4 +30,7 @@ export const APPLICATION = {
   rejected: L('လက်မခံပါ', 'Declined', '거절'),
 }
 
-export const courseTitle = (row) => ({ my: row.title_my, en: row.title_en, ko: row.title_ko })
+// An empty text is left out, so the page falls back to English.
+const words = (my, en, ko) => ({ en, ...(my && { my }), ...(ko && { ko }) })
+export const courseTitle = (row) => words(row.title_my, row.title_en, row.title_ko)
+export const lessonTitle = (row) => words(row.title_my, row.title, row.title_ko)

@@ -10,6 +10,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer-core'
 import { printPdf } from '../server/pdf.js'
+import { addSamples } from '../server/samples.js'
 import { TRANSCRIPT, makePassword, makePhone, startTestApp } from './helpers.js'
 
 const SITE = process.argv[2] ?? 'http://127.0.0.1:5173'
@@ -18,13 +19,14 @@ const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Applic
 const LANGS = ['my', 'en', 'ko']
 const WIDTHS = [320, 360, 768, 1101, 1280]
 const STUDY = ['plans', 'plans?exam=ielts', 'course/korean-basics', 'course/ged-math', 'teachers', 'free', 'level-test', 'exams', 'exams/ged', 'help', 'course/unknown']
-const DEMO = ['', 'courses', 'classroom/enrolled-kor-101', 'quizzes', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take']
+const DEMO = ['', 'courses', 'courses/teacher/sample-teacher-a', 'courses/sample-first-korean', 'classroom/enrolled-kor-101', 'quizzes', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take']
 const DASHBOARD = ['dashboard', 'dashboard/courses', 'dashboard/schedule', 'dashboard/notes', 'dashboard/settings']
 
 mkdirSync(OUT, { recursive: true })
 const faults = []
 let checks = 0
 const app = await startTestApp({ port: 5210, printPdf })
+await addSamples(app.db)
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
 
 /** A separate visitor with their own cookies and language. */
@@ -101,6 +103,10 @@ async function publicPages(lang, routes) {
     if (route === '') {
       await shot(page, `home-${lang}-phone`, 390)
       await shot(page, `home-${lang}-desktop`, 1280)
+    }
+    if (route.startsWith('courses')) {
+      await shot(page, `${route.replaceAll('/', '-')}-${lang}-phone`, 390)
+      await shot(page, `${route.replaceAll('/', '-')}-${lang}-desktop`, 1280)
     }
   }
 }
@@ -207,14 +213,9 @@ async function demoFlow() {
   await sleep(600)
   await page.waitForFunction(() => window.location.hash.includes('/result/'))
 
-  // A course preview is a real window, and a popular topic also searches after a subject was chosen.
-  await open(page, 'courses')
-  await page.click('.catalog-card button')
-  await page.waitForSelector('dialog[open]')
-  await inspect(page, 'en', 'course preview')
-  await page.setViewport({ width: 1280, height: 900 })
-  await page.keyboard.press('Escape')
-  await gone(page, 'dialog')
+  await courseFlow(page)
+
+  // A popular topic also searches after a subject was chosen.
   await open(page, '')
   for (let topic = 1; topic <= (await page.$$('.hero__topic-chip')).length; topic++) {
     await page.$eval('.category-card', (item) => item.click())
@@ -225,6 +226,110 @@ async function demoFlow() {
 
   // Old and broken addresses still open a page.
   for (const route of ['courses?exam=ielts', 'classroom/%zz', 'quizzes/none', 'nothing']) await open(page, route)
+}
+
+/** From the list to a teacher, the free lesson, a course and the buy button. */
+async function courseFlow(page) {
+  const expect = (right, text) => right || faults.push(`courses: ${text}`)
+  const count = (selector) => page.$$eval(selector, (items) => items.length)
+  await open(page, 'courses')
+  expect((await count('.catalog-card')) === 3 && (await count('.teacher-row li')) === 3, 'the list does not show 3 teachers and 3 courses')
+  expect((await page.$$eval('.catalog-card__category', (items) => items.every((item) => item.textContent.trim()))), 'a course has no subject name')
+  await page.type('.courses-page input', 'sample teacher b')
+  await page.waitForFunction(() => document.querySelectorAll('.catalog-card').length === 1)
+  expect((await count('.teacher-row li')) === 1, 'searching a teacher keeps the other teachers')
+  await page.click('.teacher-row a')
+  await page.waitForSelector('.curriculum__course')
+  const played = await page.$eval('.study video', async (video) => {
+    video.muted = true
+    await video.play()
+    await new Promise((done) => setTimeout(done, 700))
+    return video.currentTime
+  })
+  expect(played > 0, 'the free lesson did not play on the teacher page')
+  await page.click('.curriculum__course')
+  await page.waitForSelector('.lesson-list')
+  expect(await page.$('.navbar__links [aria-current=page][href="#/courses"], .navbar__links .active[href="#/courses"], .navbar__links [class*=active][href="#/courses"]'), 'the menu does not mark Courses')
+  expect((await count('.lesson-list a')) === 1, 'more than the free lesson opens before buying')
+  await clickText(page, /^buy$/i)
+  await page.waitForFunction(() => /cannot buy yet/.test(document.querySelector('.course-page__buy [role=status]').textContent))
+  await page.click('.lesson-list a')
+  await page.waitForSelector('.work, .player')
+  await inspect(page, 'en', 'free lesson')
+  await page.setViewport({ width: 1280, height: 900 })
+  const before = faults.length
+  await open(page, 'courses/none')
+  expect(/could not find/.test(await page.$eval('h1', (item) => item.textContent)), 'an unknown course shows no message')
+  faults.splice(before, faults.length, ...faults.slice(before).filter((fault) => !fault.includes('404')))
+}
+
+/** Staff add a teacher with a photo, a course and a lesson. Visitors see them only once they are shown. */
+async function catalogueFlow(page) {
+  const expect = (right, text) => right || faults.push(`staff catalogue: ${text}`)
+  await open(page, 'staff')
+  await page.waitForSelector('main .rows')
+  await inspect(page, 'my', 'staff/catalogue')
+  await shot(page, 'staff-catalogue', 1280)
+  await fill(page, 'name_en', 'New Teacher')
+  await fill(page, 'name_my', 'ဆရာသစ်')
+  await press(page, 'ဆရာအသစ် ထည့်ရန်')
+  await page.waitForSelector('.photo-field')
+  const id = await page.evaluate(() => new URLSearchParams(window.location.hash.split('?')[1]).get('teacher'))
+  await page.$eval('.photo-field', (item) => item.scrollIntoView())
+  await (await page.$('.photo-field input')).uploadFile(photo)
+  await page.waitForSelector('.photo-field img[src*="/photo"]')
+  await inspect(page, 'my', 'staff/catalogue teacher')
+  await shot(page, 'staff-teacher', 1280)
+  await page.setViewport({ width: 1280, height: 900 })
+
+  // A mistake in one form keeps what was typed.
+  const openPart = (label) => page.evaluate((text) => {
+    const item = [...document.querySelectorAll('main summary')].find((part) => part.textContent.replaceAll('\u2060', '').trim() === text)
+    item.parentElement.open = true
+    item.parentElement.dataset.now = 'yes'
+  }, label)
+  const typeIn = async (name, value) => {
+    await page.$eval(`[data-now] [name=${name}]`, (item) => (item.value = ''))
+    await page.type(`[data-now] [name=${name}]`, value)
+  }
+  await openPart('သင်တန်းအသစ် ထည့်ရန်')
+  await typeIn('title_en', 'New course')
+  await typeIn('price', '45000')
+  await typeIn('days', '90')
+  await press(page, 'သင်တန်းအသစ် ထည့်ရန်', '[data-now]')
+  await page.waitForFunction(() => window.location.hash.includes('course='))
+  await page.waitForFunction(() => document.querySelector('main h2')?.textContent.includes('New course'))
+  const slug = await page.evaluate(() => new URLSearchParams(window.location.hash.split('?')[1]).get('course'))
+  await openPart('သင်ခန်းစာအသစ် ထည့်ရန်')
+  await typeIn('title_en', 'First lesson')
+  await typeIn('minutes', '12')
+  await press(page, 'သင်ခန်းစာအသစ် ထည့်ရန်', '[data-now]')
+  await page.waitForFunction(() => [...document.querySelectorAll('main summary')].some((item) => item.textContent.includes('First lesson')))
+  await inspect(page, 'my', 'staff/catalogue course')
+  await shot(page, 'staff-course', 1280)
+  await shot(page, 'staff-course-phone', 390)
+  await page.setViewport({ width: 1280, height: 900 })
+
+  const seen = async () => (await (await fetch(new URL('/api/catalogue', SITE))).json()).courses.some((course) => course.slug === slug)
+  expect(!(await seen()), 'a hidden course is on the site')
+  await open(page, `courses/${slug}`)
+  await page.waitForSelector('.course-page')
+  expect(await page.$('.study .empty'), 'staff are not told that the page is hidden')
+  const show = async (route, scope) => {
+    await open(page, route)
+    await page.waitForSelector(`${scope} [name=live]`)
+    await page.$eval(`${scope} [name=live]`, (item) => item.click())
+    const sent = page.waitForResponse((reply) => reply.request().method() === 'POST')
+    await press(page, 'သိမ်းရန်', scope)
+    expect((await sent).ok(), `saving ${route} was refused`)
+  }
+  await show(`staff/catalogue?course=${slug}`, 'main .panel:last-of-type')
+  await show(`staff/catalogue?teacher=${id}`, 'main .panel:last-of-type')
+  expect(await seen(), 'a course that is shown is missing on the site')
+  await open(page, `courses/teacher/${await page.$eval('main .actions a:nth-child(2)', (item) => item.hash.split('/').pop())}`)
+  await page.waitForSelector('.teacher-top img')
+  await page.waitForSelector('.curriculum__course')
+  expect(!(await page.$('.study .empty')), 'a shown teacher is still marked as hidden')
 }
 
 async function clickText(page, pattern) {
@@ -398,6 +503,8 @@ async function accountPages() {
   await press(staff, 'အကောင့်ဝင်ရန်')
   await staff.waitForFunction(() => window.location.hash.startsWith('#/staff'))
 
+  await catalogueFlow(staff)
+
   // Recruitment: an application becomes an instructor link.
   await open(staff, 'staff/applications')
   await fill(staff, 'name', 'Test Teacher')
@@ -493,7 +600,8 @@ async function accountPages() {
   await join(student, studentLink.split('/').pop())
   await student.waitForSelector('.panel .rows a')
   await inspect(student, 'my', 'learn')
-  await student.click('.panel .rows a')
+  // The course also has lessons without a recording, so the published one is chosen by its title.
+  await student.evaluate(() => [...document.querySelectorAll('.panel .rows a')].find((item) => item.textContent.replaceAll('\u2060', '').includes('ဟန်ဂူးလ်')).click())
   await student.waitForSelector('main video')
   const played = await student.$eval('main video', async (video) => {
     video.muted = true
@@ -532,7 +640,7 @@ async function accountPages() {
 
   // The same screens in the other languages.
   for (const lang of ['en', 'ko']) {
-    for (const [page, routes] of [[staff, ['staff/lessons', 'staff/applications', 'staff/people', work, 'login']], [teacher, ['studio', work]], [student, ['learn', 'login']]]) {
+    for (const [page, routes] of [[staff, ['staff/catalogue', 'staff/catalogue?course=sample-first-korean', 'staff/lessons', 'staff/applications', 'staff/people', work, 'login']], [teacher, ['studio', work]], [student, ['learn', 'login']]]) {
       await page.select('.navbar__lang', lang)
       for (const route of routes) {
         await open(page, route)
@@ -549,6 +657,7 @@ async function accountPages() {
 
 const started = Date.now()
 let video
+const photo = path.join(import.meta.dirname, '../public/samples/ielts.jpg')
 try {
   // Before the other windows open, because Chrome does not draw windows in the background.
   const studio = await visitor('my')
