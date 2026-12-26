@@ -14,7 +14,7 @@ const inOne = (row, field, lang) => words(row, field)[lang] ?? words(row, field)
 /** The approved materials of the lessons on the site, one chapter for each lesson that has some. */
 async function chaptersOf(db, course, kinds) {
   const rows = await db.query(
-    `SELECT DISTINCT ON (l.position, l.published_at, l.id, m.kind) l.id, l.title AS title_en, l.title_my, l.title_ko, m.kind, m.lang, m.content
+    `SELECT DISTINCT ON (l.position, l.published_at, l.id, m.kind) l.id, l.title AS title_en, l.title_my, l.title_ko, m.id AS material, m.kind, m.lang, m.content
      FROM lessons l JOIN materials m ON m.submission_id = l.submission_id AND m.status = 'approved' AND m.kind = ANY($2)
      WHERE l.course_slug = $1 AND l.live ORDER BY l.position, l.published_at, l.id, m.kind, m.version DESC`,
     [course.slug, kinds],
@@ -35,6 +35,10 @@ async function findCourse(db, slug) {
   return { ...course, name: inOne(course, 'title', course.lang) }
 }
 
+/** Everything that decides what is in the book, as one text. A new version of a material has a new id. */
+const contentsOf = (course, chapters) =>
+  JSON.stringify([course.lang, course.name, chapters.map(({ id, title, parts }) => [id, title, parts.map((part) => part.material)])])
+
 /** Prints the students' textbook and stores it. The lessons learn the page on which they begin. */
 export async function makeBook({ db, storage, printPdf }, slug, user = null, record = async () => {}) {
   const course = await findCourse(db, slug)
@@ -50,9 +54,10 @@ export async function makeBook({ db, storage, printPdf }, slug, user = null, rec
     old = await db.tx(async (tx) => {
       const [before] = await tx.query('SELECT file_id FROM course_books WHERE course_slug = $1 FOR UPDATE', [slug])
       await tx.query(
-        `INSERT INTO course_books (course_slug, file_id, bytes, made_by) VALUES ($1, $2, $3, $4)
-         ON CONFLICT (course_slug) DO UPDATE SET file_id = excluded.file_id, bytes = excluded.bytes, made_at = now(), made_by = excluded.made_by`,
-        [slug, saved.id, saved.bytes, user?.id ?? null],
+        `INSERT INTO course_books (course_slug, file_id, bytes, made_by, contents) VALUES ($1, $2, $3, $4, $5)
+         ON CONFLICT (course_slug) DO UPDATE SET file_id = excluded.file_id, bytes = excluded.bytes, made_at = now(),
+           made_by = excluded.made_by, contents = excluded.contents`,
+        [slug, saved.id, saved.bytes, user?.id ?? null, contentsOf(course, chapters)],
       )
       await tx.query('UPDATE lessons SET book_page = NULL WHERE course_slug = $1', [slug])
       for (const [i, { id }] of chapters.entries()) await tx.query('UPDATE lessons SET book_page = $2 WHERE id = $1', [id, pages[i]])
@@ -83,6 +88,21 @@ export function createBooks({ db, storage, printPdf, audit }) {
   async function bookAgain({ user, params }) {
     await makeBook({ db, storage, printPdf }, params[0], user, (tx, course) => audit(tx, user, 'book_made', course.slug))
     return {}
+  }
+
+  /** The test and the textbook of one course, for staff. `old`: the book is no longer what would be printed now. */
+  async function courseStudy({ params }) {
+    const course = await findCourse(db, params[0])
+    const [chapters, [exam], [book]] = await Promise.all([
+      chaptersOf(db, course, PARTS.book),
+      db.query('SELECT content, minutes, pass_percent, live FROM exams WHERE course_slug = $1', [course.slug]),
+      db.query('SELECT made_at, bytes, contents FROM course_books WHERE course_slug = $1', [course.slug]),
+    ])
+    return {
+      exam: exam ? { content: exam.content, minutes: exam.minutes, passPercent: exam.pass_percent, live: exam.live } : null,
+      book: book ? { madeAt: book.made_at, bytes: Number(book.bytes), old: book.contents !== contentsOf(course, chapters) } : null,
+      canMakeBook: chapters.length > 0,
+    }
   }
 
   // ------------------------------------------------------------ teachers
@@ -144,6 +164,7 @@ export function createBooks({ db, storage, printPdf, audit }) {
   const slug = '([a-z0-9-]{1,80})'
   return [
     ['GET', `/courses/${slug}/book`, ['student', ...makers], studentBook],
+    ['GET', `/manage/courses/${slug}/study`, STAFF, courseStudy],
     ['POST', `/manage/courses/${slug}/book`, STAFF, bookAgain],
     ['GET', '/library', makers, library],
     ['GET', `/library/${slug}/(book|summary|quiz|exam)`, makers, print],

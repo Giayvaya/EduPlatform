@@ -7,6 +7,7 @@ import { createApp } from '../server/app.js'
 import { openDatabase } from '../server/db/index.js'
 import { hashToken, newToken } from '../server/passwords.js'
 import { openDiskStorage } from '../server/storage.js'
+import { startPostgres } from './postgres.js'
 
 /** Made fresh for every run, so no usable password is written in this repository. */
 export const makePassword = () => `t-${randomBytes(12).toString('hex')}`
@@ -81,10 +82,14 @@ export const fakeDraft = async ({ kind }) => ({
   outputTokens: 1,
 })
 
-/** Starts the real app on a free port with a new, empty database. */
+/**
+ * Starts the real app on a free port with a new, empty database.
+ * With TEST_DRIVER=pg it goes through the driver that the public site uses. That is slower.
+ */
 export async function startTestApp(overrides = {}) {
   const folder = await mkdtemp(path.join(tmpdir(), 'eduplatform-test-'))
-  const db = await openDatabase()
+  const postgres = process.env.TEST_DRIVER === 'pg' ? await startPostgres() : null
+  const db = await openDatabase({ url: postgres?.url })
   let address = '10.0.0.1'
   const deps = {
     db,
@@ -165,6 +170,7 @@ export async function startTestApp(overrides = {}) {
       server.closeAllConnections()
       await new Promise((done) => server.close(done))
       await db.close()
+      await postgres?.close()
       await rm(folder, { recursive: true, force: true })
     },
   }

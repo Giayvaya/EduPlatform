@@ -128,6 +128,8 @@ npm run test:browser
 
 `test:browser`는 `npm run dev`를 켜고 `npm run api`를 끈 상태에서 실행합니다.
 
+`TEST_DRIVER=pg`를 설정하고 `npm test`를 실행하면 공개 사이트와 같은 PostgreSQL 드라이버로 테스트합니다. 시간이 더 걸립니다.
+
 ## 내용 고치기
 
 | 고칠 것 | 파일 |

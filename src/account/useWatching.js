@@ -39,7 +39,7 @@ export function useWatching({ lessonId, userId, saved, guarded }) {
           now.current.claimed = false
           setStopped(true)
         } else if (problem.code === 'offline') {
-          localStorage.setItem(key, JSON.stringify({ ...read(key), seconds: body.seconds, ...(body.done !== undefined && { done: body.done }) }))
+          localStorage.setItem(key, JSON.stringify({ ...read(key), ...(body.seconds !== undefined && { seconds: body.seconds }), ...(body.done !== undefined && { done: body.done }) }))
         } else setError(problem)
       }
     },
@@ -80,7 +80,8 @@ export function useWatching({ lessonId, userId, saved, guarded }) {
   const mark = (value) => {
     now.current.finished = true // From here on the person decides, not the clock.
     setDone(value)
-    return send({ done: value })
+    // A device that is not the one playing knows only an old place, so it leaves the place alone.
+    return send({ done: value, ...(!now.current.claimed && { seconds: undefined }) })
   }
 
   const onTick = (seconds, length) => {

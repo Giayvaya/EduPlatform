@@ -155,7 +155,8 @@ function Course({ course, teacher, stages, lessons, hidden, book, exam, ...state
   return (
     <>
       <PageBand
-        back={teacher ? { href: `#/courses/teacher/${teacher.slug}`, name: t(teacher.name) } : { href: '#/courses', name: t(SHARED.courses) }}
+        // The teacher of a course that is no longer sold may be gone from the site too.
+        back={teacher && !(hidden && state.owned) ? { href: `#/courses/teacher/${teacher.slug}`, name: t(teacher.name) } : { href: '#/courses', name: t(SHARED.courses) }}
       >
         <p className="tags">
           <span className="pill">{t(categoryName(course.exam))}</span>
@@ -186,7 +187,7 @@ function Course({ course, teacher, stages, lessons, hidden, book, exam, ...state
         </aside>
 
         <div className="course-page__body">
-          {hidden && <p className="empty">{t(SHARED.hidden)}</p>}
+          {hidden && !state.owned && <p className="empty">{t(SHARED.hidden)}</p>}
           <PageParts label={t(TEXT.parts)} parts={parts} />
           <section id="about-course">
             {stages.length > 1 && (
@@ -232,7 +233,7 @@ function Course({ course, teacher, stages, lessons, hidden, book, exam, ...state
                   {lessons.map((lesson, index) => (
                     <LessonRow key={lesson.id} lesson={lesson} number={index + 1} />
                   ))}
-                  {exam && <TestRow slug={course.slug} exam={exam} open={state.owned || hidden} />}
+                  {exam && <TestRow slug={course.slug} exam={exam} />}
                 </ol>
                 <p className="small">{t(TEXT.dataNote)}</p>
               </>
@@ -256,7 +257,7 @@ function Course({ course, teacher, stages, lessons, hidden, book, exam, ...state
 }
 
 /** The test stands at the end of the lessons. */
-function TestRow({ slug, exam, open }) {
+function TestRow({ slug, exam }) {
   const { t, n } = useLang()
   const body = (
     <>
@@ -269,11 +270,11 @@ function TestRow({ slug, exam, open }) {
           {[fill(t(TEXT.questions), { count: n(exam.questions) }), fill(t(SHARED.minutes), { count: n(exam.minutes) })].join(' · ')}
         </span>
       </span>
-      <Icon name={open ? 'arrow' : 'lock'} size={20} />
-      {!open && <span className="sr-only">{t(TEXT.locked)}</span>}
+      <Icon name={exam.open ? 'arrow' : 'lock'} size={20} />
+      {!exam.open && <span className="sr-only">{t(TEXT.locked)}</span>}
     </>
   )
-  return <li>{open ? <a href={`#/test/${slug}`}>{body}</a> : <div>{body}</div>}</li>
+  return <li>{exam.open ? <a href={`#/test/${slug}`}>{body}</a> : <div>{body}</div>}</li>
 }
 
 function LessonRow({ lesson, number }) {

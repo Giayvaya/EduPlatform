@@ -183,7 +183,7 @@ export function createCatalogue({ db, audit }) {
         done: row.done,
       })),
       book: extra.book,
-      exam: extra.exam,
+      exam: extra.exam && { ...extra.exam, open: course.owned || isStaff(user) },
       owned: course.owned,
       // Bought before, and the period is over.
       ended: course.had && !course.owned,
@@ -207,23 +207,6 @@ export function createCatalogue({ db, audit }) {
       db.query(`SELECT id, display_name AS name, phone FROM users WHERE role = 'instructor' AND active ORDER BY display_name`),
     ])
     return { teachers: teachers.map((row) => ({ ...row, photo: showTeacher(row).photo })), stages, courses, lessons, accounts }
-  }
-
-  /** The test and the textbook of one course. */
-  async function courseStudy({ params }) {
-    const [course] = await db.query(
-      `SELECT x.content, x.minutes, x.pass_percent, x.live, b.made_at, b.bytes, ${HAS_BOOK_PARTS} AS can_make,
-              EXISTS (SELECT 1 FROM lessons l JOIN materials m ON m.submission_id = l.submission_id WHERE l.course_slug = c.slug
-                AND m.status = 'approved' AND m.kind IN ('handout', 'workbook') AND m.reviewed_at > b.made_at) AS old
-       FROM courses c LEFT JOIN exams x ON x.course_slug = c.slug LEFT JOIN course_books b ON b.course_slug = c.slug WHERE c.slug = $1`,
-      [params[0]],
-    )
-    if (!course) throw missing()
-    return {
-      exam: course.content && { content: course.content, minutes: course.minutes, passPercent: course.pass_percent, live: course.live },
-      book: course.made_at && { madeAt: course.made_at, bytes: Number(course.bytes), old: course.old },
-      canMakeBook: course.can_make,
-    }
   }
 
   /** Staff let this teacher answer questions, after a contract. The teacher then uses the account chosen here. */
@@ -470,7 +453,6 @@ export function createCatalogue({ db, audit }) {
     ['POST', `/manage/stages/${id}/remove`, staff, removeStage],
     ['POST', '/manage/courses', staff, addCourse],
     ['POST', `/manage/courses/${slug}`, staff, saveCourse],
-    ['GET', `/manage/courses/${slug}/study`, staff, courseStudy],
     ['POST', '/manage/lessons', staff, addLesson],
     ['POST', `/manage/lessons/${id}`, staff, saveLesson],
     ['POST', `/manage/lessons/${id}/work`, staff, startWork],

@@ -322,7 +322,7 @@ function Sales() {
                     {[row.name, row.phone, date(row.created_at), row.method === 'test' && t(TEXT.test)].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span className="history__price">{row.amount_mmk && priceOf(row.amount_mmk, { t, n })}</span>
+                <span className="history__price">{row.amount_mmk > 0 && priceOf(row.amount_mmk, { t, n })}</span>
               </li>
             ))}
           </ul>

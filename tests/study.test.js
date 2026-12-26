@@ -223,6 +223,43 @@ test('the textbook: one file for the course, for people who have it', async () =
   await app.db.query("UPDATE materials SET status = 'approved' WHERE submission_id = (SELECT submission_id FROM lessons WHERE id = $1)", [lessons[0]])
 })
 
+test('staff are told when the textbook is no longer what would be printed now', async () => {
+  const study = async () => (await ok(staff.get(`/manage/courses/${COURSE}/study`))).book.old
+  const print = () => ok(staff.post(`/manage/courses/${COURSE}/book`))
+  const set = (sql, ...values) => app.db.query(sql, values)
+  await print()
+  assert.equal(await study(), false)
+
+  // Approved before the book was printed, but on the site only afterwards.
+  const { id: work } = await ok(staff.post(`/manage/lessons/${lessons[1]}/work`, { rightsConfirmed: true }))
+  await set(
+    `INSERT INTO materials (submission_id, kind, version, lang, source, content, status, reviewed_at)
+     SELECT $1, 'handout', 1, lang, source, content, 'approved', now() - interval '1 day' FROM materials WHERE kind = 'handout' LIMIT 1`,
+    work,
+  )
+  assert.equal(await study(), true, 'a new chapter')
+  await print()
+  assert.equal(await study(), false)
+  await set('UPDATE lessons SET position = 9 WHERE id = $1', lessons[0])
+  assert.equal(await study(), true, 'another order')
+  await set('UPDATE lessons SET position = 1 WHERE id = $1', lessons[0])
+  await set('UPDATE lessons SET live = false WHERE id = $1', lessons[1])
+  assert.equal(await study(), true, 'a lesson taken off the site')
+  await set('UPDATE lessons SET live = true, submission_id = NULL WHERE id = $1', lessons[1])
+})
+
+test('after the period has ended, or the course is no longer sold', async () => {
+  const person = await student(COURSE)
+  const { id } = await ok(person.post(`/lessons/${lessons[0]}/questions`, { text: 'Late?' }))
+  await ok(staff.post(`/questions/${id}/answer`, { text: 'Yes' }))
+  const enrolled = 'UPDATE enrollments SET ends_at = $2 WHERE user_id = $1'
+  await app.db.query(enrolled, [await idOf(person), new Date(Date.now() - 1000)])
+  const { questions } = await ok(person.get('/learn'))
+  assert.deepEqual([questions[0].fresh, questions[0].answers], [false, 1], 'nothing is marked as new for ever')
+  assert.equal((await ok(person.get(`/courses/${COURSE}`))).exam.open, false)
+  assert.equal((await ok(staff.get(`/courses/${COURSE}`))).exam.open, true)
+})
+
 test('answers on paper are only for teachers with the permission, with their name on every page', async () => {
   const teacher = await app.member(admin, 'instructor')
   const id = await idOf(teacher)

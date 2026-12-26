@@ -76,6 +76,8 @@ export default function TestPage({ route }) {
   )
 }
 
+const LATE = 17 // The server closes a test 15 seconds after its end.
+
 function Test({ course, exam, open, results, reload }) {
   const { t } = useLang()
   const [attempt, setAttempt] = useState(null)
@@ -86,6 +88,13 @@ function Test({ course, exam, open, results, reload }) {
     // The clock of this device may be wrong, so only the seconds that are left count.
     setAttempt({ ...next, until: Date.now() + next.seconds * 1000 })
   })
+  // A test left running ends by itself. Without this the button "go on" would quietly start a new one.
+  const waiting = !attempt && open ? open.seconds : null
+  useEffect(() => {
+    if (waiting === null) return
+    const timer = setTimeout(reload, (waiting + LATE) * 1000)
+    return () => clearTimeout(timer)
+  }, [waiting, reload])
   const onMarked = (marked) => {
     setAttempt(null)
     setPaper(marked)

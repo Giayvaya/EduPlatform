@@ -450,7 +450,7 @@ export async function createApp(deps) {
   /** The submission, if this user may see it. */
   async function visibleSubmission(user, id) {
     const [submission] = await db.query(
-      `SELECT s.*, coalesce(u.display_name, t.name_en, '') AS instructor, s.instructor_id IS NULL AS by_staff, c.exam, c.title_my, c.title_en, c.title_ko
+      `SELECT s.*, coalesce(u.display_name, t.name_en, '') AS instructor, s.instructor_id IS NULL AS by_staff, c.exam, c.lang AS course_lang, c.title_my, c.title_en, c.title_ko
        FROM submissions s JOIN courses c ON c.slug = s.course_slug
        LEFT JOIN users u ON u.id = s.instructor_id LEFT JOIN teachers t ON t.id = c.teacher_id
        WHERE s.id = $1`,

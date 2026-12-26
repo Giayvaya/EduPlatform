@@ -18,21 +18,31 @@ export async function openDatabase({ url, folder } = {}) {
 async function openServer(url) {
   const { default: pg } = await import('pg')
   const pool = new pg.Pool({ connectionString: url, max: 5 })
+  // A database that sleeps or restarts closes waiting connections. The pool opens new ones, but only
+  // if someone listens: without this line Node stops the whole server.
+  const onLost = (error) => console.error('A database connection was closed:', error.message)
+  pool.on('error', onLost)
   const rows = (client) => async (sql, params) => (await client.query(sql, params)).rows
   return {
     query: rows(pool),
     async tx(work) {
       const client = await pool.connect()
+      // The pool does not listen for a connection that is in use.
+      client.on('error', onLost)
+      let broken
       try {
         await client.query('BEGIN')
         const result = await work({ query: rows(client), exec: (sql) => client.query(sql) })
         await client.query('COMMIT')
         return result
       } catch (error) {
-        await client.query('ROLLBACK')
+        // When the connection is lost this fails too. The first error says what happened.
+        await client.query('ROLLBACK').catch((problem) => (broken = problem))
         throw error
       } finally {
-        client.release()
+        // A broken connection is thrown away instead of being used again.
+        client.off('error', onLost)
+        client.release(broken)
       }
     },
     close: () => pool.end(),

@@ -126,6 +126,7 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
                 key={kind.id}
                 kind={kind}
                 submissionId={id}
+                courseLang={submission.course_lang}
                 material={materials.find((item) => item.kind === kind.id)}
                 run={runs.find((item) => item.kind === kind.id)}
                 canWork={staff && status === 'in_production'}
@@ -253,10 +254,10 @@ function Upload({ id, onDone }) {
   )
 }
 
-function Material({ kind, material, run, submissionId, canWork, staff, reload }) {
+function Material({ kind, material, run, submissionId, courseLang, canWork, staff, reload }) {
   const { t, n } = useLang()
   const [open, setOpen] = useState(false)
-  const [writeIn, setWriteIn] = useState(material?.lang ?? 'my')
+  const [writeIn, setWriteIn] = useState(material?.lang ?? courseLang)
   const base = `/submissions/${submissionId}/materials/${kind.id}`
   const generator = useAction(() => call(`${base}/generate`, { lang: writeIn }).finally(reload))
   const writing = generator.busy || run?.status === 'running'

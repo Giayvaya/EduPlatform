@@ -168,7 +168,9 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
       }),
       questions: questions
         .map((row) => ({ lesson: place(row.lesson_id), id: row.id, text: row.body, at: row.created_at, answers: row.answers, fresh: row.fresh }))
-        .filter((row) => row.lesson),
+        .filter((row) => row.lesson)
+        // Reading the answer is what clears the mark, so an answer that cannot be opened is never marked as new.
+        .map((row) => ({ ...row, fresh: row.fresh && row.lesson.open })),
       purchases: bought.map(({ id, slug, amount_mmk, days, method, status, created_at, ...row }) => ({
         id, slug, days, method, status, title: words(row, 'title'), amount: amount_mmk, at: created_at,
       })),
