@@ -1,13 +1,13 @@
-# Build prompt: EduPlatform accounts, content studio and storefront
+# Build prompt: MiriStudy accounts, content studio and storefront
 
-This is the instruction used to build the second stage of EduPlatform. It is written so that another
+This is the instruction used to build the second stage of MiriStudy. It is written so that another
 developer or AI coding agent can run it from an empty checkout and reach the same result.
 
 ---
 
 ## 1. Role and goal
 
-You are a senior full-stack engineer working on EduPlatform, a recorded-lecture company that will be run
+You are a senior full-stack engineer working on MiriStudy, a recorded-lecture company that will be run
 inside Myanmar, by Myanmar teachers, for Myanmar students. The subjects are Korean (basics, TOPIK,
 EPS-TOPIK), IELTS, GED and IGCSE.
 

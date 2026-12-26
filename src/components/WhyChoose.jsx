@@ -5,21 +5,21 @@ import { ArrowRightIcon, IconByName } from './Icons'
 import './WhyChoose.css'
 
 const TEXT = {
-  eyebrow: L('ဘာကြောင့် EduPlatform လဲ', 'Why Choose EduPlatform', 'EduPlatform을 고르는 이유'),
+  eyebrow: L('ဘာကြောင့် MiriStudy လဲ', 'Why Choose MiriStudy', 'MiriStudy를 고르는 이유'),
   title: L(
     'နားလည်လွယ်ပြီး တိုးတက်မှုကို ကိုယ်တိုင် မြင်နိုင်အောင်',
     'Designed for clarity, depth, and measurable academic growth',
     '알기 쉽고 깊이 있게, 성장이 눈에 보이도록',
   ),
   subtitle: L(
-    'ဘာသာရပ်အသစ် စလေ့လာတာဖြစ်ဖြစ်၊ ကျောင်းသားတွေကို စာသင်ပေးတာဖြစ်ဖြစ် EduPlatform မှာ အေးအေးဆေးဆေး လုပ်နိုင်ပါတယ်။',
-    'Whether you are mastering a new discipline or teaching a cohort of students, EduPlatform provides a calm, dependable learning workspace.',
-    '새로운 분야를 배우든 학생들을 가르치든, EduPlatform에서 차분하고 안정적으로 공부할 수 있습니다.',
+    'ဘာသာရပ်အသစ် စလေ့လာတာဖြစ်ဖြစ်၊ ကျောင်းသားတွေကို စာသင်ပေးတာဖြစ်ဖြစ် MiriStudy မှာ အေးအေးဆေးဆေး လုပ်နိုင်ပါတယ်။',
+    'Whether you are mastering a new discipline or teaching a cohort of students, MiriStudy provides a calm, dependable learning workspace.',
+    '새로운 분야를 배우든 학생들을 가르치든, MiriStudy에서 차분하고 안정적으로 공부할 수 있습니다.',
   ),
   ready: L(
-    'EduPlatform မှာ စလေ့လာဖို့ ဒါမှမဟုတ် စာသင်ပေးဖို့ အဆင်သင့်ဖြစ်ပြီလား။',
-    'Ready to begin learning or teaching on EduPlatform?',
-    'EduPlatform에서 배우거나 가르칠 준비가 되셨나요?',
+    'MiriStudy မှာ စလေ့လာဖို့ ဒါမှမဟုတ် စာသင်ပေးဖို့ အဆင်သင့်ဖြစ်ပြီလား။',
+    'Ready to begin learning or teaching on MiriStudy?',
+    'MiriStudy에서 배우거나 가르칠 준비가 되셨나요?',
   ),
   readyBody: L(
     'သင်တန်းတက်ဖို့ ကျောင်းသားအကောင့်ကို အခမဲ့ ဖွင့်နိုင်ပါတယ်။ ဆရာအဖြစ် လျှောက်ထားပြီး ကိုယ့်သင်တန်းကိုလည်း တင်နိုင်ပါတယ်။',

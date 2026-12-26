@@ -106,7 +106,7 @@ export const REFUND_RULES = [
     result: L('ကြည့်ပြီးတဲ့ သင်ခန်းစာအရေအတွက်အလိုက် နုတ်ပြီး ပြန်အမ်းပါမယ်', 'Refund minus the lessons watched', '들은 강의 수만큼 빼고 환불'),
   },
   {
-    when: L('EduPlatform ဘက်က သင်တန်းရပ်ရင်', 'We stop the course', '회사 사정으로 중단된 경우'),
+    when: L('MiriStudy ဘက်က သင်တန်းရပ်ရင်', 'We stop the course', '회사 사정으로 중단된 경우'),
     result: L('ကျန်တဲ့ သင်ခန်းစာအားလုံးအတွက် ပြန်အမ်းပါမယ်', 'Refund for all remaining lessons', '남은 강의 전액 환불'),
   },
 ]

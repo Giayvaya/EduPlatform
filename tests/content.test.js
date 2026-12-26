@@ -109,7 +109,7 @@ test('no visible text is written outside the translations', async () => {
   const faults = []
   for (const { name, tree } of await sources()) {
     for (const node of walk(tree)) {
-      if (node.type === 'JSXText' && /[A-Za-z\u1000-\u109f가-힣]{2,}/.test(node.value) && !/^\s*(EduPlatform\.?|Edu|Platform|MB|PDF)\s*$/.test(node.value)) {
+      if (node.type === 'JSXText' && /[A-Za-z\u1000-\u109f가-힣]{2,}/.test(node.value) && !/^\s*(MiriStudy\.?|Miri|Study|MB|PDF)\s*$/.test(node.value)) {
         faults.push(`${name}:${node.loc.start.line} ${node.value.trim()}`)
       }
     }

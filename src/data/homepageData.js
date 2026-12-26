@@ -1,4 +1,4 @@
-// Structured content for the EduPlatform homepage.
+// Structured content for the MiriStudy homepage.
 // Keeping data separate makes it easy to update courses, categories, and copy.
 // A course's `category` is the `id` of a learning category.
 import { L } from '../lib/lang.js'

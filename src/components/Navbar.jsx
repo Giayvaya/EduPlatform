@@ -11,11 +11,11 @@ const LINKS = [
   { href: '#/courses', page: 'courses', label: L('သင်တန်းများ', 'Courses', '강좌') },
   { href: '#/dashboard', page: 'dashboard', label: L('ဒက်ရှ်ဘုတ်', 'Dashboard', '대시보드') },
   { href: '#categories', page: 'home', section: 'categories', label: L('ဘာသာရပ်များ', 'Categories', '분야') },
-  { href: '#why-choose', page: 'home', section: 'why-choose', label: L('ဘာကြောင့် EduPlatform လဲ', 'Why EduPlatform', '소개') },
+  { href: '#why-choose', page: 'home', section: 'why-choose', label: L('ဘာကြောင့် MiriStudy လဲ', 'Why MiriStudy', '소개') },
 ]
 
 const TEXT = {
-  home: L('EduPlatform ပင်မစာမျက်နှာ', 'EduPlatform Home', 'EduPlatform 홈'),
+  home: L('MiriStudy ပင်မစာမျက်နှာ', 'MiriStudy Home', 'MiriStudy 홈'),
   nav: L('အဓိက မီနူး', 'Primary navigation', '주 메뉴'),
   open: L('မီနူး ဖွင့်ရန်', 'Open navigation menu', '메뉴 열기'),
   close: L('မီနူး ပိတ်ရန်', 'Close navigation menu', '메뉴 닫기'),
@@ -94,7 +94,7 @@ export default function Navbar({ route, onNavigate }) {
         >
           <LogoMark size={30} />
           <span className="navbar__brand-text">
-            Edu<span>Platform</span>
+            Miri<span>Study</span>
           </span>
         </a>
 

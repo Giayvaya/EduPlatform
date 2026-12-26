@@ -27,7 +27,7 @@ export async function checkPassword(password, stored) {
 const COMMON = new Set([
   '1234567890', '0123456789', '0987654321', '1111111111', '0000000000', '12345678910', '123456789a',
   'password12', 'password123', 'password1234', 'qwertyuiop', 'qwerty12345', 'iloveyou12', 'iloveyou123',
-  'myanmar123', 'myanmar1234', 'yangon1234', 'mandalay123', 'eduplatform', 'eduplatform1',
+  'myanmar123', 'myanmar1234', 'yangon1234', 'mandalay123', 'eduplatform', 'eduplatform1', 'miristudy1', 'miristudy123',
 ])
 
 /** Returns an error code, or null when the password is acceptable. */

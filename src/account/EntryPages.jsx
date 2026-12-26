@@ -29,7 +29,7 @@ const TEXT = {
   accept: L('ဖတ်ပြီး သဘောတူပါတယ်။', 'I have read this and I agree.', '읽었으며 동의합니다.'),
   apply: L('ဆရာအဖြစ် လျှောက်ထားရန်', 'Apply to teach', '강사 지원'),
   applyIntro: L(
-    'သင်က သင်ကြားပြီး ဗီဒီယို ပို့ပေးပါ။ စာရွက်စာတမ်း၊ လေ့ကျင့်ခန်းစာအုပ်၊ ဉာဏ်စမ်းနဲ့ အနှစ်ချုပ်ကို EduPlatform ဘက်က လုပ်ပေးပါမယ်။',
+    'သင်က သင်ကြားပြီး ဗီဒီယို ပို့ပေးပါ။ စာရွက်စာတမ်း၊ လေ့ကျင့်ခန်းစာအုပ်၊ ဉာဏ်စမ်းနဲ့ အနှစ်ချုပ်ကို MiriStudy ဘက်က လုပ်ပေးပါမယ်။',
     'You teach and send us the video. We make the handout, workbook, quiz and summary.',
     '강의를 찍어 보내 주세요. 자료, 교재, 퀴즈, 요약은 저희가 만듭니다.',
   ),
@@ -45,7 +45,7 @@ const TEXT = {
 
 const TERMS = [
   L('ဒီသင်ခန်းစာတွေကို ကိုယ်တိုင် ပြုလုပ်ထားတာဖြစ်ပြီး တခြားသူရဲ့ စာအုပ်၊ ဗီဒီယိုတွေကို ခွင့်ပြုချက်မရှိဘဲ မသုံးထားပါဘူး။', 'The lessons are my own work and do not use other people’s books or videos without permission.', '강의는 직접 만든 것이며, 다른 사람의 책이나 영상을 허락 없이 쓰지 않습니다.'),
-  L('EduPlatform က သင်ခန်းစာတွေကို ထုတ်ဝေပြီး စာရွက်စာတမ်း၊ လေ့ကျင့်ခန်းစာအုပ်၊ ဉာဏ်စမ်းနဲ့ အနှစ်ချုပ်တွေ ပြုလုပ်နိုင်ပါတယ်။', 'EduPlatform may publish the lessons and make handouts, workbooks, quizzes and summaries from them.', 'EduPlatform은 강의를 공개하고 이를 바탕으로 자료, 교재, 퀴즈, 요약을 만들 수 있습니다.'),
+  L('MiriStudy က သင်ခန်းစာတွေကို ထုတ်ဝေပြီး စာရွက်စာတမ်း၊ လေ့ကျင့်ခန်းစာအုပ်၊ ဉာဏ်စမ်းနဲ့ အနှစ်ချုပ်တွေ ပြုလုပ်နိုင်ပါတယ်။', 'MiriStudy may publish the lessons and make handouts, workbooks, quizzes and summaries from them.', 'MiriStudy는 강의를 공개하고 이를 바탕으로 자료, 교재, 퀴즈, 요약을 만들 수 있습니다.'),
   L('မူကြမ်းရေးဖို့ AI ကို သုံးပြီး ဝန်ထမ်းက ပြန်စစ်ပါတယ်။ ကိုယ့်နာမည်နဲ့ ဖုန်းနံပါတ်ကို AI ဆီ မပို့ပါဘူး။', 'AI is used to write drafts, and staff check them. My name and phone number are not sent to the AI.', '초안 작성에 AI를 쓰고 직원이 검토합니다. 이름과 전화번호는 AI에 보내지 않습니다.'),
 ]
 

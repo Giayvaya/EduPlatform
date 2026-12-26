@@ -19,7 +19,7 @@ const TEXT = {
   placeholder: L('သင်တန်း၊ ဘာသာရပ် ဒါမှမဟုတ် ဆရာနာမည် ရှာပါ', 'Search courses, subjects, or instructors...', '강좌, 과목, 강사 이름으로 검색'),
   search: L('ရှာမယ်', 'Search Courses', '강좌 검색'),
   popular: L('လူကြိုက်များ -', 'Popular:', '인기 검색어:'),
-  panel: L('EduPlatform အကြောင်း အကျဉ်း', 'EduPlatform highlights', 'EduPlatform 한눈에 보기'),
+  panel: L('MiriStudy အကြောင်း အကျဉ်း', 'MiriStudy highlights', 'MiriStudy 한눈에 보기'),
   tag: L('နွေဦးနှင့် ဆောင်းဦး စာရင်းသွင်းချိန်', 'Spring & Fall Enrollment', '봄·가을 학기 모집'),
   panelTitle: L(
     'စာကို အာရုံစိုက်ပြီး လေ့လာနိုင်တဲ့ နေရာ',

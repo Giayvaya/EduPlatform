@@ -35,7 +35,7 @@ const COLUMNS = [
     ],
   },
   {
-    heading: L('EduPlatform အကြောင်း', 'About', '안내'),
+    heading: L('MiriStudy အကြောင်း', 'About', '안내'),
     links: [
       { href: '#/teachers', label: L('ဆရာများ', 'Teachers', '선생님') },
       { href: '#/help', label: L('အကူအညီ', 'Help', '도움말') },
@@ -60,7 +60,7 @@ export default function Footer({ onNavigate }) {
               }}
             >
               <LogoMark size={28} inverted />
-              <span className="footer__brand-name">EduPlatform</span>
+              <span className="footer__brand-name">MiriStudy</span>
             </a>
             <p className="footer__tagline">{t(TEXT.tagline)}</p>
           </div>
@@ -86,7 +86,7 @@ export default function Footer({ onNavigate }) {
         <div className="footer__bottom">
           <p>{t(TEXT.noJobs)}</p>
           <p className="footer__copyright">
-            &copy; {new Date().getFullYear()} EduPlatform. {t(TEXT.rights)}
+            &copy; {new Date().getFullYear()} MiriStudy. {t(TEXT.rights)}
           </p>
         </div>
       </div>

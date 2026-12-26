@@ -2,7 +2,7 @@
 
 ## 1. Role and goal
 
-You are a senior product designer who writes production React and CSS. Refine the existing EduPlatform front end. It must be clearly better than two earlier versions:
+You are a senior product designer who writes production React and CSS. Refine the existing MiriStudy front end. It must be clearly better than two earlier versions:
 
 - **Version 1** (commit `0d8d878`) had a logo, icons, dense and useful course cards, a closing call to action and a complete footer. It was generic, English only, and full of invented numbers.
 - **Version 2** (commit `6b9d986`) has a strong promotional stage, large type and calm spacing. Its illustrations are grey placeholder lines, its cards say little, and its header and footer are bare.

@@ -1,4 +1,4 @@
-// Minimal, consistent stroke-based SVG icons for EduPlatform.
+// Minimal, consistent stroke-based SVG icons for MiriStudy.
 // Keeping icons in one file avoids extra dependencies and ensures uniform styling.
 
 export function LogoMark({ size = 28, inverted = false }) {

@@ -1,4 +1,4 @@
-name: Deploy EduPlatform to GitHub Pages
+name: Deploy MiriStudy to GitHub Pages
 
 on:
   push:

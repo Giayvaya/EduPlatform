@@ -2,7 +2,7 @@
  * Quiz & Examination Demo Data & LocalStorage Helpers
  * ---------------------------------------------------------------------------
  * Connects directly to existing courses in `dashboardData.js` so course titles,
- * codes, and categories remain consistent across EduPlatform.
+ * codes, and categories remain consistent across MiriStudy.
  *
  * All quizzes, questions, and seed attempts are DEMO data prepared for future
  * Supabase integration (no real backend or authentication connected yet).

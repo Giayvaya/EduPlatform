@@ -97,7 +97,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:2mm 3mm;border-bottom:1p
 .wrong{width:45%;color:#a03a53}
 .lines{height:16mm;border-bottom:1px solid #c5cfdb}
 .answers{break-before:page}.questions>li{margin-bottom:6mm}
-</style></head><body><header><p>EduPlatform | ${e(course)} | ${l[kind]}</p><h1>${e(content.title)}</h1></header>${BODY[kind](content, l)}</body></html>`
+</style></head><body><header><p>MiriStudy | ${e(course)} | ${l[kind]}</p><h1>${e(content.title)}</h1></header>${BODY[kind](content, l)}</body></html>`
 }
 
 /** Prints HTML with Chrome, because Burmese needs a browser's text shaping. */

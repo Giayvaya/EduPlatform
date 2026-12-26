@@ -1,4 +1,4 @@
-# EduPlatform — Additional Reading Guide (Demo)
+# MiriStudy — Additional Reading Guide (Demo)
 
 This sample reading guide demonstrates how supplementary course materials are organized for students inside the Online Classroom.
 

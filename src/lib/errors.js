@@ -3,7 +3,7 @@ import { L } from './lang'
 /** Messages for the error codes the server sends. Each says what to do next. */
 export const ERRORS = {
   offline: L('ချိတ်ဆက်လို့ မရပါဘူး။ အင်တာနက်ကို စစ်ပြီး ထပ်ကြိုးစားကြည့်ပါ။', 'Could not connect. Check your internet and try again.', '연결할 수 없습니다. 인터넷을 확인하고 다시 시도하세요.'),
-  server_error: L('EduPlatform ဘက်က တစ်ခုခု မှားသွားပါတယ်။ ခဏနေမှ ထပ်ကြိုးစားကြည့်ပါ။', 'Something went wrong on our side. Try again in a moment.', '서버에 문제가 생겼습니다. 잠시 후 다시 시도하세요.'),
+  server_error: L('MiriStudy ဘက်က တစ်ခုခု မှားသွားပါတယ်။ ခဏနေမှ ထပ်ကြိုးစားကြည့်ပါ။', 'Something went wrong on our side. Try again in a moment.', '서버에 문제가 생겼습니다. 잠시 후 다시 시도하세요.'),
   not_open: L('အကောင့်စနစ် မဖွင့်သေးပါဘူး။', 'Accounts are not open yet.', '계정 기능을 아직 열지 않았습니다.'),
   bad_request: L('ပို့လိုက်တဲ့ အချက်အလက် မမှန်ပါဘူး။ စာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားကြည့်ပါ။', 'That could not be read. Reload the page and try again.', '보낸 내용을 읽을 수 없습니다. 새로고침 후 다시 시도하세요.'),
   wrong_origin: L('ဒီစာမျက်နှာကို ပြန်ဖွင့်ပြီး ထပ်ကြိုးစားကြည့်ပါ။', 'Reload this page and try again.', '이 페이지를 새로고침한 뒤 다시 시도하세요.'),

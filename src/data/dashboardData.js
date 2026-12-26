@@ -115,7 +115,7 @@ export const RECENT_ACTIVITY = [
   { id: 'act-2', type: 'quiz', score: 92, title: L('အောက်ဗျည်း အသံထွက် ဉာဏ်စမ်း', 'Final Consonant Pronunciation Quiz', '받침 발음 퀴즈'), course: 'KOR 101', date: L('မနေ့က', 'Yesterday', '어제') },
   { id: 'act-3', type: 'lesson', title: L('အဆင့်များတဲ့ ညီမျှခြင်းများ ဖြေရှင်းနည်း', 'Solving Multi-Step Linear Equations', '여러 단계 일차방정식 풀기'), course: 'GED 101', date: L('လွန်ခဲ့တဲ့ ၂ ရက်က', '2 days ago', '2일 전') },
   { id: 'act-4', type: 'quiz', score: 88, title: L('IELTS Reading လေ့ကျင့်ခန်း ၃', 'IELTS Academic Reading Drill 3', 'IELTS 읽기 연습 3'), course: 'IELTS 201', date: L('လွန်ခဲ့တဲ့ ၃ ရက်က', '3 days ago', '3일 전') },
-  { id: 'act-5', type: 'achievement', title: L('၅ ရက်ဆက်တိုက် လေ့လာခဲ့ပါတယ်', 'Consistent Scholar: 5-Day Study Streak', '5일 연속 공부'), course: 'EduPlatform', date: L('လွန်ခဲ့တဲ့ ၄ ရက်က', '4 days ago', '4일 전') },
+  { id: 'act-5', type: 'achievement', title: L('၅ ရက်ဆက်တိုက် လေ့လာခဲ့ပါတယ်', 'Consistent Scholar: 5-Day Study Streak', '5일 연속 공부'), course: 'MiriStudy', date: L('လွန်ခဲ့တဲ့ ၄ ရက်က', '4 days ago', '4일 전') },
 ]
 
 export const WEEKLY_STUDY_HOURS = [
