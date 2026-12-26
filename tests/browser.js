@@ -299,6 +299,33 @@ async function join(page, token) {
   return password
 }
 
+/** Without a database the two forms can be looked at, and nothing typed is sent. */
+async function closedFlow(lang) {
+  const page = await visitor(lang)
+  const sent = []
+  await page.setRequestInterception(true)
+  page.on('request', (request) => {
+    if (!new URL(request.url()).pathname.startsWith('/api/')) return request.continue()
+    sent.push(request.method())
+    // Not JSON, as on a host that has only the pages.
+    return request.respond({ status: 200, contentType: 'text/plain', body: '-' })
+  })
+  await page.reload({ waitUntil: 'networkidle0' })
+  await page.click('.navbar__actions a[href="#/register"]')
+  for (const name of ['register', 'login']) {
+    await open(page, name)
+    await page.waitForSelector('main .error-note')
+    await inspect(page, lang, `${name} while closed`)
+    await shot(page, `closed-${name}-${lang}`, 1280)
+    await page.setViewport({ width: 1280, height: 900 })
+    await fill(page, 'phone', '09000000000')
+    await fill(page, 'password', makePassword())
+    await page.keyboard.press('Enter')
+    if (!(await page.$eval('main form > .button', (item) => item.disabled))) faults.push(`${lang} ${name}: can be sent while closed`)
+  }
+  if (sent.includes('POST')) faults.push(`${lang}: a closed form was sent`)
+}
+
 /** A student registers alone, signs out, and signs in again from a page that asked for it. */
 async function registerFlow(lang) {
   const page = await visitor(lang)
@@ -534,6 +561,7 @@ try {
     demoFlow(),
     accountPages(),
     ...LANGS.map(registerFlow),
+    ...LANGS.map(closedFlow),
   ])
 } catch (error) {
   faults.push(`stopped: ${error.stack}`)

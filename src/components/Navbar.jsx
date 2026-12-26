@@ -47,7 +47,7 @@ function LanguageSelect() {
 
 export default function Navbar({ route, onNavigate }) {
   const { t } = useLang()
-  const { ready, user, registering } = useSession()
+  const { ready, user, registering, closed } = useSession()
   const { hash } = useRoute()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -67,7 +67,7 @@ export default function Navbar({ route, onNavigate }) {
   const isCurrent = (link) =>
     link.page ? link.page === route.page && !link.section : hash.startsWith(link.href)
   // Visitors who can register see that button. Everyone else sees the courses.
-  const main = ACCOUNTS && !user && (registering || !ready) ? { href: '#/register', label: TEXT.register } : { ...LINKS[1], label: TEXT.browse }
+  const main = ACCOUNTS && !user && (registering || closed || !ready) ? { href: '#/register', label: TEXT.register } : { ...LINKS[1], label: TEXT.browse }
   const signIn = t(ACCOUNTS && user ? TEXT.account : TEXT.signIn)
 
   const renderLink = (link, className) => (

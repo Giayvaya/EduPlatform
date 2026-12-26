@@ -35,10 +35,10 @@ const NOTICE = [
 
 export default function RegisterPage() {
   const { t } = useLang()
-  const { ready, user, registering, error } = useSession()
+  const { ready, user, registering, closed, error } = useSession()
   if (!ready) return <div className="wrap page" />
   if (user) return <SignedIn user={user} />
-  if (!registering) {
+  if (!registering && !closed) {
     return (
       <div className="wrap page account">
         <h1>{t(TEXT.title)}</h1>
@@ -53,6 +53,7 @@ export default function RegisterPage() {
       <EntryTabs current="register" />
       <Form
         submit={TEXT.title}
+        closed={closed}
         onSend={async ({ name, phone, password, again, accept }) => {
           if (password !== again) throw Object.assign(new Error('different'), { code: 'password_match' })
           await call('/register', { name, phone, password, acceptTerms: accept === 'on' })

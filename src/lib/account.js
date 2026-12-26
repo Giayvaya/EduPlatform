@@ -86,8 +86,8 @@ export function useAction(action) {
   return { ...state, run }
 }
 
-// Who is signed in, shared by every component.
-const NOBODY = { ready: false, user: null, recruiting: false, registering: false, error: null }
+// Who is signed in, shared by every component. `closed` means this site has no database yet.
+const NOBODY = { ready: false, user: null, recruiting: false, registering: false, closed: false, error: null }
 let session = NOBODY
 const listeners = new Set()
 let started = false
@@ -96,9 +96,9 @@ let started = false
 export async function refreshSession() {
   try {
     const { user, recruiting, registering } = await call('/me')
-    session = { ready: true, user, recruiting, registering, error: null }
+    session = { ready: true, user, recruiting, registering, closed: false, error: null }
   } catch (error) {
-    session = { ...session, ready: true, error }
+    session = { ...session, ready: true, closed: error.code === 'not_open', error }
   }
   listeners.forEach((listener) => listener())
 }

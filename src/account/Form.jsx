@@ -8,6 +8,11 @@ const TEXT = {
   show: L('စကားဝှက် ပြရန်', 'Show password', '비밀번호 보기'),
   hide: L('စကားဝှက် ဖျောက်ရန်', 'Hide password', '비밀번호 숨기기'),
   wait: L('ခဏစောင့်ပါ…', 'Please wait…', '잠시만 기다리세요…'),
+  closed: L(
+    'အကောင့်စနစ် မဖွင့်သေးပါဘူး။ ဒါက ဒီဇိုင်းနမူနာပဲ ဖြစ်လို့ ဖြည့်ထားတာတွေကို မပို့ပါဘူး။',
+    'Accounts are not open yet. This is a preview, so nothing you type is sent.',
+    '아직 계정 기능을 열지 않았습니다. 화면 미리보기라서 입력한 내용은 전송되지 않습니다.',
+  ),
   loading: L('ဖွင့်နေပါတယ်…', 'Loading…', '불러오는 중…'),
   copy: L('လင့်ခ်ကူးရန်', 'Copy link', '링크 복사'),
   copied: L('ကူးပြီးပါပြီ', 'Copied', '복사됨'),
@@ -39,8 +44,8 @@ export function Loaded({ from, children }) {
   )
 }
 
-/** A form that calls `onSend(values)` and shows progress and errors. */
-export function Form({ onSend, submit, children, className = '' }) {
+/** A form that calls `onSend(values)` and shows progress and errors. When `closed` it can only be looked at. */
+export function Form({ onSend, submit, children, className = '', closed = false }) {
   const { t } = useLang()
   const { busy, error, run } = useAction(onSend)
   return (
@@ -51,9 +56,10 @@ export function Form({ onSend, submit, children, className = '' }) {
         run(Object.fromEntries(new FormData(event.currentTarget)), event.currentTarget)
       }}
     >
+      {closed && <p className="error-note">{t(TEXT.closed)}</p>}
       {children}
       <ErrorNote error={error} />
-      <button className="button" disabled={busy}>
+      <button className="button" disabled={busy || closed}>
         {t(busy ? TEXT.wait : submit)}
       </button>
     </form>

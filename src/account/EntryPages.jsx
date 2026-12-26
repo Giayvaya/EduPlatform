@@ -52,8 +52,8 @@ const TERMS = [
 /** Moves between the two pages. Hidden while nobody can register. */
 export function EntryTabs({ current }) {
   const { t } = useLang()
-  const { registering } = useSession()
-  if (!registering) return null
+  const { registering, closed } = useSession()
+  if (!registering && !closed) return null
   return (
     <nav className="entry-tabs" aria-label={t(TEXT.either)}>
       {['login', 'register'].map((page) => (
@@ -104,7 +104,7 @@ export function SignedIn({ user }) {
 
 export function LoginPage({ route }) {
   const { t } = useLang()
-  const { ready, user } = useSession()
+  const { ready, user, closed } = useSession()
   if (!ready) return <div className="wrap page" />
   if (user) return <SignedIn user={user} />
   return (
@@ -113,6 +113,7 @@ export function LoginPage({ route }) {
       <EntryTabs current="login" />
       <Form
         submit={TEXT.login}
+        closed={closed}
         onSend={async (values) => {
           const { user: found } = await call('/login', values)
           await refreshSession()
