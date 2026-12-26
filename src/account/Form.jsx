@@ -1,9 +1,12 @@
 import { useState } from 'react'
+import Icon from '../study/Icons'
 import { useAction } from '../lib/account'
 import { errorText } from '../lib/errors'
 import { L, useLang } from '../lib/lang'
 
 const TEXT = {
+  show: L('စကားဝှက် ပြရန်', 'Show password', '비밀번호 보기'),
+  hide: L('စကားဝှက် ဖျောက်ရန်', 'Hide password', '비밀번호 숨기기'),
   wait: L('ခဏစောင့်ပါ…', 'Please wait…', '잠시만 기다리세요…'),
   loading: L('ဖွင့်နေပါတယ်…', 'Loading…', '불러오는 중…'),
   copy: L('လင့်ခ်ကူးရန်', 'Copy link', '링크 복사'),
@@ -65,6 +68,20 @@ export function Field({ label, hint, children }) {
       {children}
       {hint && <span className="small">{t(hint)}</span>}
     </label>
+  )
+}
+
+/** A password with a button that shows what was typed. */
+export function PasswordInput({ name, autoComplete }) {
+  const { t } = useLang()
+  const [shown, setShown] = useState(false)
+  return (
+    <span className="password">
+      <input name={name} type={shown ? 'text' : 'password'} autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} required maxLength={200} />
+      <button type="button" aria-label={t(shown ? TEXT.hide : TEXT.show)} onClick={() => setShown(!shown)}>
+        <Icon name={shown ? 'hide' : 'show'} />
+      </button>
+    </span>
   )
 }
 

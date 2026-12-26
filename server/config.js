@@ -26,6 +26,7 @@ export async function startApp() {
     secret: secret ?? 'local-development-only',
     secure: production,
     recruiting: process.env.RECRUITING_OPEN === '1',
+    registering: process.env.REGISTRATION_OPEN !== '0',
     // On Vercel every request comes through its proxy, which sets this header itself.
     addressOf: (req) => (process.env.VERCEL && req.headers['x-real-ip']) || req.socket.remoteAddress || '',
   })

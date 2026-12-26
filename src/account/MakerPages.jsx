@@ -29,6 +29,7 @@ const TEXT = {
   staff: L('လုပ်ငန်းစီမံခန့်ခွဲမှု', 'Operations', '운영 관리'),
   lessons: L('သင်ခန်းစာများ', 'Lessons', '강의'),
   applications: L('ဆရာလျှောက်လွှာများ', 'Applications', '강사 지원'),
+  unchecked: L('ဖုန်းနံပါတ် မစစ်ရသေး', 'Phone not checked', '전화번호 미확인'),
   people: L('အကောင့်များ', 'Accounts', '계정'),
   approvedCount: L('အတည်ပြုပြီး', 'approved', '승인'),
   noApplications: L('လျှောက်လွှာ မရှိသေးပါဘူး။', 'No applications yet.', '아직 지원서가 없습니다.'),
@@ -250,6 +251,7 @@ function People() {
               <li key={person.id}>
                 <div>
                   <strong>{person.name}</strong> <span className="status">{t(ROLES[person.role])}</span>{' '}
+                  {!person.phone_confirmed && <span className="status">{t(TEXT.unchecked)}</span>}{' '}
                   {!person.active && <span className="status status--changes_requested">{t(TEXT.disabled)}</span>}
                   <p className="small">
                     {[person.phone, ...person.courses.map((slug) => t(findCourse(slug)?.title))].join(' | ')}

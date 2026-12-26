@@ -299,6 +299,55 @@ async function join(page, token) {
   return password
 }
 
+/** A student registers alone, signs out, and signs in again from a page that asked for it. */
+async function registerFlow(lang) {
+  const page = await visitor(lang)
+  const expect = (right, text) => right || faults.push(`${lang} register: ${text}`)
+  const submit = () => page.click('main form .button')
+  await page.click('.navbar__actions a[href="#/register"]')
+  await page.waitForSelector('main [name=again]')
+  await inspect(page, lang, 'register')
+  await shot(page, `register-${lang}`, 1280)
+  await shot(page, `register-${lang}-phone`, 390)
+  await page.setViewport({ width: 1280, height: 900 })
+
+  const phone = makePhone().slice(1)
+  const password = makePassword()
+  await fill(page, 'name', 'Test Student')
+  await fill(page, 'phone', phone)
+  await fill(page, 'password', password)
+  await fill(page, 'again', `${password}x`)
+  await submit()
+  expect(!(await page.$('.error-note')), 'the notice can be skipped')
+  await page.click('main [name=accept]')
+  await submit()
+  await page.waitForSelector('.error-note')
+  expect((await page.$eval('main [name=phone]', (item) => item.value)) === phone, 'a mistake empties the form')
+  await page.click('.password button')
+  expect((await page.$eval('main [name=password]', (item) => item.type)) === 'text', 'the password cannot be shown')
+  await fill(page, 'again', password)
+  await submit()
+  await page.waitForFunction(() => window.location.hash === '#/learn' && document.querySelector('.empty'))
+  await inspect(page, lang, 'learn without courses')
+  await shot(page, `learn-new-${lang}`, 1280)
+  expect(!(await page.$('.navbar a[href="#/register"]')), 'the menu still says register')
+
+  await open(page, 'register')
+  await page.waitForSelector('main [name=current]') // Signed in, so there is no second form.
+  await page.click('.actions .button--quiet')
+  await page.waitForSelector('main [name=again]')
+  await open(page, 'learn')
+  await page.click('main a.button')
+  await page.waitForSelector('.entry-tabs')
+  await inspect(page, lang, 'login')
+  await shot(page, `login-${lang}`, 1280)
+  await page.setViewport({ width: 1280, height: 900 })
+  await fill(page, 'phone', phone)
+  await fill(page, 'password', password)
+  await submit()
+  await page.waitForFunction(() => window.location.hash === '#/learn' && document.querySelector('.empty'))
+}
+
 async function accountPages() {
   const admin = await app.admin()
   const [staff, teacher, student] = await Promise.all([visitor('my'), visitor('my'), visitor('my')])
@@ -484,6 +533,7 @@ try {
     ...LANGS.map(dashboard),
     demoFlow(),
     accountPages(),
+    ...LANGS.map(registerFlow),
   ])
 } catch (error) {
   faults.push(`stopped: ${error.stack}`)

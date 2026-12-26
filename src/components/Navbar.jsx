@@ -21,6 +21,7 @@ const TEXT = {
   close: L('မီနူး ပိတ်ရန်', 'Close navigation menu', '메뉴 닫기'),
   language: L('ဘာသာစကား', 'Language', '언어'),
   signIn: L('အကောင့်ဝင်ရန်', 'Sign In', '로그인'),
+  register: L('အကောင့်ဖွင့်ရန်', 'Register', '회원가입'),
   account: L('အကောင့်', 'Account', '계정'),
   mine: L('ကိုယ့်စာမျက်နှာ', 'My page', '내 페이지'),
   browse: L('သင်တန်းများ ကြည့်ရန်', 'Browse Courses', '강좌 보기'),
@@ -46,7 +47,7 @@ function LanguageSelect() {
 
 export default function Navbar({ route, onNavigate }) {
   const { t } = useLang()
-  const { user } = useSession()
+  const { ready, user, registering } = useSession()
   const { hash } = useRoute()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -65,6 +66,8 @@ export default function Navbar({ route, onNavigate }) {
     : LINKS
   const isCurrent = (link) =>
     link.page ? link.page === route.page && !link.section : hash.startsWith(link.href)
+  // Visitors who can register see that button. Everyone else sees the courses.
+  const main = ACCOUNTS && !user && (registering || !ready) ? { href: '#/register', label: TEXT.register } : { ...LINKS[1], label: TEXT.browse }
   const signIn = t(ACCOUNTS && user ? TEXT.account : TEXT.signIn)
 
   const renderLink = (link, className) => (
@@ -107,11 +110,11 @@ export default function Navbar({ route, onNavigate }) {
             {signIn}
           </a>
           <a
-            href="#/courses"
-            className="btn btn-primary navbar__browse"
-            onClick={(event) => follow(event, LINKS[1])}
+            href={main.href}
+            className={`btn btn-primary ${main.page ? 'navbar__browse' : ''}`}
+            onClick={(event) => follow(event, main)}
           >
-            {t(TEXT.browse)}
+            {t(main.label)}
           </a>
         </div>
 
@@ -139,11 +142,11 @@ export default function Navbar({ route, onNavigate }) {
                 {signIn}
               </a>
               <a
-                href="#/courses"
+                href={main.href}
                 className="btn btn-primary"
-                onClick={(event) => follow(event, LINKS[1])}
+                onClick={(event) => follow(event, main)}
               >
-                {t(TEXT.browse)}
+                {t(main.label)}
               </a>
             </div>
           </div>

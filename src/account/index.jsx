@@ -2,10 +2,12 @@ import './account.css'
 import { ApplyPage, Guard, JoinPage, LoginPage } from './EntryPages'
 import { LearnPage, LessonPage } from './LearnPages'
 import { StaffPage, StudioPage } from './MakerPages'
+import RegisterPage from './RegisterPage'
 import WorkPage from './WorkPage'
 
 const PAGES = {
   login: { page: LoginPage },
+  register: { page: RegisterPage },
   join: { page: JoinPage },
   apply: { page: ApplyPage },
   lesson: { page: LessonPage },

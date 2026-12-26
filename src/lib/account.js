@@ -87,7 +87,7 @@ export function useAction(action) {
 }
 
 // Who is signed in, shared by every component.
-const NOBODY = { ready: false, user: null, recruiting: false, error: null }
+const NOBODY = { ready: false, user: null, recruiting: false, registering: false, error: null }
 let session = NOBODY
 const listeners = new Set()
 let started = false
@@ -95,8 +95,8 @@ let started = false
 /** Asks who is signed in. A lost connection is kept as `error`; it does not sign anyone out. */
 export async function refreshSession() {
   try {
-    const { user, recruiting } = await call('/me')
-    session = { ready: true, user, recruiting, error: null }
+    const { user, recruiting, registering } = await call('/me')
+    session = { ready: true, user, recruiting, registering, error: null }
   } catch (error) {
     session = { ...session, ready: true, error }
   }

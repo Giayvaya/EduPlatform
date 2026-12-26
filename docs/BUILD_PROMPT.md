@@ -76,8 +76,10 @@ someone asks for a record they may not see, answer "not found", so that its exis
 4. A session is a random 256-bit token in an `HttpOnly`, `SameSite=Lax` cookie, also `Secure` in
    production. The database stores only the SHA-256 of the token. Sessions last 30 days.
 5. Setting a new password, or disabling an account, ends all of its sessions.
-6. Accounts are created only from an invite link. The link works once, expires after 7 days, and is stored
-   as a hash.
+6. Students may register themselves with a name, phone number, password and agreement to the privacy
+   notice. Registering always creates a student, whatever role is sent. Their number is marked as not
+   checked until they use a link from staff. Instructors, staff and admins are created only from an invite
+   link. The link works once, expires after 7 days, and is stored as a hash.
 7. Record every sign-in attempt, successful or not. Store the phone number and the IP address of an
    attempt only as keyed hashes. After 5 failures for one phone number, or 30 from one address, within
    15 minutes, refuse further attempts.
@@ -214,6 +216,7 @@ Rules:
 | Route | For |
 |---|---|
 | `#/login` | Everyone |
+| `#/register` | A new student. Can be closed with `REGISTRATION_OPEN=0` |
 | `#/join/:token` | Accepting an invite or resetting a password |
 | `#/apply` | Teacher application, closed unless recruitment is switched on |
 | `#/studio` | Instructor: my lessons, submit a lesson |

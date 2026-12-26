@@ -203,3 +203,105 @@ test('a broken body that Vercel has already read is the sender\'s mistake', asyn
   const req = { headers: { 'content-type': 'application/json' }, get body() { throw new Error('Invalid JSON') } }
   await assert.rejects(readJson(req), { status: 400, code: 'bad_request' })
 })
+
+const newStudent = (extra) => ({ name: 'New Student', phone: makePhone(), password: makePassword(), acceptTerms: true, ...extra })
+
+test('register: a student is signed in at once, and can sign in again later', async () => {
+  const form = newStudent({ role: 'admin', phone_confirmed: true, courseSlug: 'korean-basics' })
+  const person = app.visitor()
+  const reply = await person.post('/register', form)
+  assert.equal(reply.status, 200)
+  assert.deepEqual(reply.data.user, (await person.get('/me')).data.user)
+  assert.equal(reply.data.user.role, 'student', 'nobody chooses a higher role')
+  assert.match(reply.headers.get('set-cookie'), /HttpOnly; SameSite=Lax/)
+  assert.deepEqual((await person.get('/learn')).data.courses, [], 'nobody gives themselves a course')
+  assert.equal((await person.get('/people')).status, 403)
+
+  await person.post('/logout')
+  assert.equal((await person.get('/me')).data.user, null)
+  assert.equal((await person.post('/login', { phone: form.phone.slice(1), password: form.password })).status, 200)
+
+  const [row] = await app.db.query('SELECT * FROM users WHERE phone = $1', [form.phone])
+  assert.ok(!JSON.stringify(row).includes(form.password))
+  assert.ok(row.privacy_version && row.privacy_agreed_at)
+  const { people } = (await admin.get('/people')).data
+  assert.equal(people.find((item) => item.phone === form.phone).phone_confirmed, false)
+})
+
+test('register: what is missing or weak is refused by name', async () => {
+  const cases = [
+    [{ name: '  ' }, 'field_missing'],
+    [{ name: 'x'.repeat(81) }, 'text_long'],
+    [{ phone: '12' }, 'phone_wrong'],
+    [{ password: 'short' }, 'password_short'],
+    [{ password: 'password123' }, 'password_common'],
+    [{ acceptTerms: 'yes' }, 'terms_needed'],
+  ]
+  for (const [change, code] of cases) {
+    const form = newStudent(change)
+    const reply = await app.visitor().post('/register', form)
+    assert.deepEqual([reply.status, reply.code], [400, code])
+    assert.deepEqual(await app.db.query('SELECT 1 FROM users WHERE phone = $1', [form.phone]), [])
+  }
+  const elsewhere = await app.visitor().post('/register', newStudent(), { Origin: 'https://example.com' })
+  assert.equal(elsewhere.code, 'wrong_origin')
+})
+
+test('register: one phone number is one account, also at the same moment', async () => {
+  const phone = makePhone()
+  const spellings = [phone, phone.slice(1), phone.replace('+', '00')]
+  const replies = await Promise.all(spellings.map((text) => app.visitor().post('/register', newStudent({ phone: text }))))
+  assert.deepEqual(replies.map((reply) => reply.status).sort(), [200, 409, 409])
+  assert.ok(replies.every((reply) => reply.status === 200 || reply.code === 'phone_taken'))
+  assert.equal((await app.visitor().post('/register', newStudent({ phone: admin.phone }))).code, 'phone_taken')
+  assert.equal((await app.visitor().post('/login', { phone: admin.phone, password: admin.password })).status, 200)
+})
+
+test('register: nobody can take a number that staff have invited', async () => {
+  const { phone, token } = await app.invite(admin, 'instructor')
+  assert.equal((await app.visitor().post('/register', newStudent({ phone }))).code, 'invite_waiting')
+  await app.join(token)
+})
+
+test('register: too many from one address are refused, and signing in still works', async () => {
+  app.setAddress('10.8.8.8')
+  const replies = []
+  for (let turn = 0; turn < 42; turn++) replies.push((await app.visitor().post('/register', newStudent({ phone: admin.phone }))).status)
+  const login = await app.visitor().post('/login', { phone: admin.phone, password: admin.password })
+  app.setAddress('10.0.0.1')
+  assert.deepEqual([...new Set(replies.slice(0, 40))], [409])
+  assert.deepEqual(replies.slice(40), [429, 429])
+  assert.equal(login.status, 200)
+  assert.equal((await app.visitor().post('/register', newStudent())).status, 200, 'other addresses are not affected')
+})
+
+test('register: a student who is accepted as a teacher keeps the account', async () => {
+  const form = newStudent()
+  const student = app.visitor()
+  const { data } = await student.post('/register', form)
+  await admin.post('/applications', { name: 'Teacher Name', phone: form.phone, exam: 'korean', experience: 'Two years' })
+  const { applications } = (await admin.get('/applications')).data
+  const { id } = applications.find((item) => item.phone === form.phone)
+  const approved = await admin.post(`/applications/${id}/review`, { status: 'approved' })
+  assert.equal(approved.status, 200)
+  assert.equal((await student.get('/me')).data.user.role, 'student', 'nothing changes before the link is used')
+
+  const teacher = await app.join(approved.data.invite.token)
+  assert.deepEqual((await teacher.get('/me')).data.user, { id: data.user.id, name: 'Teacher Name', role: 'instructor' })
+  assert.equal((await student.get('/me')).data.user, null, 'the old sign-in ends')
+  assert.equal((await app.visitor().post('/login', form)).status, 401, 'the old password ends')
+  const [row] = await app.db.query('SELECT phone_confirmed FROM users WHERE id = $1', [data.user.id])
+  assert.equal(row.phone_confirmed, true)
+  assert.equal((await admin.post('/people', { role: 'instructor', name: 'x', phone: form.phone })).code, 'phone_taken')
+})
+
+test('register: it can be switched off, and links from staff still work', async () => {
+  const closed = await startTestApp({ registering: false })
+  try {
+    assert.equal((await closed.visitor().get('/me')).data.registering, false)
+    assert.equal((await closed.visitor().post('/register', newStudent())).code, 'registration_closed')
+    await closed.member(await closed.admin(), 'instructor')
+  } finally {
+    await closed.close()
+  }
+})

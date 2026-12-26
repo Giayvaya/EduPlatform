@@ -15,7 +15,7 @@ test('the first start makes the data folder, and the next start keeps the data',
     const second = await openDatabase({ folder })
     const rows = await second.query('SELECT name FROM migrations ORDER BY name')
     await second.close()
-    assert.deepEqual(rows.map((row) => row.name), ['001_init.sql', 'kept'])
+    assert.deepEqual(rows.map((row) => row.name), ['001_init.sql', '002_register.sql', 'kept'])
   } finally {
     await rm(base, { recursive: true, force: true })
   }

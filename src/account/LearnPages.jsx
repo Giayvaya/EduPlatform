@@ -7,7 +7,13 @@ import { courseTitle } from './words'
 
 const TEXT = {
   mine: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
-  none: L('သင်တန်း မရှိသေးပါဘူး။', 'You have no courses yet.', '아직 받은 강좌가 없습니다.'),
+  none: L(
+    'သင်တန်း မရှိသေးပါဘူး။ ဝန်ထမ်းက သင်တန်းဖွင့်ပေးပြီးရင် ဒီနေရာမှာ ပေါ်လာပါမယ်။ အခုတော့ အခမဲ့သင်ခန်းစာကို စလေ့လာနိုင်ပါတယ်။',
+    'You have no courses yet. A course appears here once our staff open it for you. Until then, try the free lesson.',
+    '아직 받은 강좌가 없습니다. 직원이 강좌를 열면 여기에 나타납니다. 그동안 무료 강의를 들어 보세요.',
+  ),
+  free: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의'),
+  plans: L('သင်တန်းများ ကြည့်ရန်', 'See the courses', '강좌 살펴보기'),
   lessons: L('သင်ခန်းစာ', 'lessons', '강'),
   practised: L('ဉာဏ်စမ်း ဖြေပြီး', 'quizzes done', '퀴즈 완료'),
   lesson: L('သင်ခန်းစာ', 'Lesson', '강의'),
@@ -39,7 +45,17 @@ export function LearnPage() {
       <Loaded from={list}>
         {({ courses }) =>
           courses.length === 0 ? (
-            <p className="empty">{t(TEXT.none)}</p>
+            <>
+              <p className="empty">{t(TEXT.none)}</p>
+              <div className="actions">
+                <a className="button" href="#/free">
+                  {t(TEXT.free)}
+                </a>
+                <a className="button button--quiet" href="#/plans">
+                  {t(TEXT.plans)}
+                </a>
+              </div>
+            </>
           ) : (
             courses.map((course) => (
               <section key={course.slug} className="panel">

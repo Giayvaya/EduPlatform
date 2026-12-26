@@ -2,11 +2,13 @@ import { useState } from 'react'
 import { EXAMS } from '../data/courses'
 import { call, homeOf, refreshSession, signOut, useApi, useSession } from '../lib/account'
 import { L, useLang } from '../lib/lang'
-import { Action, ErrorNote, Field, Form, Loaded } from './Form'
+import { Action, ErrorNote, Field, Form, Loaded, PasswordInput } from './Form'
 import { ROLES } from './words'
 
 const TEXT = {
   login: L('အကောင့်ဝင်ရန်', 'Sign in', '로그인'),
+  register: L('အကောင့်သစ် ဖွင့်ရန်', 'Create an account', '회원가입'),
+  either: L('အကောင့်ဝင်မလား၊ အသစ်ဖွင့်မလား', 'Sign in or register', '로그인 또는 회원가입'),
   phone: L('ဖုန်းနံပါတ်', 'Phone number', '전화번호'),
   password: L('စကားဝှက်', 'Password', '비밀번호'),
   newPassword: L('စကားဝှက်အသစ်', 'New password', '새 비밀번호'),
@@ -47,60 +49,83 @@ const TERMS = [
   L('မူကြမ်းရေးဖို့ AI ကို သုံးပြီး ဝန်ထမ်းက ပြန်စစ်ပါတယ်။ ကိုယ့်နာမည်နဲ့ ဖုန်းနံပါတ်ကို AI ဆီ မပို့ပါဘူး။', 'AI is used to write drafts, and staff check them. My name and phone number are not sent to the AI.', '초안 작성에 AI를 쓰고 직원이 검토합니다. 이름과 전화번호는 AI에 보내지 않습니다.'),
 ]
 
-const passwordInput = (name, autoComplete) => (
-  <input name={name} type="password" autoComplete={autoComplete} required maxLength={200} />
-)
+/** Moves between the two pages. Hidden while nobody can register. */
+export function EntryTabs({ current }) {
+  const { t } = useLang()
+  const { registering } = useSession()
+  if (!registering) return null
+  return (
+    <nav className="entry-tabs" aria-label={t(TEXT.either)}>
+      {['login', 'register'].map((page) => (
+        <a key={page} href={`#/${page}`} aria-current={page === current ? 'page' : undefined}>
+          {t(TEXT[page])}
+        </a>
+      ))}
+    </nav>
+  )
+}
 
-export function LoginPage() {
+/** What a signed-in person sees in place of the two forms. */
+export function SignedIn({ user }) {
+  const { t } = useLang()
+  const [changed, setChanged] = useState(false)
+  return (
+    <div className="wrap page account">
+      <h1>{t(TEXT.signedIn)}</h1>
+      <p className="lead">
+        {user.name} ({t(ROLES[user.role])})
+      </p>
+      <div className="actions">
+        <a className="button" href={homeOf(user.role)}>
+          {t(TEXT.open)}
+        </a>
+        <Action plain label={TEXT.logout} onRun={signOut} />
+      </div>
+      <h2>{t(TEXT.change)}</h2>
+      {changed && <p role="status">{t(TEXT.changed)}</p>}
+      <Form
+        submit={TEXT.save}
+        onSend={async (values, form) => {
+          await call('/password', values)
+          form.reset()
+          setChanged(true)
+        }}
+      >
+        <Field label={TEXT.current}>
+          <PasswordInput name="current" autoComplete="current-password" />
+        </Field>
+        <Field label={TEXT.newPassword} hint={TEXT.rule}>
+          <PasswordInput name="next" autoComplete="new-password" />
+        </Field>
+      </Form>
+    </div>
+  )
+}
+
+export function LoginPage({ route }) {
   const { t } = useLang()
   const { ready, user } = useSession()
-  const [changed, setChanged] = useState(false)
-  if (ready && user) {
-    return (
-      <div className="wrap page account">
-        <h1>{t(TEXT.signedIn)}</h1>
-        <p className="lead">
-          {user.name} ({t(ROLES[user.role])})
-        </p>
-        <div className="actions">
-          <a className="button" href={homeOf(user.role)}>
-            {t(TEXT.open)}
-          </a>
-          <Action plain label={TEXT.logout} onRun={signOut} />
-        </div>
-        <h2>{t(TEXT.change)}</h2>
-        {changed && <p role="status">{t(TEXT.changed)}</p>}
-        <Form
-          submit={TEXT.save}
-          onSend={async (values, form) => {
-            await call('/password', values)
-            form.reset()
-            setChanged(true)
-          }}
-        >
-          <Field label={TEXT.current}>{passwordInput('current', 'current-password')}</Field>
-          <Field label={TEXT.newPassword} hint={TEXT.rule}>
-            {passwordInput('next', 'new-password')}
-          </Field>
-        </Form>
-      </div>
-    )
-  }
+  if (!ready) return <div className="wrap page" />
+  if (user) return <SignedIn user={user} />
   return (
     <div className="wrap page account">
       <h1>{t(TEXT.login)}</h1>
+      <EntryTabs current="login" />
       <Form
         submit={TEXT.login}
         onSend={async (values) => {
           const { user: found } = await call('/login', values)
           await refreshSession()
-          window.location.hash = homeOf(found.role)
+          // Back to the page that asked for the sign-in. Only a place on this site is possible here.
+          window.location.hash = route.query.get('next') ?? homeOf(found.role)
         }}
       >
         <Field label={TEXT.phone}>
           <input name="phone" type="tel" autoComplete="username" placeholder="09…" required maxLength={40} />
         </Field>
-        <Field label={TEXT.password}>{passwordInput('password', 'current-password')}</Field>
+        <Field label={TEXT.password}>
+          <PasswordInput name="password" autoComplete="current-password" />
+        </Field>
       </Form>
       <p className="small">{t(TEXT.forgot)}</p>
     </div>
@@ -133,7 +158,7 @@ export function JoinPage({ route }) {
                 }}
               >
                 <Field label={TEXT.newPassword} hint={TEXT.rule}>
-                  {passwordInput('password', 'new-password')}
+                  <PasswordInput name="password" autoComplete="new-password" />
                 </Field>
                 {teacher && (
                   <fieldset className="terms">
@@ -229,7 +254,7 @@ export function Guard({ roles, children }) {
     <div className="wrap page account">
       <h1>{t(TEXT.login)}</h1>
       <ErrorNote error={{ code: user ? 'not_allowed' : 'login_needed' }} />
-      <a className="button" href={user ? homeOf(user.role) : '#/login'}>
+      <a className="button" href={user ? homeOf(user.role) : `#/login?next=${encodeURIComponent(window.location.hash)}`}>
         {t(user ? TEXT.open : TEXT.login)}
       </a>
     </div>

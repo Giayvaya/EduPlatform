@@ -12,11 +12,13 @@ import {
 } from './passwords.js'
 import { materialHtml } from './pdf.js'
 import { Problem } from './problem.js'
-import { KINDS, TERMS_VERSION, canMove } from './workflow.js'
+import { KINDS, PRIVACY_VERSION, TERMS_VERSION, canMove } from './workflow.js'
 
 const COOKIE = 'edu_session'
 const SESSION_DAYS = 30
 const INVITE_DAYS = 7
+// From one address in 15 minutes. A whole class may share one connection.
+const MAX_REGISTRATIONS = 40
 const MAX_VIDEO_BYTES = 4 * 1024 ** 3
 const EXAMS = ['korean', 'ielts', 'ged', 'igcse']
 const LANGS = ['my', 'en', 'ko']
@@ -30,10 +32,10 @@ const missing = () => new Problem(404, 'not_found')
 
 /**
  * Builds the request handler.
- * deps: { db, storage, draft, printPdf, secret, secure, recruiting, addressOf }
+ * deps: { db, storage, draft, printPdf, secret, secure, recruiting, registering, addressOf }
  */
 export async function createApp(deps) {
-  const { db, storage, draft, printPdf, secret, secure = false, recruiting = false, addressOf } = deps
+  const { db, storage, draft, printPdf, secret, secure = false, recruiting = false, registering = false, addressOf } = deps
   // Checked when the phone number is unknown, so both cases take the same time.
   const decoy = await hashPassword(newToken())
 
@@ -72,7 +74,7 @@ export async function createApp(deps) {
     res.setHeader('Set-Cookie', cookie(token, SESSION_DAYS * 86400))
   }
 
-  const me = async ({ user }) => ({ user, recruiting })
+  const me = async ({ user }) => ({ user, recruiting, registering })
 
   async function login({ req, res, body }) {
     const phone = normalisePhone(body.phone)
@@ -88,7 +90,7 @@ export async function createApp(deps) {
       `SELECT count(*) FILTER (WHERE phone_key = $1)::int AS phone,
               count(*) FILTER (WHERE address_key = $2)::int AS address
        FROM login_attempts
-       WHERE NOT succeeded AND created_at > now() - interval '15 minutes'
+       WHERE kind = 'login' AND NOT succeeded AND created_at > now() - interval '15 minutes'
          AND (phone_key = $1 OR address_key = $2)`,
       [phoneKey, addressKey],
     )
@@ -106,6 +108,55 @@ export async function createApp(deps) {
     })
     const [user] = await db.query('SELECT id, display_name AS name, role FROM users WHERE id = $1', [found.id])
     return { user }
+  }
+
+  /** A student makes an account alone. Everyone else needs a link from staff. */
+  async function register({ req, res, body }) {
+    if (!registering) throw new Problem(403, 'registration_closed')
+    const name = need.text(body, 'name', 80)
+    const phone = normalisePhone(body.phone)
+    if (!phone) throw new Problem(400, 'phone_wrong')
+    const password = String(body.password ?? '')
+    const problem = passwordProblem(password, phone)
+    if (problem) throw new Problem(400, problem)
+    if (body.acceptTerms !== true) throw new Problem(400, 'terms_needed')
+
+    // Written before the answer, so nobody can test a long list of numbers here.
+    const addressKey = keyed(secret, addressOf(req))
+    const [{ id }] = await db.query(
+      `INSERT INTO login_attempts (kind, phone_key, address_key, succeeded) VALUES ('register', $1, $2, false) RETURNING id`,
+      [keyed(secret, phone), addressKey],
+    )
+    const [{ count }] = await db.query(
+      `SELECT count(*)::int AS count FROM login_attempts
+       WHERE kind = 'register' AND address_key = $1 AND created_at > now() - interval '15 minutes'`,
+      [addressKey],
+    )
+    if (count > MAX_REGISTRATIONS) {
+      await db.query('DELETE FROM login_attempts WHERE id = $1', [id])
+      throw new Problem(429, 'too_many_attempts')
+    }
+    // Otherwise a stranger could take the number of someone staff have just invited.
+    const [invited] = await db.query(
+      `SELECT 1 FROM invites WHERE phone = $1 AND purpose = 'join' AND used_at IS NULL AND expires_at > now()`,
+      [phone],
+    )
+    if (invited) throw new Problem(409, 'invite_waiting')
+
+    const hash = await hashPassword(password)
+    return db.tx(async (tx) => {
+      const [user] = await tx.query(
+        `INSERT INTO users (phone, display_name, role, password_hash, phone_confirmed, privacy_version, privacy_agreed_at)
+         VALUES ($1, $2, 'student', $3, false, $4, now())
+         ON CONFLICT (phone) DO NOTHING RETURNING id, display_name AS name, role`,
+        [phone, name, hash, PRIVACY_VERSION],
+      )
+      if (!user) throw new Problem(409, 'phone_taken')
+      await tx.query('UPDATE login_attempts SET succeeded = true, user_id = $2 WHERE id = $1', [id, user.id])
+      await audit(tx, user, 'registered', user.id)
+      await startSession(tx, res, user.id)
+      return { user }
+    })
   }
 
   async function logout({ req, res }) {
@@ -174,14 +225,23 @@ export async function createApp(deps) {
       await tx.query('UPDATE invites SET used_at = now() WHERE id = $1', [invite.id])
       let userId = invite.user_id
       if (invite.purpose === 'reset') {
-        await tx.query('UPDATE users SET password_hash = $2 WHERE id = $1', [userId, hash])
+        await tx.query('UPDATE users SET password_hash = $2, phone_confirmed = true WHERE id = $1', [userId, hash])
         await tx.query('DELETE FROM sessions WHERE user_id = $1', [userId])
       } else {
-        const [created] = await tx.query(
-          'INSERT INTO users (phone, display_name, role, password_hash) VALUES ($1, $2, $3, $4) RETURNING id',
-          [invite.phone, invite.display_name, invite.role, hash],
-        )
-        userId = created.id
+        if (userId) {
+          // A student who becomes an instructor or staff keeps the same account.
+          await tx.query(
+            'UPDATE users SET display_name = $2, role = $3, password_hash = $4, phone_confirmed = true WHERE id = $1',
+            [userId, invite.display_name, invite.role, hash],
+          )
+          await tx.query('DELETE FROM sessions WHERE user_id = $1', [userId])
+        } else {
+          const [created] = await tx.query(
+            'INSERT INTO users (phone, display_name, role, password_hash) VALUES ($1, $2, $3, $4) RETURNING id',
+            [invite.phone, invite.display_name, invite.role, hash],
+          )
+          userId = created.id
+        }
         if (teacher) {
           await tx.query('INSERT INTO instructors (user_id, application_id, terms_version) VALUES ($1, $2, $3)', [
             userId,
@@ -210,12 +270,19 @@ export async function createApp(deps) {
   const people = () =>
     db
       .query(
-        `SELECT u.id, u.display_name AS name, u.phone, u.role, u.active, u.last_login_at,
+        `SELECT u.id, u.display_name AS name, u.phone, u.role, u.active, u.phone_confirmed, u.last_login_at,
                 coalesce(array_agg(e.course_slug) FILTER (WHERE e.course_slug IS NOT NULL), '{}') AS courses
          FROM users u LEFT JOIN enrollments e ON e.user_id = u.id
          GROUP BY u.id ORDER BY u.created_at DESC LIMIT 500`,
       )
       .then((list) => ({ people: list }))
+
+  /** The student account this number already has, when it may become another role. */
+  async function studentWith(tx, phone, role) {
+    const [found] = await tx.query('SELECT id, role FROM users WHERE phone = $1', [phone])
+    if (found && (found.role !== 'student' || role === 'student')) throw new Problem(409, 'phone_taken')
+    return found?.id ?? null
+  }
 
   async function invitePerson({ user, body }) {
     const role = need.oneOf(body, 'role', user.role === 'admin' ? ['student', 'instructor', 'staff'] : ['student', 'instructor'])
@@ -223,9 +290,9 @@ export async function createApp(deps) {
     const phone = normalisePhone(body.phone)
     if (!phone) throw new Problem(400, 'phone_wrong')
     const courseSlug = role === 'student' ? await existingCourse(body) : null
-    const [taken] = await db.query('SELECT 1 FROM users WHERE phone = $1', [phone])
-    if (taken) throw new Problem(409, 'phone_taken')
-    return db.tx((tx) => makeInvite(tx, user, { role, name, phone, courseSlug }))
+    return db.tx(async (tx) =>
+      makeInvite(tx, user, { role, name, phone, courseSlug, userId: await studentWith(tx, phone, role) }),
+    )
   }
 
   /** Staff manage students and instructors. Only an admin manages staff. */
@@ -313,14 +380,13 @@ export async function createApp(deps) {
       if (!application) throw new Problem(409, 'already_done')
       await audit(tx, user, `application_${status}`, application.id)
       if (status !== 'approved') return {}
-      const [taken] = await tx.query('SELECT 1 FROM users WHERE phone = $1', [application.phone])
-      if (taken) throw new Problem(409, 'phone_taken')
       return {
         invite: await makeInvite(tx, user, {
           role: 'instructor',
           name: application.name,
           phone: application.phone,
           applicationId: application.id,
+          userId: await studentWith(tx, application.phone, 'instructor'),
         }),
       }
     })
@@ -789,6 +855,7 @@ export async function createApp(deps) {
   const routes = [
     ['GET', '/me', anyone, me],
     ['POST', '/login', anyone, login],
+    ['POST', '/register', anyone, register],
     ['POST', '/logout', anyone, logout],
     ['POST', '/password', signedIn, changePassword],
     ['GET', '/invites/([\\w-]{43})', anyone, showInvite],

@@ -92,6 +92,7 @@ export async function startTestApp(overrides = {}) {
     draft: fakeDraft,
     printPdf: async () => Buffer.from('%PDF-1.7 test'),
     secret: newToken(),
+    registering: true,
     addressOf: () => address,
     ...overrides,
   }

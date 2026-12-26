@@ -1,4 +1,5 @@
 import { WHY_CHOOSE_FEATURES } from '../data/homepageData'
+import { ACCOUNTS } from '../lib/account'
 import { L, useLang } from '../lib/lang'
 import { ArrowRightIcon, IconByName } from './Icons'
 import './WhyChoose.css'
@@ -60,7 +61,7 @@ export default function WhyChoose() {
             <p className="why-choose__banner-desc">{t(TEXT.readyBody)}</p>
           </div>
           <div className="why-choose__banner-actions">
-            <a href="#courses" className="btn btn-primary">
+            <a href={ACCOUNTS ? '#/register' : '#courses'} className="btn btn-primary">
               {t(TEXT.start)}
               <ArrowRightIcon size={16} />
             </a>

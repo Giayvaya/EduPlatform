@@ -29,6 +29,55 @@
     justify-self: stretch;
   }
 
+  .entry-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 16px;
+    padding: 4px;
+    border-radius: var(--radius-large);
+    background: var(--tint);
+  }
+
+  .entry-tabs a {
+    display: grid;
+    place-content: center;
+    min-height: 48px;
+    padding: 4px 8px;
+    border-radius: calc(var(--radius-large) - 4px);
+    color: var(--body);
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .entry-tabs [aria-current] {
+    background: var(--white);
+    color: var(--ink);
+    box-shadow: var(--resting);
+  }
+
+  .password {
+    position: relative;
+    display: block;
+  }
+
+  .page .password input {
+    padding-right: 56px;
+  }
+
+  .password button {
+    position: absolute;
+    inset: 0 2px 0 auto;
+    display: grid;
+    place-content: center;
+    width: 48px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
   .form__field {
     display: grid;
     gap: 4px;
@@ -161,6 +210,15 @@
     flex-wrap: wrap;
     gap: 10px;
     align-items: flex-start;
+  }
+
+  .empty + .actions {
+    margin-top: 18px;
+  }
+
+  .button--quiet {
+    background: var(--tint);
+    color: var(--ink);
   }
 
   .action {
