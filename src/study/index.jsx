@@ -12,7 +12,6 @@ import TeachersPage from '../pages/TeachersPage'
 import './study.css'
 
 const AccountPages = lazy(() => import('../account'))
-const LecturePage = lazy(() => import('../pages/LecturePage'))
 const ACCOUNT_PAGES = ['login', 'register', 'join', 'apply', 'learn', 'lesson', 'studio', 'staff', 'work']
 
 const TEXT = {
@@ -43,7 +42,6 @@ const PAGES = {
   plans: PlansPage,
   course: CourseDetailPage,
   teachers: TeachersPage,
-  lectures: LecturePage,
   free: FreeLessonPage,
   'level-test': LevelTestPage,
   exams: ExamGuidePage,

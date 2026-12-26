@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react'
 import Hero from '../components/Hero'
-import VideoLessons from '../components/VideoLessons'
 import FeaturedCourses from '../components/FeaturedCourses'
 import Categories from '../components/Categories'
 import WhyChoose from '../components/WhyChoose'
@@ -62,7 +61,6 @@ export default function HomePage() {
         onSearchSubmit={scrollToCourses}
         onPickTopic={handlePickTopic}
       />
-      <VideoLessons />
       <FeaturedCourses
         courses={filteredCourses}
         selectedCategory={selectedCategory}

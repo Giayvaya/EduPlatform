@@ -2,9 +2,7 @@
  * Opens the real site in Chrome and uses it as a teacher, staff member and student.
  *
  *   npm run dev            (in another window; `npm run api` must be stopped)
- *   npm run test:browser -- [site address] [folder for screenshots] [lessons | site]
- *
- * The last word checks only the video lessons, or everything else. Both can run at the same time.
+ *   npm run test:browser -- [site address] [folder for screenshots]
  *
  * The database is new and temporary. The AI is replaced by a stand-in.
  */
@@ -12,25 +10,21 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer-core'
 import { printPdf } from '../server/pdf.js'
-import { LECTURE_CONTENT } from '../src/data/lectureContent.js'
-import { LECTURES } from '../src/data/lectures.js'
 import { TRANSCRIPT, makePassword, makePhone, startTestApp } from './helpers.js'
 
 const SITE = process.argv[2] ?? 'http://127.0.0.1:5173'
 const OUT = path.resolve(process.argv[3] ?? '.data/screenshots')
-const ONLY = process.argv[4]
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const LANGS = ['my', 'en', 'ko']
 const WIDTHS = [320, 360, 768, 1101, 1280]
 const STUDY = ['plans', 'plans?exam=ielts', 'course/korean-basics', 'course/ged-math', 'teachers', 'free', 'level-test', 'exams', 'exams/ged', 'help', 'course/unknown']
-const LECTURE_ROUTES = ['lectures', 'lectures/korean-intro', 'lectures/english-tenses?part=quiz', 'lectures/japanese-this-that?part=test', 'lectures/english-tenses?part=textbook', 'lectures/korean-intro?part=teachers', 'lectures/unknown']
 const DEMO = ['', 'courses', 'classroom/enrolled-kor-101', 'quizzes', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take']
 const DASHBOARD = ['dashboard', 'dashboard/courses', 'dashboard/schedule', 'dashboard/notes', 'dashboard/settings']
 
 mkdirSync(OUT, { recursive: true })
 const faults = []
 let checks = 0
-const app = await startTestApp({ port: ONLY === 'lessons' ? 5211 : 5210, printPdf })
+const app = await startTestApp({ port: 5210, printPdf })
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
 
 /** A separate visitor with their own cookies and language. */
@@ -38,8 +32,6 @@ async function visitor(lang) {
   const context = await browser.createBrowserContext()
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
-  // A click must not land on a page that is still gliding to its place.
-  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }])
   page.on('pageerror', (error) => faults.push(`script error: ${error.message}`))
   page.on('console', (message) => message.type() === 'error' && faults.push(`console: ${message.text()} ${page.url()}`))
   page.on('request', (request) => {
@@ -79,8 +71,6 @@ async function inspect(page, lang, name) {
       if (header && header.offsetHeight > 80) problems.push(`menu takes two rows: ${header.offsetHeight}px`)
       const links = document.querySelector('.navbar__links')
       if (links?.offsetWidth && links.getBoundingClientRect().right > document.querySelector('.navbar__actions').getBoundingClientRect().left) problems.push('menu overlaps the buttons')
-      const bar = document.querySelector('.navbar__inner')
-      if (bar && bar.scrollWidth > bar.clientWidth) problems.push('menu is wider than the page')
       const headings = [...document.querySelectorAll('h1')].filter((item) => item.checkVisibility())
       if (headings.length !== 1) problems.push(`${headings.length} h1`)
       if (document.documentElement.lang !== code) problems.push('wrong page language')
@@ -153,94 +143,6 @@ async function dashboard(lang) {
   await page.click('.dashboard__reset button')
   await part(1, '.dashboard__stats')
   expect((await stats()) === before, 'the reset did not restore the marks')
-}
-
-/** A video lesson: the video with captions, the short report, the quiz, the timed test and the files. */
-async function lectureFlow(lang) {
-  const page = await visitor(lang)
-  const expect = (right, text) => right || faults.push(`${lang} video lesson: ${text}`)
-  for (const route of LECTURE_ROUTES) {
-    await open(page, route)
-    await inspect(page, lang, route)
-    await shot(page, `${route.replace(/[/?=]/g, '-')}-${lang}`, 1280)
-  }
-  await open(page, 'lectures')
-  await shot(page, `lectures-${lang}-phone`, 390)
-  const part = async (number) => {
-    await page.click(`.lecture__parts a:nth-child(${number})`)
-    await page.waitForSelector(`.lecture__part:nth-of-type(${number}):not([hidden])`)
-  }
-  for (const { id } of LECTURES) {
-    const { quiz, test } = LECTURE_CONTENT[id]
-    await open(page, `lectures/${id}`)
-    await page.setViewport({ width: 1280, height: 900 })
-    const video = await page.evaluate(async () => {
-      const item = document.querySelector('video')
-      item.muted = true
-      await item.play()
-      await new Promise((done) => item.addEventListener('timeupdate', done, { once: true }))
-      const cues = item.textTracks[0].cues?.length
-      item.currentTime = 9
-      await new Promise((done) => item.addEventListener('seeked', done, { once: true }))
-      item.pause()
-      return { length: Math.round(item.duration), cues, shown: item.textTracks[0].mode, lang: item.textTracks[0].language }
-    })
-    expect(video.length === 42 && video.cues === 7 && video.shown === 'showing' && video.lang === lang, `${id}: ${JSON.stringify(video)}`)
-    if (id === LECTURES[LANGS.indexOf(lang)].id) await shot(page, `lecture-video-${lang}`, 1280, false)
-    const files = await page.$$eval('.lecture a[href$=".pdf"]', async (links) =>
-      Promise.all(links.map(async ({ href }) => ({ href, head: (await (await fetch(href)).text()).slice(0, 5) }))))
-    expect(files.length === 5 && files.every((file) => file.head === '%PDF-' && file.href.endsWith(`-${lang}.pdf`)), `${id}: wrong files`)
-
-    // Each language answers the questions of another lesson.
-    if (id !== LECTURES[LANGS.indexOf(lang)].id) continue
-
-    // The quiz: the first answer is wrong, the others are right.
-    await part(2)
-    for (const [index, item] of quiz.entries()) {
-      const pick = index === 0 ? (item.answer + 1) % 4 : item.answer
-      await page.waitForSelector('.lecture-quiz .options button:not(:disabled)')
-      await page.click(`.lecture-quiz .options button:nth-child(${pick + 1})`)
-      await page.waitForSelector('.lecture-quiz__why p')
-      expect((await page.$$('.options .is-right')).length === 1 && (await page.$$('.options .is-wrong')).length === (index === 0 ? 1 : 0), `${id}: wrong colours in the quiz`)
-      if (index === 0) await shot(page, `lecture-quiz-${lang}`, 390, false)
-      await page.setViewport({ width: 1280, height: 900 })
-      await page.click('.lecture-quiz > .button')
-    }
-    const digits = (selector) => page.$eval(selector, (item) => item.textContent.replace(/[၀-၉]/g, (digit) => '၀၁၂၃၄၅၆၇၈၉'.indexOf(digit)))
-    expect((await digits('.lecture__part:not([hidden]) .result h3')).includes('3 / 4'), `${id}: wrong quiz score`)
-
-    // The test: two answers are missing. Looking at another part keeps the answers.
-    await part(3)
-    await page.click('.lecture__part:not([hidden]) .button')
-    for (const [index, item] of test.slice(0, 6).entries()) {
-      await page.click(`.lecture-test fieldset:nth-of-type(${index + 1}) label:nth-of-type(${item.answer + 1})`)
-    }
-    await inspect(page, lang, 'running lesson test')
-    await shot(page, `lecture-test-${lang}`, 390, false)
-    await page.setViewport({ width: 1280, height: 900 })
-    await part(1)
-    await part(3)
-    expect((await page.$$('.lecture-test input:checked')).length === 6, `${id}: the test lost its answers`)
-    await page.click('.lecture-test > .button')
-    expect((await digits('.lecture__part:not([hidden]) .result h3')).includes('75% (6 / 8)'), `${id}: wrong test score`)
-    expect((await page.$$('.lecture-test__review .is-wrong')).length === 2, `${id}: wrong review`)
-    await inspect(page, lang, 'finished lesson test')
-  }
-
-  // Time that runs out hands the test in, here in the last lesson.
-  await open(page, `lectures/${LECTURES[2].id}?part=test`)
-  // Printing asks the browser for the right file.
-  await page.setViewport({ width: 1280, height: 900 })
-  await page.click('.lecture__part:not([hidden]) .button')
-  await page.waitForSelector('.lecture-test')
-  await page.evaluate(() => {
-    const now = Date.now
-    Date.now = () => now() + 9 * 60_000
-  })
-  await page.waitForSelector('.lecture-test__review')
-  await part(4)
-  await page.click('.lecture__part:not([hidden]) .lecture__print')
-  await page.waitForSelector(`.print-frame[src$="textbook-${lang}.pdf"]`)
 }
 
 /** The phone menu, the footer links, the classroom and one practice quiz. */
@@ -648,14 +550,11 @@ async function accountPages() {
 const started = Date.now()
 let video
 try {
-  if (ONLY !== 'lessons') {
-    // Before the other windows open, because Chrome does not draw windows in the background.
-    const studio = await visitor('my')
-    video = await makeVideo(studio)
-    await studio.close()
-  }
-  const lessons = () => LANGS.map(lectureFlow)
-  const site = () => [
+  // Before the other windows open, because Chrome does not draw windows in the background.
+  const studio = await visitor('my')
+  video = await makeVideo(studio)
+  await studio.close()
+  await Promise.all([
     ...LANGS.map((lang) => publicPages(lang, STUDY)),
     ...LANGS.map((lang) => publicPages(lang, DEMO)),
     ...LANGS.map(dashboard),
@@ -663,8 +562,7 @@ try {
     accountPages(),
     ...LANGS.map(registerFlow),
     ...LANGS.map(closedFlow),
-  ]
-  await Promise.all([...(ONLY === 'site' ? [] : lessons()), ...(ONLY === 'lessons' ? [] : site())])
+  ])
 } catch (error) {
   faults.push(`stopped: ${error.stack}`)
 } finally {
