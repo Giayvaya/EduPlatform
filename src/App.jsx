@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import HomePage from './pages/HomePage'
+import BuyPage from './pages/BuyPage'
 import CoursePage from './pages/CoursePage'
 import CoursesPage from './pages/CoursesPage'
 import DashboardPage from './pages/DashboardPage'
@@ -9,6 +10,7 @@ import ClassroomPage from './pages/ClassroomPage'
 import QuizzesPage from './pages/QuizzesPage'
 import TeacherPage from './pages/TeacherPage'
 import StudyPages, { isStudyPage } from './study'
+import { useSession } from './lib/account'
 import { L, useLang } from './lib/lang'
 import './App.css'
 
@@ -16,6 +18,11 @@ const NOTICE = L(
   'ဒါက စမ်းသပ်ဝဘ်ဆိုက်ပါ။ ကျောင်းသားလက်ခံတာ၊ ငွေလက်ခံတာ မလုပ်သေးပါဘူး။',
   'Preview site. We are not recruiting students or taking payments yet.',
   '시안 사이트입니다. 아직 학생 모집과 결제를 하지 않습니다.',
+)
+const SIGNED_OUT = L(
+  'စက် ၂ လုံးအထိပဲ အကောင့်ဝင်ထားလို့ရလို့ အသုံးမပြုတာ အကြာဆုံးစက်ကနေ ထွက်ပေးထားပါတယ်။',
+  'You can stay signed in on 2 devices, so the one you used longest ago was signed out.',
+  '기기 2대까지 로그인할 수 있어, 가장 오래 쓰지 않은 기기에서 로그아웃했습니다.',
 )
 const SKIP = L('အဓိကအကြောင်းအရာသို့', 'Skip to content', '본문으로 이동')
 
@@ -32,9 +39,9 @@ function parseRouteFromHash() {
   const hash = window.location.hash || '#/'
 
   if (/^#\/courses(\?|\/|$)/.test(hash)) {
-    // #/courses, #/courses/<course> and #/courses/teacher/<teacher>
+    // #/courses, #/courses/<course>, #/courses/<course>/buy and #/courses/teacher/<teacher>
     const [first, second] = hash.split('?')[0].split('/').slice(2).filter(Boolean).map(decode)
-    return first === 'teacher' && second ? { page: 'courses', teacher: second } : { page: 'courses', course: first }
+    return first === 'teacher' && second ? { page: 'courses', teacher: second } : { page: 'courses', course: first, buying: second === 'buy' }
   }
 
   if (/^#\/dashboard(\?|\/|$)/.test(hash)) {
@@ -89,6 +96,7 @@ function parseRouteFromHash() {
 export default function App() {
   const [route, setRoute] = useState(parseRouteFromHash)
   const { t } = useLang()
+  const { signedOut } = useSession()
 
   // Keep route state synced with browser back/forward navigation
   useEffect(() => {
@@ -175,6 +183,8 @@ export default function App() {
     courses: () =>
       route.teacher ? (
         <TeacherPage key={route.teacher} slug={encodeURIComponent(route.teacher)} />
+      ) : route.course && route.buying ? (
+        <BuyPage key={route.course} slug={encodeURIComponent(route.course)} />
       ) : route.course ? (
         <CoursePage key={route.course} slug={encodeURIComponent(route.course)} />
       ) : (
@@ -218,6 +228,11 @@ export default function App() {
         {t(SKIP)}
       </button>
       <p className="app__notice">{t(NOTICE)}</p>
+      {signedOut > 0 && (
+        <p className="app__notice app__notice--devices" role="status">
+          {t(SIGNED_OUT)}
+        </p>
+      )}
       <Navbar route={route} onNavigate={handleNavigate} />
       <main id="main" className="app__main" tabIndex={-1}>
         {pages[route.page]()}

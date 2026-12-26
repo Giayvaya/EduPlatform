@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { EXAMS } from '../data/courses'
+import { SHARED, priceOf, timeLeft } from '../data/catalogue'
 import { call, useApi, useSession } from '../lib/account'
-import { L, useLang } from '../lib/lang'
+import { L, fill, useLang } from '../lib/lang'
 import CataloguePanel from './CataloguePanel'
 import { ApplicationForm } from './EntryPages'
 import { Action, Field, Form, InviteLink, Loaded } from './Form'
@@ -23,6 +24,11 @@ const TEXT = {
     'စာသားအပြည့်အစုံ ဒါမှမဟုတ် အသေးစိတ်မှတ်စု ထည့်ပါ။ စာရွက်စာတမ်းနဲ့ ဉာဏ်စမ်းကို ဒီစာသားကနေ ပြုလုပ်ပါတယ်။',
     'Paste the full script or detailed notes. The materials and quiz are made from this text.',
     '전체 대본이나 자세한 메모를 넣으세요. 이 내용으로 자료와 퀴즈를 만듭니다.',
+  ),
+  scriptHint: L(
+    'စာရွက်စာတမ်းနဲ့ ဉာဏ်စမ်းကို AI နဲ့ ရေးမယ်ဆိုရင် လိုပါတယ်။ ကိုယ်တိုင်ရေးမယ်ဆိုရင် မလိုပါဘူး။',
+    'Needed when AI writes the materials and quiz. Leave it empty if you write them by hand.',
+    'AI로 자료와 퀴즈를 쓸 때 필요합니다. 직접 쓰면 비워 두세요.',
   ),
   video: L('ဗီဒီယို လင့်ခ် (ဖိုင်တင်မယ်ဆိုရင် မလိုပါ)', 'Video link (not needed if you upload the file)', '영상 링크 (파일을 올리면 필요 없음)'),
   rights: L('ဒီသင်ခန်းစာမှာပါတဲ့ အကြောင်းအရာအားလုံးကို သုံးပိုင်ခွင့် ရှိပါတယ်။', 'I hold the rights to everything in this lesson.', '이 강의에 쓴 모든 내용의 권리가 있습니다.'),
@@ -49,6 +55,12 @@ const TEXT = {
   enable: L('ပြန်ဖွင့်ရန်', 'Enable', '다시 사용'),
   disabled: L('ပိတ်ထားပါတယ်', 'Disabled', '중지됨'),
   give: L('သင်တန်း ပေးရန်', 'Give a course', '강좌 주기'),
+  period: L('ကြည့်လို့ရမယ့်ကာလ', 'Access period', '수강 기간'),
+  ownPeriod: L('သင်တန်းရဲ့ ပုံမှန်ကာလ', "The course's own period", '강좌의 기본 기간'),
+  endNow: L('အခုပဲ ရပ်ရန်', 'End it now', '지금 종료'),
+  sales: L('ဝယ်ယူမှုများ', 'Purchases', '구매 내역'),
+  noSales: L('ဝယ်ယူမှု မရှိသေးပါဘူး။', 'No purchases yet.', '아직 구매 내역이 없습니다.'),
+  test: L('စမ်းသပ်ငွေပေးချေမှု', 'Test payment', '시험 결제'),
 }
 
 /** Every course in the database, hidden ones too. */
@@ -142,14 +154,15 @@ export function StudioPage() {
   )
 }
 
-export function LessonFields({ title, transcript, videoLink }) {
+/** `own`: a recording that the company bought, so its script is optional. */
+export function LessonFields({ title, transcript, videoLink, own = false }) {
   return (
     <>
       <Field label={TEXT.title}>
         <input name="title" required maxLength={160} defaultValue={title} />
       </Field>
-      <Field label={TEXT.transcript} hint={TEXT.transcriptHint}>
-        <textarea name="transcript" rows={12} required maxLength={200000} defaultValue={transcript} />
+      <Field label={TEXT.transcript} hint={own ? TEXT.scriptHint : TEXT.transcriptHint}>
+        <textarea name="transcript" rows={12} required={!own} maxLength={200000} defaultValue={transcript} />
       </Field>
       <Field label={TEXT.video}>
         <input name="videoLink" type="url" placeholder="https://" maxLength={500} defaultValue={videoLink} />
@@ -212,7 +225,7 @@ function Applications() {
 }
 
 function People() {
-  const { t } = useLang()
+  const { t, n } = useLang()
   const { courses, nameOf } = useCourseNames()
   const { user } = useSession()
   const list = useApi('/people')
@@ -270,8 +283,13 @@ function People() {
                   {!person.phone_confirmed && <span className="status">{t(TEXT.unchecked)}</span>}{' '}
                   {!person.active && <span className="status status--changes_requested">{t(TEXT.disabled)}</span>}
                   <p className="small">
-                    {[person.phone, ...person.courses.map((slug) => t(nameOf(slug)))].join(' | ')}
+                    {person.phone}
                   </p>
+                  {person.courses.map(({ slug, endsAt }) => (
+                    <p key={slug} className="small">
+                      {t(nameOf(slug))} · {timeLeft(endsAt, { t, n })}
+                    </p>
+                  ))}
                 </div>
                 {manages(person) && (
                   <div className="actions">
@@ -290,6 +308,16 @@ function People() {
                         onSend={(values) => act(`/people/${person.id}/courses`, values)()}
                       >
                         <CourseSelect courses={courses} aria-label={t(TEXT.course)} />
+                        <select name="period" aria-label={t(TEXT.period)}>
+                          <option value="">{t(TEXT.ownPeriod)}</option>
+                          {[30, 90, 180, 365].map((days) => (
+                            <option key={days} value={days}>
+                              {fill(t(SHARED.days), { count: n(days) })}
+                            </option>
+                          ))}
+                          <option value="none">{t(SHARED.noEnd)}</option>
+                          <option value="0">{t(TEXT.endNow)}</option>
+                        </select>
                       </Form>
                     )}
                   </div>
@@ -303,11 +331,40 @@ function People() {
   )
 }
 
+function Sales() {
+  const { t, n, date } = useLang()
+  const list = useApi('/purchases')
+  return (
+    <Loaded from={list}>
+      {({ purchases }) =>
+        purchases.length === 0 ? (
+          <p className="empty">{t(TEXT.noSales)}</p>
+        ) : (
+          <ul className="rows history">
+            {purchases.map((row) => (
+              <li key={row.id}>
+                <span>
+                  <strong>{t(courseTitle(row))}</strong>
+                  <span className="small">
+                    {[row.name, row.phone, date(row.created_at), row.method === 'test' && t(TEXT.test)].filter(Boolean).join(' · ')}
+                  </span>
+                </span>
+                <span className="history__price">{row.amount_mmk && priceOf(row.amount_mmk, { t, n })}</span>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </Loaded>
+  )
+}
+
 const TABS = [
   { id: 'catalogue', name: TEXT.catalogue, view: CataloguePanel },
   { id: 'lessons', name: TEXT.lessons, view: LessonList },
   { id: 'applications', name: TEXT.applications, view: Applications },
   { id: 'people', name: TEXT.people, view: People },
+  { id: 'sales', name: TEXT.sales, view: Sales },
 ]
 
 export function StaffPage({ route }) {

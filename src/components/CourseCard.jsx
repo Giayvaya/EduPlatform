@@ -1,7 +1,7 @@
 import { DIFFICULTY_NAMES } from '../data/coursesData'
-import { SHARED, categoryName } from '../data/catalogue'
+import { SHARED, categoryName, priceOf } from '../data/catalogue'
 import { L, fill, useLang } from '../lib/lang'
-import { ArrowRightIcon, ClockSmallIcon } from './Icons'
+import { ArrowRightIcon, ClockSmallIcon, PlaySmallIcon } from './Icons'
 import './CourseCard.css'
 
 const TEXT = {
@@ -59,10 +59,19 @@ export default function CourseCard({ course }) {
         </div>
 
         <div className="catalog-card__footer">
-          <span className="catalog-card__duration">
-            <ClockSmallIcon size={15} />
-            {fill(t(SHARED.lessons), { count: n(course.lessons) })}
-          </span>
+          <p className="catalog-card__price">
+            <strong>{priceOf(course.price, { t, n })}</strong>
+            <span className="catalog-card__duration">
+              <ClockSmallIcon size={15} />
+              {[fill(t(SHARED.lessons), { count: n(course.lessons) }), course.days && fill(t(SHARED.days), { count: n(course.days) })].filter(Boolean).join(' · ')}
+            </span>
+          </p>
+          {course.taster && (
+            <a className="btn btn-secondary catalog-card__btn" href={`#/lesson/${course.taster}`}>
+              <PlaySmallIcon size={14} />
+              {t(SHARED.taster)}
+            </a>
+          )}
           <a className="btn btn-primary catalog-card__btn" href={`#/courses/${course.slug}`}>
             {t(TEXT.view)}
             <ArrowRightIcon size={15} />

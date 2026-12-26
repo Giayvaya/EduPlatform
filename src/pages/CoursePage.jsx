@@ -1,16 +1,19 @@
 import { useState } from 'react'
 import { Loaded } from '../account/Form'
+import PageBand, { PageParts } from '../components/PageBand'
+import Progress from '../components/Progress'
+import TeacherPhoto from '../components/TeacherPhoto'
 import { DIFFICULTY_NAMES } from '../data/coursesData'
-import { SHARED, categoryName, groupDigits, linesOf, waitingTitle } from '../data/catalogue'
+import { SHARED, categoryName, linesOf, priceOf, timeLeft, waitingTitle } from '../data/catalogue'
 import { LESSON_MB_360P, LESSON_MINUTES } from '../data/courses'
-import { useApi } from '../lib/account'
+import { useApi, useSession } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
 import Icon from '../study/Icons'
 import './catalogue.css'
 
 const TEXT = {
   price: L('ဈေးနှုန်း', 'Price', '가격'),
-  size: L('သင်ခန်းစာ', 'Lessons', '강의'),
+  size: L('သင်ခန်းစာ အရေအတွက်', 'Length', '분량'),
   period: L('ကြည့်လို့ရတဲ့ကာလ', 'Access', '수강 기간'),
   level: L('အဆင့်', 'Level', '난이도'),
   language: L('စာရွက်စာတမ်း ဘာသာစကား', 'Language of the materials', '자료 언어'),
@@ -20,13 +23,22 @@ const TEXT = {
     'You cannot buy yet, because payment is still being prepared. You can watch the free lesson now.',
     '결제를 준비하고 있어 아직 구매할 수 없습니다. 맛보기 강의는 지금 볼 수 있습니다.',
   ),
+  again: L('ပြန်ဝယ်ရန်', 'Buy again', '다시 구매하기'),
+  taster: L('နမူနာသင်ခန်းစာ ကြည့်ရန်', 'Watch the free lesson', '맛보기 강의 보기'),
+  owned: L('လေ့လာနေပါတယ်', 'Your course', '수강 중'),
+  resume: L('ဆက်ကြည့်ရန်', 'Continue', '이어서 듣기'),
   start: L('သင်ခန်းစာ ကြည့်ရန်', 'Watch the lessons', '강의 듣기'),
+  about: L('သင်တန်းအကြောင်း', 'About', '강좌 정보'),
+  parts: L('ဒီစာမျက်နှာမှာ ပါတာတွေ', 'On this page', '이 페이지의 내용'),
+  place: L('သင်ရိုးအစီအစဉ်ထဲက နေရာ', 'Place in the curriculum', '커리큘럼에서의 위치'),
+  step: L('အဆင့် {count}', 'Step {count}', '{count}단계'),
   audience: L('ဘယ်သူတွေအတွက်လဲ', 'Who it is for', '이런 학생에게'),
   goals: L('ဘာတွေ တတ်လာမလဲ', 'What you will learn', '배우는 것'),
   list: L('သင်ခန်းစာ စာရင်း', 'Lesson list', '강의 목록'),
   dataNote: L('MB က 360p နဲ့ ကြည့်ရင် ကုန်မယ့် ခန့်မှန်းဒေတာပါ။', 'MB is the estimated data at 360p.', 'MB는 360p로 볼 때의 예상 데이터입니다.'),
   page: L('စာအုပ် စာမျက်နှာ {count}', 'Textbook p. {count}', '교재 {count}쪽'),
   free: L('အခမဲ့', 'Free', '맛보기'),
+  done: L('ပြီးပါပြီ', 'Finished', '완료'),
   locked: L('ဝယ်ပြီးမှ ကြည့်လို့ရပါမယ်', 'Opens when you buy the course', '구매하면 열립니다'),
   noLessons: L('သင်ခန်းစာတွေ ပြင်ဆင်နေပါတယ်။', 'The lessons are being prepared.', '강의를 준비하고 있습니다.'),
   included: L('ဒီသင်တန်းမှာ ပါတာတွေ', 'What you get', '구매하면 쓸 수 있는 것'),
@@ -48,58 +60,110 @@ const LANGUAGE_NAMES = {
 export default function CoursePage({ slug }) {
   const { t } = useLang()
   const page = useApi(`/courses/${slug}`)
+  if (page.data) {
+    return (
+      <div className="study">
+        <Course {...page.data} />
+      </div>
+    )
+  }
   return (
     <div className="study">
       <div className="wrap page">
-        {!page.data && (
-          <>
-            <a className="text-link" href="#/courses">
-              <Icon name="back" size={18} />
-              {t(SHARED.courses)}
-            </a>
-            <h1>{t(waitingTitle(page.error))}</h1>
-          </>
-        )}
-        {(page.data || (page.error && page.error.code !== 'not_found')) && <Loaded from={page}>{(data) => <Course {...data} />}</Loaded>}
+        <a className="text-link" href="#/courses">
+          <Icon name="back" size={18} />
+          {t(SHARED.courses)}
+        </a>
+        <h1>{t(waitingTitle(page.error))}</h1>
+        {page.error && page.error.code !== 'not_found' && <Loaded from={page} />}
       </div>
     </div>
   )
 }
 
-function Course({ course, lessons, owned, hidden }) {
+/** What a person can do with the course now: watch it, buy it, or buy it again. */
+function CourseAction({ course, lessons, owned, ended, endsAt, next }) {
   const { t, n } = useLang()
+  const { payments } = useSession()
   const [asked, setAsked] = useState(false)
+  if (owned) {
+    const done = lessons.filter((lesson) => lesson.done).length
+    const open = next ?? lessons.find((lesson) => lesson.ready)?.id
+    return (
+      <>
+        <p className="course-page__state">
+          <strong>{t(TEXT.owned)}</strong> {timeLeft(endsAt, { t, n })}
+        </p>
+        <Progress done={done} total={lessons.length} />
+        {open && (
+          <a className="button" href={`#/lesson/${open}`}>
+            <Icon name="play" size={18} />
+            {t(done > 0 && next ? TEXT.resume : TEXT.start)}
+          </a>
+        )}
+      </>
+    )
+  }
+  return (
+    <>
+      {ended && <p className="course-page__state">{t(SHARED.ended)}</p>}
+      {payments === 'off' ? (
+        <button type="button" className="button" onClick={() => setAsked(true)}>
+          {t(ended ? TEXT.again : TEXT.buy)}
+        </button>
+      ) : (
+        <a className="button" href={`#/courses/${course.slug}/buy`}>
+          {t(ended ? TEXT.again : TEXT.buy)}
+        </a>
+      )}
+      {course.taster && (
+        <a className="button button--quiet" href={`#/lesson/${course.taster}`}>
+          <Icon name="play" size={18} />
+          {t(TEXT.taster)}
+        </a>
+      )}
+      <p role="status">{asked && t(TEXT.notYet)}</p>
+    </>
+  )
+}
+
+function Course({ course, teacher, stages, lessons, hidden, ...state }) {
+  const { t, n } = useLang()
   const count = (text, value) => fill(t(text), { count: n(value) })
-  const first = lessons.find((lesson) => lesson.ready) ?? lessons[0]
   const facts = [
-    [TEXT.price, course.price ? count(SHARED.price, groupDigits(course.price)) : t(SHARED.noPrice)],
     [TEXT.size, count(SHARED.lessons, course.lessons)],
     [TEXT.period, course.days ? count(SHARED.days, course.days) : t(SHARED.soon)],
     [TEXT.level, t(DIFFICULTY_NAMES[course.level])],
     [TEXT.language, t(LANGUAGE_NAMES[course.lang])],
   ]
   const goals = linesOf(t(course.goals))
+  const parts = [
+    { id: 'about-course', name: t(TEXT.about) },
+    { id: 'lesson-list', name: t(TEXT.list) },
+    { id: 'included', name: t(TEXT.included) },
+  ]
   return (
     <>
-      {hidden && <p className="empty">{t(SHARED.hidden)}</p>}
-      {course.teacher.slug ? (
-        <a className="text-link" href={`#/courses/teacher/${course.teacher.slug}`}>
-          <Icon name="back" size={18} />
-          {t(course.teacher.name)}
-        </a>
-      ) : null}
-      <div className="course-page">
-        <div className="course-page__intro">
-          <p className="teacher-top__tags">
-            <span className="pill">{t(categoryName(course.exam))}</span>
-            {t(course.stage) && <span className="pill">{t(course.stage)}</span>}
-            {course.sample && <span className="pill pill--first">{t(SHARED.sample)}</span>}
+      <PageBand
+        back={teacher ? { href: `#/courses/teacher/${teacher.slug}`, name: t(teacher.name) } : { href: '#/courses', name: t(SHARED.courses) }}
+      >
+        <p className="tags">
+          <span className="pill">{t(categoryName(course.exam))}</span>
+          {course.sample && <span className="pill pill--first">{t(SHARED.sample)}</span>}
+        </p>
+        <h1>{t(course.title)}</h1>
+        <p className="band__line">{t(course.intro)}</p>
+        {teacher && (
+          <p className="band__teacher">
+            <TeacherPhoto teacher={teacher} />
+            {t(teacher.name)}
           </p>
-          <h1>{t(course.title)}</h1>
-          <p className="lead">{t(course.intro)}</p>
-        </div>
+        )}
+      </PageBand>
 
-        <aside className="course-page__buy">
+      <div className="wrap page course-page">
+        <aside className="course-page__buy" aria-label={t(TEXT.price)}>
+          {!state.owned && <p className="course-page__price">{priceOf(course.price, { t, n })}</p>}
           <dl>
             {facts.map(([label, value]) => (
               <div key={label.en}>
@@ -108,42 +172,47 @@ function Course({ course, lessons, owned, hidden }) {
               </div>
             ))}
           </dl>
-          {owned && first ? (
-            <a className="button" href={`#/lesson/${first.id}`}>
-              <Icon name="play" size={18} />
-              {t(TEXT.start)}
-            </a>
-          ) : (
-            !owned && (
-              <button type="button" className="button" onClick={() => setAsked(true)}>
-                {t(TEXT.buy)}
-              </button>
-            )
-          )}
-          <p role="status">{asked && t(TEXT.notYet)}</p>
+          <CourseAction course={course} lessons={lessons} {...state} />
         </aside>
 
         <div className="course-page__body">
-          {t(course.audience) && (
-            <section>
-              <h2>{t(TEXT.audience)}</h2>
-              <p className="pre">{t(course.audience)}</p>
-            </section>
-          )}
-          {goals.length > 0 && (
-            <section>
-              <h2>{t(TEXT.goals)}</h2>
-              <ul className="ticks">
-                {goals.map((goal) => (
-                  <li key={goal}>
-                    <Icon name="check" size={20} />
-                    {goal}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-          <section>
+          {hidden && <p className="empty">{t(SHARED.hidden)}</p>}
+          <PageParts label={t(TEXT.parts)} parts={parts} />
+          <section id="about-course">
+            {stages.length > 1 && (
+              <>
+                <h2>{t(TEXT.place)}</h2>
+                <ol className="path">
+                  {stages.map((stage, index) => (
+                    <li key={stage.id} aria-current={stage.id === course.stageId ? 'step' : undefined}>
+                      <span className="small">{count(TEXT.step, index + 1)}</span>
+                      {t(stage.name)}
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+            {t(course.audience) && (
+              <>
+                <h2>{t(TEXT.audience)}</h2>
+                <p className="pre">{t(course.audience)}</p>
+              </>
+            )}
+            {goals.length > 0 && (
+              <>
+                <h2>{t(TEXT.goals)}</h2>
+                <ul className="ticks">
+                  {goals.map((goal) => (
+                    <li key={goal}>
+                      <Icon name="check" size={20} />
+                      {goal}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </section>
+          <section id="lesson-list">
             <h2>{t(TEXT.list)}</h2>
             {lessons.length === 0 ? (
               <p className="empty">{t(TEXT.noLessons)}</p>
@@ -158,12 +227,12 @@ function Course({ course, lessons, owned, hidden }) {
               </>
             )}
           </section>
-          <section>
+          <section id="included">
             <h2>{t(TEXT.included)}</h2>
-            <ul className="ticks">
+            <ul className="included">
               {INCLUDED.map((item) => (
                 <li key={item.text.en}>
-                  <Icon name={item.icon} size={20} />
+                  <Icon name={item.icon} size={24} />
                   {t(item.text)}
                 </li>
               ))}
@@ -184,10 +253,13 @@ function LessonRow({ lesson, number }) {
   ].filter(Boolean)
   const body = (
     <>
-      <b aria-hidden="true">{n(number)}</b>
+      <b aria-hidden="true">{lesson.done ? <Icon name="check" size={20} /> : n(number)}</b>
       <span>
         <strong>{t(lesson.title)}</strong>
-        <span className="small">{details.join(' · ')}</span>
+        <span className="small">
+          {lesson.done && <span className="lesson-list__done">{t(TEXT.done)} · </span>}
+          {details.join(' · ')}
+        </span>
       </span>
       {lesson.free && <em>{t(TEXT.free)}</em>}
       {lesson.open && lesson.ready && <Icon name="play" size={20} />}

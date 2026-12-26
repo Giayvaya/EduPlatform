@@ -4,7 +4,7 @@
 
 학생은 선생님을 고르고, 그 선생님의 커리큘럼에서 강좌를 사서 영상, 퀴즈, 교재를 씁니다. 선생님은 영상만 제공하고, 커리큘럼과 자료는 회사가 만듭니다.
 
-설계와 단계별 계획은 `docs/superpowers/specs/2026-12-27-teacher-courses-design.md`에 있습니다. 지금은 1단계(선생님, 커리큘럼, 강좌 화면과 직원 관리)까지 만들었습니다. 결제는 아직 없습니다.
+설계와 단계별 계획은 `docs/superpowers/specs/2026-12-27-teacher-courses-design.md`에 있습니다. 지금은 2단계(구매, 강의실, 내 강좌)까지 만들었습니다. 실제 결제는 아직 연결하지 않았고, 내 컴퓨터에서만 시험 결제로 해 볼 수 있습니다.
 
 - 한 장 요약(영어): `docs/MiriStudy-summary.pdf`
 - 제작 지시서(영어): `docs/BUILD_PROMPT.md`, 화면 디자인은 `docs/FRONTEND_PROMPT.md`
@@ -17,6 +17,7 @@
 |---|---|---|
 | `#/` | 홈 (예시 데이터) | 3개 언어 |
 | `#/courses`, `#/courses/teacher/<선생님>`, `#/courses/<강좌>` | 선생님과 강좌 목록, 선생님의 커리큘럼, 강좌 상세 (데이터베이스) | 3개 언어 |
+| `#/courses/<강좌>/buy`, `#/lesson/<강의>` | 주문 확인과 결제, 강의실(영상, 요약, 퀴즈, 자료, 내 노트) | 3개 언어 |
 | `#/dashboard` | 대시보드 예시: 내 강좌, 일정, 노트, 설정 | 3개 언어 |
 | `#/classroom/...`, `#/quizzes` | 온라인 강의실, 퀴즈와 시험 (예시 데이터) | 3개 언어 |
 | `#/free`, `#/level-test`, `#/exams`, `#/plans`, `#/teachers`, `#/help` | 무료 강의, 수준 확인, 시험 안내, 개설 예정 강좌, 선생님, 도움말 | 3개 언어 |
@@ -47,6 +48,8 @@ npm run samples -- add
 npm run samples -- remove
 ```
 
+구매부터 수강까지 해 보려면 `TEST_PAYMENTS=1`을 설정하고 `npm run api`를 실행합니다. 돈은 나가지 않고 강좌가 실제처럼 열립니다. 공개 사이트에서는 이 설정을 넣어도 켜지지 않습니다.
+
 데이터베이스와 올린 파일은 `.data` 폴더에 저장됩니다. 이 폴더는 GitHub에 올라가지 않습니다.
 
 학생 회원가입은 두 창만 실행하면 `http://localhost:5173/#/register`에서 바로 해 볼 수 있습니다.
@@ -65,7 +68,17 @@ npm run samples -- remove
 
 직원 화면(`#/staff/catalogue`)에서 선생님, 커리큘럼 단계, 강좌, 강의 목록, 가격을 입력합니다. '사이트에 공개'를 켜기 전에는 직원에게만 보입니다. 가격을 비워 두면 '가격 준비 중'으로 나옵니다.
 
+## 구매와 수강
+
+- 구매하면 그 강좌의 영상, 퀴즈, 자료가 바로 열리고, 강좌에 적힌 기간이 지나면 닫힙니다. 다시 구매하면 새 기간이 시작되고 학습 기록은 남아 있습니다.
+- 학생 한 명은 기기 2대까지 로그인할 수 있고, 유료 강의는 한 번에 한 기기에서만 재생됩니다. 영상 위에는 그 학생의 전화번호가 움직이며 표시됩니다.
+- 직원은 `#/staff/people`에서 강좌를 직접 주거나 기간을 바꾸고, `#/staff/sales`에서 구매 내역을 봅니다.
+
+화면 녹화까지 막지는 못합니다. 전화번호 표시는 누가 유출했는지 찾기 위한 것입니다.
+
 ## 강의 자료를 만드는 순서
+
+회사가 산 녹화본은 `#/staff/catalogue`의 강의 줄에서 '영상·자료 만들기'를 눌러 3번부터 시작합니다.
 
 1. **강사 지원**: 직원이 지원서를 검토하고 승인하면 일회용 가입 링크가 나옵니다. Telegram이나 Viber로 보냅니다.
 2. **강의 접수**: 강사가 영상과 강의 내용(대본이나 메모)을 보냅니다.
@@ -81,7 +94,8 @@ npm run samples -- remove
 | 강사 지원, 약관 동의 | `applications`, `instructors` |
 | 선생님, 커리큘럼, 강좌 | `teachers`, `stages`, `courses` |
 | 강의 제작 | `submissions`, `materials`, `ai_runs` |
-| 공개 강의, 수강, 퀴즈 결과 | `lessons`, `enrollments`, `quiz_attempts` |
+| 공개 강의, 수강, 구매, 퀴즈 결과 | `lessons`, `enrollments`, `purchases`, `quiz_attempts` |
+| 이어 볼 위치, 완료 표시, 노트 | `lesson_progress`, `lesson_notes` |
 | 원본 영상 / 공개 영상 / PDF | 파일 폴더 `raw-video` / `published-video` / `materials` |
 
 비밀번호는 되돌릴 수 없는 값(해시)으로만 저장합니다. 관리자도 볼 수 없으며, 잊어버리면 재설정 링크를 새로 만듭니다.
@@ -113,7 +127,7 @@ npm run test:browser
 | 대시보드, 강의실, 퀴즈 예시 | `src/data/dashboardData.js`, `coursesData.js`, `classroomData.js`, `quizzesData.js` |
 | 오류 문구 | `src/lib/errors.js` |
 | 화면 문구 | 각 화면 파일의 `TEXT` |
-| 색과 배치 | `src/index.css`, `src/study/study.css`, `src/account/account.css` |
+| 색과 배치 | `src/index.css`, `src/study/study.css`, `src/pages/catalogue.css`, `src/account/account.css` |
 
 문구는 `L('미얀마어', '영어', '한국어')` 순서로 적습니다. 미얀마어는 문어체(-သည်)가 아니라 공손한 구어체(-ပါတယ်)로 씁니다. 기본 언어는 영어이고, 한국어는 운영자 검토용입니다.
 

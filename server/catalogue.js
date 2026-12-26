@@ -15,12 +15,19 @@ const FIRST_STAGES = [
 ]
 
 /** One text in up to three languages. Empty ones are left out, so the site falls back to English. */
-function words(row, field) {
+export function words(row, field) {
   const [my, en, ko] = LANGS.map((lang) => row[`${field}_${lang}`])
   return { en: en || my || ko || '', ...(my && { my }), ...(ko && { ko }) }
 }
 
-const lessonWords = (row) => words({ title_my: row.title_my, title_en: row.title, title_ko: row.title_ko }, 'title')
+export const lessonWords = (row) => words({ title_my: row.title_my, title_en: row.title, title_ko: row.title_ko }, 'title')
+
+/** The lesson to go on with: the one left half-way, or the first that is not done. Null when all are done. */
+export function nextLesson(lessons) {
+  const left = lessons.filter((lesson) => lesson.ready && !lesson.done)
+  const started = left.filter((lesson) => lesson.seconds > 0).sort((a, b) => b.updated_at - a.updated_at)
+  return started[0] ?? left[0] ?? null
+}
 
 const slugOf = (name, fallback) =>
   name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, MAX_SLUG - 4).replace(/^-+|-+$/g, '') || fallback
@@ -33,15 +40,20 @@ const PHOTO_TYPES = [
 const photoType = (bytes) => PHOTO_TYPES.find(([, test]) => test(bytes))?.[0]
 
 /** A lesson has a recording we can play. */
-const HAS_VIDEO = '(l.video_file_id IS NOT NULL OR l.video_embed IS NOT NULL OR l.sample_video IS NOT NULL)'
+export const HAS_VIDEO = '(l.video_file_id IS NOT NULL OR l.video_embed IS NOT NULL OR l.sample_video IS NOT NULL)'
 /** On the site for everyone. Used with the names c (courses) and t (teachers). */
 export const ON_SALE = '(c.live AND coalesce(t.live, false))'
+
+/** This person bought the course and the period has not ended. The arguments are SQL. */
+export const HAS_COURSE = (course, user) =>
+  `EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = ${course} AND e.user_id = ${user} AND (e.ends_at IS NULL OR e.ends_at > now()))`
 
 const COURSES = `
   SELECT c.*, s.name_my AS stage_my, s.name_en AS stage_en, s.name_ko AS stage_ko,
          t.slug AS teacher_slug, t.name_my, t.name_en, t.name_ko, t.sample, ${ON_SALE} AS on_sale,
          (SELECT count(*)::int FROM lessons l WHERE l.course_slug = c.slug AND l.live) AS lessons,
-         (SELECT sum(l.minutes)::int FROM lessons l WHERE l.course_slug = c.slug AND l.live) AS minutes
+         (SELECT sum(l.minutes)::int FROM lessons l WHERE l.course_slug = c.slug AND l.live) AS minutes,
+         (SELECT l.id FROM lessons l WHERE l.course_slug = c.slug AND l.live AND l.is_free AND ${HAS_VIDEO} ORDER BY l.position LIMIT 1) AS taster
   FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN stages s ON s.id = c.stage_id`
 
 const showTeacher = (row) => ({
@@ -68,6 +80,7 @@ const showCourse = (row) => ({
   days: row.days,
   price: row.price_mmk,
   sample: Boolean(row.sample),
+  taster: row.taster,
 })
 
 /** Teachers, curriculum and courses: what visitors see, and what staff change. */
@@ -129,19 +142,27 @@ export function createCatalogue({ db, audit }) {
 
   async function coursePage({ user, params }) {
     const [course] = await db.query(
-      `SELECT x.*, EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = x.slug AND e.user_id = $2) AS owned
-       FROM (${COURSES} WHERE c.slug = $1) x`,
+      `SELECT x.*, ${HAS_COURSE('x.slug', '$2')} AS owned, own.ends_at, own.user_id IS NOT NULL AS had
+       FROM (${COURSES} WHERE c.slug = $1) x LEFT JOIN enrollments own ON own.course_slug = x.slug AND own.user_id = $2`,
       [params[0], user?.id ?? null],
     )
     // Someone who has the course keeps it when it is no longer sold.
     if (!course || !(course.on_sale || course.owned || isStaff(user))) throw missing()
-    const lessons = await db.query(
-      `SELECT l.id, l.title, l.title_my, l.title_ko, l.minutes, l.book_page, l.is_free, ${HAS_VIDEO} AS ready
-       FROM lessons l WHERE l.course_slug = $1 AND l.live ORDER BY l.position, l.published_at, l.id`,
-      [course.slug],
-    )
+    const [lessons, stages, [teacher]] = await Promise.all([
+      db.query(
+        `SELECT l.id, l.title, l.title_my, l.title_ko, l.minutes, l.book_page, l.is_free, ${HAS_VIDEO} AS ready,
+                coalesce(p.done, false) AS done, coalesce(p.seconds, 0) AS seconds, p.updated_at
+         FROM lessons l LEFT JOIN lesson_progress p ON p.lesson_id = l.id AND p.user_id = $2
+         WHERE l.course_slug = $1 AND l.live ORDER BY l.position, l.published_at, l.id`,
+        [course.slug, user?.id ?? null],
+      ),
+      db.query('SELECT * FROM stages WHERE teacher_id = $1 ORDER BY position, name_en', [course.teacher_id]),
+      db.query(`SELECT ${TEACHER} FROM teachers WHERE id = $1`, [course.teacher_id]),
+    ])
     return {
       course: { ...showCourse(course), audience: words(course, 'audience'), goals: words(course, 'goals'), lang: course.lang },
+      teacher: teacher ? showTeacher(teacher) : null,
+      stages: stages.map((row) => ({ id: row.id, name: words(row, 'name') })),
       lessons: lessons.map((row) => ({
         id: row.id,
         title: lessonWords(row),
@@ -150,8 +171,13 @@ export function createCatalogue({ db, audit }) {
         free: row.is_free,
         ready: row.ready,
         open: row.is_free || course.owned || isStaff(user),
+        done: row.done,
       })),
       owned: course.owned,
+      // Bought before, and the period is over.
+      ended: course.had && !course.owned,
+      endsAt: course.ends_at,
+      next: course.owned ? (nextLesson(lessons)?.id ?? null) : null,
       hidden: !course.on_sale,
     }
   }
@@ -348,13 +374,29 @@ export function createCatalogue({ db, audit }) {
 
   const saveLesson = ({ user, params, body }) =>
     db.tx(async (tx) => {
-      const [lesson] = await tx.query('SELECT submission_id FROM lessons WHERE id = $1 FOR UPDATE', [params[0]])
+      const [lesson] = await tx.query('SELECT submission_id, video_embed FROM lessons WHERE id = $1 FOR UPDATE', [params[0]])
       if (!lesson) throw missing()
       // A lesson from the production page keeps the recording that was approved there.
+      if (lesson.submission_id && lesson.video_embed && body.isFree !== true) throw new Problem(400, 'embed_free_only')
       const video = lesson.submission_id ? {} : { video_embed: freeVideo(body) }
       await update(tx, 'lessons', 'id', params[0], { ...lessonFields(body), ...video })
       await audit(tx, user, 'lesson_saved', params[0])
       return { id: params[0] }
+    })
+
+  /** Staff put a bought recording on a listed lesson: this opens its production page. */
+  const startWork = ({ user, params, body }) =>
+    db.tx(async (tx) => {
+      const [lesson] = await tx.query('SELECT * FROM lessons WHERE id = $1 FOR UPDATE', [params[0]])
+      if (!lesson) throw missing()
+      if (lesson.submission_id) return { id: lesson.submission_id }
+      if (body.rightsConfirmed !== true) throw new Problem(400, 'rights_needed')
+      const work = await insert(tx, 'submissions', {
+        course_slug: lesson.course_slug, title: lesson.title, transcript: '', rights_confirmed: true,
+      })
+      await update(tx, 'lessons', 'id', lesson.id, { submission_id: work.id })
+      await audit(tx, user, 'lesson_submitted', work.id)
+      return { id: work.id }
     })
 
   const removeLesson = ({ user, params }) =>
@@ -387,6 +429,7 @@ export function createCatalogue({ db, audit }) {
     ['POST', `/manage/courses/${slug}`, staff, saveCourse],
     ['POST', '/manage/lessons', staff, addLesson],
     ['POST', `/manage/lessons/${id}`, staff, saveLesson],
+    ['POST', `/manage/lessons/${id}/work`, staff, startWork],
     ['POST', `/manage/lessons/${id}/remove`, staff, removeLesson],
   ]
 }

@@ -310,5 +310,8 @@ test('publishing needs a video, and only from hosts we allow', async () => {
   const id = await readyLesson({ upload: false })
   assert.equal((await move(staff, id, 'published')).code, 'video_missing')
   assert.equal((await move(staff, id, 'published', { videoEmbed: 'https://evil.example/player' })).code, 'embed_host')
-  await ok(move(staff, id, 'published', { videoEmbed: 'https://www.youtube-nocookie.com/embed/abcdefghijk' }))
+  const videoEmbed = 'https://www.youtube-nocookie.com/embed/abcdefghijk'
+  // Anyone with the link can watch it, so it is never used for a paid lesson.
+  assert.equal((await move(staff, id, 'published', { videoEmbed })).code, 'embed_free_only')
+  await ok(move(staff, id, 'published', { videoEmbed, isFree: true }))
 })

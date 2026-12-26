@@ -10,6 +10,13 @@ const DATA = path.resolve(process.env.DATA_DIR ?? '.data')
 export const openConfiguredDatabase = () =>
   openDatabase({ url: process.env.DATABASE_URL, folder: path.join(DATA, 'database') })
 
+/**
+ * No payment service is connected yet. A test payment opens a course for nothing,
+ * so it needs its own switch and never works on a public site.
+ */
+export const paymentMode = (env) =>
+  env.TEST_PAYMENTS === '1' && env.NODE_ENV !== 'production' && !env.VERCEL ? 'test' : 'off'
+
 /** Builds the real app from environment variables. See .env.example. */
 export async function startApp() {
   const production = process.env.NODE_ENV === 'production'
@@ -25,6 +32,7 @@ export async function startApp() {
     printPdf,
     secret: secret ?? 'local-development-only',
     secure: production,
+    payments: paymentMode(process.env),
     recruiting: process.env.RECRUITING_OPEN === '1',
     registering: process.env.REGISTRATION_OPEN !== '0',
     // On Vercel every request comes through its proxy, which sets this header itself.

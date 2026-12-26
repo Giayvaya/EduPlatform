@@ -184,10 +184,9 @@
 }
 
 .catalog-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
   padding-top: 14px;
   border-top: 1px solid var(--color-border-subtle);
 }
@@ -201,9 +200,32 @@
   color: var(--color-text-muted);
 }
 
+.catalog-card__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+}
+
+.catalog-card__price strong {
+  color: var(--color-navy);
+  font-size: 1.05rem;
+}
+
+/* The two buttons share one line when both fit. */
+.catalog-card__footer:has(.btn-secondary) {
+  grid-template-columns: 1fr 1fr;
+}
+
+.catalog-card__footer:has(.btn-secondary) .catalog-card__price {
+  grid-column: 1 / -1;
+}
+
 .catalog-card__btn {
-  padding: 9px 14px;
-  flex-shrink: 0;
-  white-space: nowrap;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 10px;
+  text-align: center;
   font-size: 0.86rem;
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { EXAMS } from '../data/courses'
 import { call, homeOf, refreshSession, signOut, useApi, useSession } from '../lib/account'
 import { L, useLang } from '../lib/lang'
+import { useRoute } from '../lib/route'
 import { Action, ErrorNote, Field, Form, Loaded, PasswordInput } from './Form'
 import { ROLES } from './words'
 
@@ -53,11 +54,13 @@ const TERMS = [
 export function EntryTabs({ current }) {
   const { t } = useLang()
   const { registering, closed } = useSession()
+  const { query } = useRoute()
+  const next = query.get('next')
   if (!registering && !closed) return null
   return (
     <nav className="entry-tabs" aria-label={t(TEXT.either)}>
       {['login', 'register'].map((page) => (
-        <a key={page} href={`#/${page}`} aria-current={page === current ? 'page' : undefined}>
+        <a key={page} href={`#/${page}${next ? `?next=${encodeURIComponent(next)}` : ''}`} aria-current={page === current ? 'page' : undefined}>
           {t(TEXT[page])}
         </a>
       ))}
@@ -115,8 +118,8 @@ export function LoginPage({ route }) {
         submit={TEXT.login}
         closed={closed}
         onSend={async (values) => {
-          const { user: found } = await call('/login', values)
-          await refreshSession()
+          const { user: found, signedOut } = await call('/login', values)
+          await refreshSession({ signedOut })
           // Back to the page that asked for the sign-in. Only a place on this site is possible here.
           window.location.hash = route.query.get('next') ?? homeOf(found.role)
         }}

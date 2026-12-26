@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { access } from 'node:fs/promises'
 import { after, before, beforeEach, test } from 'node:test'
+import { contentProblems } from '../server/content.js'
+import { SAMPLE_MATERIALS } from '../server/sample-materials.js'
 import { SAMPLES, addSamples, removeSamples } from '../server/samples.js'
 import { startTestApp } from './helpers.js'
 
@@ -64,7 +66,7 @@ test('a hidden teacher or course cannot be opened by its address, except by staf
   const free = await lesson({ isFree: true, videoEmbed: 'https://www.youtube-nocookie.com/embed/abcdefghijk' })
   const paid = await lesson({ position: 2 })
   assert.equal((await visitor.get(`/lessons/${free}`)).status, 200)
-  assert.equal((await visitor.get(`/lessons/${paid}`)).status, 404)
+  assert.equal((await visitor.get(`/lessons/${paid}`)).code, 'course_needed')
 
   const [{ id }] = await app.db.query('SELECT id FROM users WHERE phone = $1', [student.phone])
   await ok(staff.post(`/people/${id}/courses`, { courseSlug: slug }))
@@ -151,6 +153,8 @@ test('samples are marked, can be added twice, and leave nothing behind', async (
     for (const file of [taster.sample_video, taster.sample_video.replace('.mp4', '.jpg')]) await access(new URL(`../public${file}`, import.meta.url))
     const { lessons } = await ok(visitor.get(`/courses/${course.slug}`))
     assert.deepEqual(lessons.map((item) => item.open), [true, false, false])
+    for (const [kind, content] of Object.entries(SAMPLE_MATERIALS[course.slug])) assert.deepEqual(contentProblems(kind, content), [])
+    assert.deepEqual((await ok(visitor.get(`/lessons/${lessons[0].id}`))).materials.map((item) => item.kind).sort(), ['quiz', 'summary'])
   }
   const count = async (table) => (await app.db.query(`SELECT count(*)::int AS n FROM ${table}`))[0].n
   const lessons = await count('lessons')

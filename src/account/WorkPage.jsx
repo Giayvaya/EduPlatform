@@ -48,7 +48,7 @@ const TEXT = {
   ask: L('ဆရာကို ပြင်ခိုင်းရန်', 'Ask the instructor for changes', '강사에게 수정 요청'),
   publish: L('ထုတ်ဝေရန်', 'Publish', '공개'),
   takeDown: L('ထုတ်ဝေမှု ရပ်ရန်', 'Take down', '공개 중지'),
-  embed: L('ဗီဒီယိုဖွင့်မယ့် လင့်ခ် (ဖိုင်တင်ထားရင် မလိုပါ)', 'Player link (not needed if a file is uploaded)', '재생 링크 (올린 파일이 있으면 필요 없음)'),
+  embed: L('ဗီဒီယိုဖွင့်မယ့် လင့်ခ် (အခမဲ့သင်ခန်းစာအတွက်ပဲ)', 'Player link (free lessons only)', '재생 링크 (맛보기 강의에만 사용)'),
   position: L('သင်တန်းရှိ အစဉ်', 'Order in the course', '강좌 안 순서'),
   free: L('အခမဲ့သင်ခန်းစာအဖြစ် လူတိုင်းကို ပြရန်', 'Free lesson: anyone can watch', '무료 강의로 누구나 보기'),
   view: L('ကျောင်းသားမြင်ရတဲ့အတိုင်း ကြည့်ရန်', 'See it as a student', '학생 화면으로 보기'),
@@ -81,6 +81,9 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
   const { id, status } = submission
   const video = files.find((file) => file.area === 'raw-video')
   const editable = ['submitted', 'changes_requested'].includes(status)
+  // A recording that we bought: there is no instructor to ask, so staff write everything.
+  const own = staff && submission.by_staff
+  const writable = own ? ['submitted', 'changes_requested', 'in_production'].includes(status) : !staff && editable
   const move = (to, extra) => call(`/submissions/${id}/move`, { to, ...extra }).then(reload)
 
   return (
@@ -133,11 +136,11 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
           </section>
 
           <section className="panel">
-            {!staff && editable ? (
+            {writable ? (
               <>
                 <h2>{t(TEXT.edit)}</h2>
                 <Form submit={TEXT.save} onSend={(values) => call(`/submissions/${id}`, values).then(reload)}>
-                  <LessonFields title={submission.title} transcript={submission.transcript} videoLink={submission.video_link ?? ''} />
+                  <LessonFields title={submission.title} transcript={submission.transcript} videoLink={submission.video_link ?? ''} own={own} />
                 </Form>
               </>
             ) : (
@@ -152,7 +155,7 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
         <aside className="panel work__next">
           <h2>{t(TEXT.next)}</h2>
           {staff ? (
-            <StaffSteps status={status} move={move} hasVideo={Boolean(video)} lesson={lesson} />
+            <StaffSteps status={status} move={move} hasVideo={Boolean(video)} lesson={lesson} own={own} />
           ) : status === 'changes_requested' ? (
             <Action label={TEXT.resend} onRun={() => move('submitted')} />
           ) : (
@@ -170,7 +173,7 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
 }
 
 /** `lesson` holds the choices from the last time it was published, if any. */
-function StaffSteps({ status, move, hasVideo, lesson }) {
+function StaffSteps({ status, move, hasVideo, lesson, own }) {
   const { t } = useLang()
   const publishing = status === 'ready' || status === 'unpublished'
   return (
@@ -202,7 +205,7 @@ function StaffSteps({ status, move, hasVideo, lesson }) {
       )}
       {publishing && <Action plain label={TEXT.back} onRun={() => move('in_production')} />}
       {status === 'published' && <Action plain label={TEXT.takeDown} onRun={() => move('unpublished')} />}
-      {['submitted', 'in_production', 'ready'].includes(status) && (
+      {!own && ['submitted', 'in_production', 'ready'].includes(status) && (
         <details>
           <summary>{t(TEXT.ask)}</summary>
           <Form submit={TEXT.ask} onSend={(values) => move('changes_requested', values)}>

@@ -33,7 +33,7 @@ const NOTICE = [
   L('အသက် ၁၈ နှစ် မပြည့်သေးရင် မိဘ ဒါမှမဟုတ် အုပ်ထိန်းသူဆီက အရင် ခွင့်တောင်းပါ။', 'If you are under 18, ask a parent or guardian first.', '만 18세 미만이면 먼저 보호자의 허락을 받으세요.'),
 ]
 
-export default function RegisterPage() {
+export default function RegisterPage({ route }) {
   const { t } = useLang()
   const { ready, user, registering, closed, error } = useSession()
   if (!ready) return <div className="wrap page" />
@@ -58,7 +58,7 @@ export default function RegisterPage() {
           if (password !== again) throw Object.assign(new Error('different'), { code: 'password_match' })
           await call('/register', { name, phone, password, acceptTerms: accept === 'on' })
           await refreshSession()
-          window.location.hash = '#/learn'
+          window.location.hash = route.query.get('next') ?? '#/learn'
         }}
       >
         <Field label={TEXT.name}>

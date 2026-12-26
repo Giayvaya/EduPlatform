@@ -2,7 +2,7 @@
  * Opens the real site in Chrome and uses it as a teacher, staff member and student.
  *
  *   npm run dev            (in another window; `npm run api` must be stopped)
- *   npm run test:browser -- [site address] [folder for screenshots]
+ *   npm run test:browser -- [site address] [folder for screenshots] [parts, such as buying,account]
  *
  * The database is new and temporary. The AI is replaced by a stand-in.
  */
@@ -15,11 +15,12 @@ import { TRANSCRIPT, makePassword, makePhone, startTestApp } from './helpers.js'
 
 const SITE = process.argv[2] ?? 'http://127.0.0.1:5173'
 const OUT = path.resolve(process.argv[3] ?? '.data/screenshots')
+const ONLY = process.argv[4]?.split(',')
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const LANGS = ['my', 'en', 'ko']
 const WIDTHS = [320, 360, 768, 1101, 1280]
 const STUDY = ['plans', 'plans?exam=ielts', 'course/korean-basics', 'course/ged-math', 'teachers', 'free', 'level-test', 'exams', 'exams/ged', 'help', 'course/unknown']
-const DEMO = ['', 'courses', 'courses/teacher/sample-teacher-a', 'courses/sample-first-korean', 'classroom/enrolled-kor-101', 'quizzes', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take']
+const DEMO = ['', 'courses', 'courses/teacher/sample-teacher-a', 'courses/sample-first-korean', 'courses/sample-first-korean/buy', 'classroom/enrolled-kor-101', 'quizzes', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take']
 const DASHBOARD = ['dashboard', 'dashboard/courses', 'dashboard/schedule', 'dashboard/notes', 'dashboard/settings']
 
 mkdirSync(OUT, { recursive: true })
@@ -35,7 +36,8 @@ async function visitor(lang) {
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
   page.on('pageerror', (error) => faults.push(`script error: ${error.message}`))
-  page.on('console', (message) => message.type() === 'error' && faults.push(`console: ${message.text()} ${page.url()}`))
+  const refused = /status of (401|403|409)/ // Logged by Chrome; `refusals` marks a window where they are part of the test.
+  page.on('console', (message) => message.type() === 'error' && !(page.refusals && refused.test(message.text())) && faults.push(`console: ${message.text()} ${page.url()}`))
   page.on('request', (request) => {
     const url = new URL(request.url())
     if (url.protocol.startsWith('http') && url.host !== new URL(SITE).host) faults.push(`external request: ${url.host}`)
@@ -251,11 +253,16 @@ async function courseFlow(page) {
   await page.waitForSelector('.lesson-list')
   expect(await page.$('.navbar__links [aria-current=page][href="#/courses"], .navbar__links .active[href="#/courses"], .navbar__links [class*=active][href="#/courses"]'), 'the menu does not mark Courses')
   expect((await count('.lesson-list a')) === 1, 'more than the free lesson opens before buying')
-  await clickText(page, /^buy$/i)
-  await page.waitForFunction(() => /cannot buy yet/.test(document.querySelector('.course-page__buy [role=status]').textContent))
+  await page.click('.course-page__buy a.button')
+  await page.waitForSelector('.buy-page a[href^="#/login?next="]')
+  await page.goBack()
+  await page.waitForSelector('.lesson-list a')
   await page.click('.lesson-list a')
-  await page.waitForSelector('.work, .player')
+  await page.waitForSelector('.class__side')
+  expect((await count('.class__side li a')) === 1, 'a visitor can open a paid lesson from the lesson list')
+  expect(!(await page.$('#lesson-note')), 'a visitor gets notes that cannot be kept')
   await inspect(page, 'en', 'free lesson')
+  await shot(page, 'free-lesson-en', 1280)
   await page.setViewport({ width: 1280, height: 900 })
   const before = faults.length
   await open(page, 'courses/none')
@@ -327,7 +334,7 @@ async function catalogueFlow(page) {
   await show(`staff/catalogue?teacher=${id}`, 'main .panel:last-of-type')
   expect(await seen(), 'a course that is shown is missing on the site')
   await open(page, `courses/teacher/${await page.$eval('main .actions a:nth-child(2)', (item) => item.hash.split('/').pop())}`)
-  await page.waitForSelector('.teacher-top img')
+  await page.waitForSelector('.band img')
   await page.waitForSelector('.curriculum__course')
   expect(!(await page.$('.study .empty')), 'a shown teacher is still marked as hidden')
 }
@@ -480,6 +487,132 @@ async function registerFlow(lang) {
   await page.waitForFunction(() => window.location.hash === '#/learn' && document.querySelector('.empty'))
 }
 
+/** A new person buys a course, watches it on two devices, comes back to the same place, and the time runs out. */
+async function buyFlow(lang) {
+  const page = await visitor(lang)
+  const expect = (right, text) => right || faults.push(`${lang} buying: ${text}`)
+  page.refusals = true
+  const wide = (window) => window.setViewport({ width: 1280, height: 900 })
+  const slug = 'sample-ielts-grammar'
+  const phone = makePhone().slice(1)
+  const password = makePassword()
+  await open(page, `courses/${slug}/buy`)
+  await page.waitForSelector('.buy-page a[href^="#/register"]')
+  await page.click('.buy-page a[href^="#/register"]')
+  await fill(page, 'name', 'Test Student')
+  await fill(page, 'phone', phone)
+  await fill(page, 'password', password)
+  await fill(page, 'again', password)
+  await page.click('main [name=accept]')
+  await page.click('main form .button')
+  await page.waitForSelector('.buy-page__pay') // Straight back to the order.
+  await inspect(page, lang, 'buy')
+  await shot(page, `buy-${lang}`, 1280)
+  await shot(page, `buy-${lang}-phone`, 390)
+  await wide(page)
+  await page.click('.buy-page__pay')
+  await page.waitForSelector('.buy-page__done')
+  await inspect(page, lang, 'bought')
+  await shot(page, `bought-${lang}`, 1280)
+  await wide(page)
+  await open(page, `courses/${slug}`)
+  await page.waitForSelector('.course-page__state')
+  await inspect(page, lang, 'owned course')
+  await shot(page, `owned-${lang}`, 1280)
+  await wide(page)
+  expect((await page.$$('.lesson-list a')).length > 1, 'the lessons did not open after buying')
+
+  // A paid lesson: it plays, shows whose copy it is, and keeps the place and the notes.
+  await page.$eval('.lesson-list li:nth-child(2) a', (item) => item.click())
+  await page.waitForSelector('.class video')
+  const lesson = await page.evaluate(() => window.location.hash.slice(2))
+  const play = (window, at) => window.$eval('.class video', async (video, start) => {
+    video.muted = true
+    await video.play()
+    if (start) video.currentTime = start
+    await new Promise((done) => setTimeout(done, 900))
+    return { time: video.currentTime, length: video.duration }
+  }, at)
+  const { time, length } = await play(page, 3)
+  expect(time > 3 && length > 5, `the paid lesson did not play (${time} of ${length})`)
+  expect((await page.$eval('.player-box__mark', (item) => item.textContent)).includes(phone.slice(-4)), 'the picture does not show whose copy it is')
+  await page.click('#tab-notes')
+  await page.type('#lesson-note', 'my own note')
+  await inspect(page, lang, 'paid lesson')
+  await shot(page, `class-${lang}`, 1280)
+  await shot(page, `class-${lang}-phone`, 390)
+  await wide(page)
+  await page.$eval('.class video', (video) => video.pause())
+  await open(page, 'learn')
+  await page.waitForSelector('.resume')
+  await inspect(page, lang, 'learn with a course')
+  await shot(page, `learn-${lang}`, 1280)
+  await shot(page, `learn-${lang}-phone`, 390)
+  await wide(page)
+  await page.click('.resume')
+  await page.waitForSelector('.class video')
+  expect((await page.evaluate(() => window.location.hash.slice(2))) === lesson, 'the page for going on leads to another lesson')
+  expect((await page.$eval('#lesson-note', (item) => item.value)) === 'my own note', 'the note was lost')
+  const again = await play(page)
+  expect(again.time > 3, `the lesson started again from the beginning (${again.time})`)
+
+  await page.$eval('.class video', (video) => {
+    video.loop = true // Still playing when the other device starts.
+    video.currentTime = video.duration * 0.92
+  })
+  await page.waitForSelector('.class__done[aria-pressed=true]') // Watched to the end.
+
+  // A second device takes over the picture, and the first one says so and can take it back.
+  const signIn = async (window) => {
+    await open(window, 'login')
+    await fill(window, 'phone', phone)
+    await fill(window, 'password', password)
+    await window.click('main form .button')
+    await window.waitForSelector('.mine')
+  }
+  const second = await visitor(lang)
+  second.refusals = true
+  await signIn(second)
+  await open(second, lesson)
+  await second.waitForSelector('.class video')
+  await play(second)
+  await page.bringToFront()
+  await page.$eval('.class video', (video) => video.pause()) // Pausing saves the place, and the server answers that another device plays.
+  await page.waitForSelector('.player-box__message')
+  await inspect(page, lang, 'stopped lesson')
+  await shot(page, `stopped-${lang}`, 1280, false)
+  await wide(page)
+  await page.click('.player-box__message .button')
+  await gone(page, '.player-box__message')
+
+  // The third device closes the oldest one.
+  const third = await visitor(lang)
+  third.refusals = true
+  await signIn(third)
+  await third.waitForSelector('.app__notice--devices')
+  await inspect(third, lang, 'learn on a third device')
+
+  // The finished lesson is finished here too. The person can change that. Then the time runs out.
+  await third.bringToFront()
+  await open(third, lesson)
+  await third.waitForSelector('.class__done[aria-pressed=true]')
+  await third.click('.class__done')
+  await third.waitForSelector('.class__done[aria-pressed=false]')
+  await third.click('.class__done')
+  await third.waitForSelector('.class__done[aria-pressed=true]')
+  await third.waitForNetworkIdle({ idleTime: 120 })
+  await app.db.query("UPDATE enrollments SET ends_at = now() - interval '1 minute' WHERE user_id = (SELECT id FROM users WHERE phone LIKE '%' || $1)", [phone.slice(-8)])
+  await open(third, 'learn')
+  await third.waitForSelector('.mine__ended')
+  await inspect(third, lang, 'learn after the end')
+  await shot(third, `ended-${lang}`, 1280)
+  await wide(third)
+  await open(third, lesson)
+  await third.waitForSelector(`main a.button[href="#/courses/${slug}"]`)
+  await inspect(third, lang, 'lesson after the end')
+  await Promise.all([second, third].map((window) => window.close()))
+}
+
 async function accountPages() {
   const admin = await app.admin()
   const [staff, teacher, student] = await Promise.all([visitor('my'), visitor('my'), visitor('my')])
@@ -598,10 +731,12 @@ async function accountPages() {
   await staff.waitForFunction((old) => document.querySelector('.invite-link code').textContent !== old, {}, studentLink)
   if ((await staff.$eval('.invite-link button', (item) => item.textContent.replaceAll('\u2060', ''))) !== 'လင့်ခ်ကူးရန်') faults.push('a new link says it was already copied')
   await join(student, studentLink.split('/').pop())
-  await student.waitForSelector('.panel .rows a')
+  await student.waitForSelector('.mine h2 a')
   await inspect(student, 'my', 'learn')
+  await student.click('.mine h2 a')
+  await student.waitForSelector('.lesson-list a')
   // The course also has lessons without a recording, so the published one is chosen by its title.
-  await student.evaluate(() => [...document.querySelectorAll('.panel .rows a')].find((item) => item.textContent.replaceAll('\u2060', '').includes('ဟန်ဂူးလ်')).click())
+  await student.evaluate(() => [...document.querySelectorAll('.lesson-list a')].find((item) => item.textContent.replaceAll('\u2060', '').includes('ဟန်ဂူးလ်')).click())
   await student.waitForSelector('main video')
   const played = await student.$eval('main video', async (video) => {
     video.muted = true
@@ -610,7 +745,13 @@ async function accountPages() {
     return video.currentTime
   })
   if (!(played > 0)) faults.push('the published video did not play')
-  await inspect(student, 'my', 'lesson')
+  for (const tab of await student.$$('[role=tab]')) {
+    await student.setViewport({ width: 1280, height: 900 })
+    await tab.click()
+    await inspect(student, 'my', 'lesson')
+  }
+  await student.setViewport({ width: 1280, height: 900 })
+  await student.click('#tab-quiz')
   for (const [index, pick] of [0, 1, 2, 3, 1].entries()) {
     await student.click(`.quiz-list > li:nth-child(${index + 1}) .choice:nth-of-type(${pick + 1}) input`)
   }
@@ -618,7 +759,7 @@ async function accountPages() {
   await student.waitForSelector('.score')
   const score = await student.$eval('.score', (item) => item.textContent)
   if (!score.includes('၄/၅')) faults.push(`unexpected score: ${score}`)
-  const best = await student.$$eval('.panel .small', (items) => items.map((item) => item.textContent).join())
+  const best = await student.$$eval('#part-quiz .small', (items) => items.map((item) => item.textContent).join())
   if (!best.includes('အကောင်းဆုံး ရမှတ်: ၄/၅')) faults.push('the best score was not updated after the quiz')
   await shot(student, 'lesson', 1280)
   await shot(student, 'lesson-phone', 390)
@@ -636,11 +777,11 @@ async function accountPages() {
   await student.removeScriptToEvaluateOnNewDocument(identifier)
   await student.evaluate(() => (window.connected = true))
   await press(student, 'ထပ်ကြိုးစားရန်')
-  await student.waitForSelector('.panel .rows a')
+  await student.waitForSelector('.mine h2 a')
 
   // The same screens in the other languages.
   for (const lang of ['en', 'ko']) {
-    for (const [page, routes] of [[staff, ['staff/catalogue', 'staff/catalogue?course=sample-first-korean', 'staff/lessons', 'staff/applications', 'staff/people', work, 'login']], [teacher, ['studio', work]], [student, ['learn', 'login']]]) {
+    for (const [page, routes] of [[staff, ['staff/catalogue', 'staff/catalogue?course=sample-first-korean', 'staff/lessons', 'staff/applications', 'staff/people', 'staff/sales', work, 'login']], [teacher, ['studio', work]], [student, ['learn', 'login']]]) {
       await page.select('.navbar__lang', lang)
       for (const route of routes) {
         await open(page, route)
@@ -655,6 +796,8 @@ async function accountPages() {
   await gone(staff, '.error-note')
 }
 
+const part = (name, run, langs = LANGS) => (!ONLY || ONLY.includes(name) ? langs.map(run) : [])
+
 const started = Date.now()
 let video
 const photo = path.join(import.meta.dirname, '../public/samples/ielts.jpg')
@@ -664,13 +807,14 @@ try {
   video = await makeVideo(studio)
   await studio.close()
   await Promise.all([
-    ...LANGS.map((lang) => publicPages(lang, STUDY)),
-    ...LANGS.map((lang) => publicPages(lang, DEMO)),
-    ...LANGS.map(dashboard),
-    demoFlow(),
-    accountPages(),
-    ...LANGS.map(registerFlow),
-    ...LANGS.map(closedFlow),
+    ...part('public', (lang) => publicPages(lang, STUDY)),
+    ...part('public', (lang) => publicPages(lang, DEMO)),
+    ...part('dashboard', dashboard),
+    ...part('demo', demoFlow, ['en']),
+    ...part('account', accountPages, ['my']),
+    ...part('register', registerFlow),
+    ...part('buying', buyFlow),
+    ...part('closed', closedFlow),
   ])
 } catch (error) {
   faults.push(`stopped: ${error.stack}`)

@@ -1,0 +1,196 @@
+.player-box {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: #0b1a30;
+  color: #fff;
+}
+
+.player-box__frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+.player-box video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  cursor: pointer;
+}
+
+.player-box video:focus-visible {
+  outline: 3px solid #8fc1f7;
+  outline-offset: -3px;
+}
+
+.player-box__mark {
+  position: absolute;
+  color: rgb(255 255 255 / 45%);
+  font-size: clamp(0.8rem, 1.8vw, 1.1rem);
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 3px rgb(0 0 0 / 60%);
+  pointer-events: none;
+}
+
+.player-box__start {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  width: 76px;
+  height: 76px;
+  margin: auto;
+  border-radius: 50%;
+  background: rgb(20 43 77 / 82%);
+  pointer-events: none;
+}
+
+.player-box__start svg {
+  margin-left: 5px;
+  fill: currentColor;
+}
+
+.player-box__message {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: rgb(11 26 48 / 92%);
+  text-align: center;
+}
+
+.study .player-box__message .button {
+  background: #fff;
+  color: var(--color-navy);
+}
+
+.player-box__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  padding: 2px 8px 6px;
+}
+
+.player-box__controls button,
+.player-box__controls select {
+  display: grid;
+  place-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Only as wide as the speed, so every button fits on one line of a phone. */
+.player-box__controls select {
+  width: 52px;
+  appearance: none;
+  text-align: center;
+  text-align-last: center;
+}
+
+.player-box__controls button:hover,
+.player-box__controls select:hover {
+  background: rgb(255 255 255 / 14%);
+}
+
+.player-box__controls :focus-visible {
+  outline: 2px solid #8fc1f7;
+  outline-offset: -2px;
+}
+
+.player-box__controls option {
+  color: var(--color-navy);
+}
+
+.player-box__time {
+  margin-right: auto;
+  padding-inline: 6px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.study .page .player-box__controls input[type='range'] {
+  flex: 1 0 100%;
+  min-height: 0;
+  height: 44px;
+  margin: 0 0 -8px;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: linear-gradient(to right, #8fc1f7 var(--played), rgb(255 255 255 / 28%) var(--played)) center / 100% 4px no-repeat;
+  cursor: pointer;
+}
+
+.player-box__controls input[type='range']::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  appearance: none;
+  background: #fff;
+}
+
+.player-box__controls input[type='range']::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.player-box:fullscreen,
+.player-box--cover {
+  display: flex;
+  flex-direction: column;
+  border-radius: 0;
+}
+
+.player-box--cover {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.player-box:fullscreen .player-box__frame,
+.player-box--cover .player-box__frame {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+/* Phones have their own volume buttons, and the time stays readable. */
+@media (max-width: 480px) {
+  .player-box__sound {
+    display: none !important;
+  }
+
+  .player-box__time {
+    font-size: 0.8rem;
+    padding-inline: 2px;
+  }
+}
+
+@media (max-width: 350px) {
+  .player-box__controls {
+    padding-inline: 2px;
+  }
+
+  .player-box__time {
+    font-size: 0.72rem;
+  }
+}

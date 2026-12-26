@@ -10,6 +10,7 @@
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import { openConfiguredDatabase } from './config.js'
+import { SAMPLE_MATERIALS } from './sample-materials.js'
 
 // Each text is Burmese, English, Korean.
 const STAGES = [
@@ -42,8 +43,8 @@ export const SAMPLES = [
       ],
       lessons: [
         { title: ['ကိုရီးယားလို မိတ်ဆက်ကြမယ်', 'Introduce yourself in Korean', '한국어로 자기소개하기'], minutes: 1, page: 5, video: '/samples/korean.mp4' },
-        { title: ['နာမည်နဲ့ အလုပ်အကိုင် မေးကြမယ်', 'Ask about names and jobs', '이름과 직업 묻기'], minutes: 10, page: 9 },
-        { title: ['ဒါ ဘာလဲ', 'What is this?', '이것은 무엇입니까?'], minutes: 12, page: 14 },
+        { title: ['နာမည်နဲ့ အလုပ်အကိုင် မေးကြမယ်', 'Ask about names and jobs', '이름과 직업 묻기'], minutes: 1, page: 9, video: '/samples/korean.mp4' },
+        { title: ['ဒါ ဘာလဲ', 'What is this?', '이것은 무엇입니까?'], minutes: 1, page: 14, video: '/samples/korean.mp4' },
       ],
     },
   },
@@ -65,8 +66,8 @@ export const SAMPLES = [
       ],
       lessons: [
         { title: ['Past simple လား၊ Present perfect လား', 'Past simple or present perfect?', '과거형일까, 현재완료일까?'], minutes: 1, page: 5, video: '/samples/ielts.mp4' },
-        { title: ['ဝါကျရှည်တွေကို ဆက်ရေးကြမယ်', 'Joining sentences', '문장 이어 쓰기'], minutes: 11, page: 10 },
-        { title: ['ဂရပ်ထဲက ကိန်းဂဏန်းတွေကို နှိုင်းယှဉ်ကြမယ်', 'Comparing numbers in a graph', '그래프의 수치 비교하기'], minutes: 12, page: 16 },
+        { title: ['ဝါကျရှည်တွေကို ဆက်ရေးကြမယ်', 'Joining sentences', '문장 이어 쓰기'], minutes: 1, page: 10, video: '/samples/ielts.mp4' },
+        { title: ['ဂရပ်ထဲက ကိန်းဂဏန်းတွေကို နှိုင်းယှဉ်ကြမယ်', 'Comparing numbers in a graph', '그래프의 수치 비교하기'], minutes: 1, page: 16, video: '/samples/ielts.mp4' },
       ],
     },
   },
@@ -88,8 +89,8 @@ export const SAMPLES = [
       ],
       lessons: [
         { title: ['အပိုင်းကိန်းကနေ ရာခိုင်နှုန်းသို့', 'From fractions to percentages', '분수를 퍼센트로 바꾸기'], minutes: 1, page: 5, video: '/samples/ged.mp4' },
-        { title: ['လျှော့ဈေး တွက်ကြမယ်', 'Working out a discount', '할인 금액 계산하기'], minutes: 10, page: 11 },
-        { title: ['x ကို ရှာကြမယ်', 'Finding x', 'x 구하기'], minutes: 12, page: 17 },
+        { title: ['လျှော့ဈေး တွက်ကြမယ်', 'Working out a discount', '할인 금액 계산하기'], minutes: 1, page: 11, video: '/samples/ged.mp4' },
+        { title: ['x ကို ရှာကြမယ်', 'Finding x', 'x 구하기'], minutes: 1, page: 17, video: '/samples/ged.mp4' },
       ],
     },
   },
@@ -111,8 +112,14 @@ export async function removeSamples(db) {
     const mine = 'SELECT slug FROM courses WHERE teacher_id IN (SELECT id FROM teachers WHERE sample)'
     await tx.query(`DELETE FROM lessons WHERE course_slug IN (${mine})`)
     await tx.query(`DELETE FROM enrollments WHERE course_slug IN (${mine})`)
+    await tx.query(`DELETE FROM purchases WHERE method = 'test' AND course_slug IN (${mine})`)
+    // Only what this file made: no teacher account behind it and no uploaded file.
+    await tx.query(
+      `DELETE FROM submissions s WHERE s.instructor_id IS NULL AND s.course_slug IN (${mine})
+         AND NOT EXISTS (SELECT 1 FROM files f WHERE f.submission_id = s.id)`,
+    )
     await tx.query(`UPDATE invites SET course_slug = NULL WHERE course_slug IN (${mine})`)
-    // Stops here, and undoes everything above, if someone made a real lesson in a sample course.
+    // Stops here, and undoes everything above, if someone made a real lesson in a sample course or really paid for one.
     await tx.query('DELETE FROM courses WHERE teacher_id IN (SELECT id FROM teachers WHERE sample)')
     return (await tx.query('DELETE FROM teachers WHERE sample RETURNING id')).length
   })
@@ -133,10 +140,18 @@ export async function addSamples(db) {
         slug: course.slug, exam, teacher_id: teacher.id, stage_id: stages[0].id, level: course.level, days: 120, live: true,
         ...three('title', course.title), ...three('intro', course.intro), ...three('audience', course.audience), ...three('goals', course.goals),
       })
+      const work = await insert(tx, 'submissions', {
+        course_slug: course.slug, title: course.lessons[0].title[1], transcript: '', rights_confirmed: true, status: 'published',
+      })
+      for (const [kind, content] of Object.entries(SAMPLE_MATERIALS[course.slug])) {
+        await insert(tx, 'materials', {
+          submission_id: work.id, kind, version: 1, lang: 'my', status: 'approved', source: 'staff', content: JSON.stringify(content), reviewed_at: new Date(),
+        })
+      }
       for (const [at, { title: [my, en, ko], minutes, page, video }] of course.lessons.entries()) {
         await insert(tx, 'lessons', {
           course_slug: course.slug, title: en, title_my: my, title_ko: ko, minutes, book_page: page,
-          position: at + 1, is_free: Boolean(video), sample_video: video ?? null,
+          position: at + 1, is_free: at === 0, sample_video: video, submission_id: at === 0 ? work.id : null,
         })
       }
     }

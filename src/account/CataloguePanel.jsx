@@ -47,6 +47,13 @@ const TEXT = {
   lessons: L('သင်ခန်းစာများ', 'Lessons', '강의 목록'),
   noLesson: L('သင်ခန်းစာ မထည့်ရသေးပါဘူး။', 'No lessons yet.', '아직 강의가 없습니다.'),
   addLesson: L('သင်ခန်းစာအသစ် ထည့်ရန်', 'Add a lesson', '강의 추가'),
+  work: L('ဗီဒီယိုနဲ့ စာရွက်စာတမ်း လုပ်ရန်', 'Video and materials', '영상·자료 만들기'),
+  workHint: L(
+    'ဗီဒီယိုဖိုင် တင်ဖို့၊ အနှစ်ချုပ်၊ ဉာဏ်စမ်းနဲ့ PDF လုပ်ဖို့ စာမျက်နှာကို ဖွင့်ပါမယ်။',
+    'Opens the page where you upload the video and make the summary, quiz and PDFs.',
+    '영상 파일을 올리고 요약, 퀴즈, PDF를 만드는 화면이 열립니다.',
+  ),
+  rights: L('ဒီဗီဒီယိုကို သုံးပိုင်ခွင့် ရှိပါတယ်။', 'We hold the rights to use this recording.', '이 영상을 쓸 권리가 있습니다.'),
   removeLesson: L('ဒီသင်ခန်းစာကို ဖျက်ရန်', 'Delete this lesson', '이 강의 지우기'),
   minutes: L('ကြာချိန် (မိနစ်)', 'Length (minutes)', '길이 (분)'),
   page: L('စာအုပ် စာမျက်နှာ', 'Textbook page', '교재 쪽'),
@@ -407,7 +414,28 @@ function CourseEditor({ course, teacher, data, reload }) {
               {n(lesson.position)}. {t(lessonTitle(lesson))} {lesson.is_free && <span className="status">{t(TEXT.isFree)}</span>}
             </summary>
             <LessonForm lesson={lesson} submit={TEXT.save} onSend={(values) => call(`/manage/lessons/${lesson.id}`, values).then(reload)} />
-            {!lesson.submission_id && <Action plain label={TEXT.removeLesson} onRun={() => call(`/manage/lessons/${lesson.id}/remove`, {}).then(reload)} />}
+            {lesson.submission_id ? (
+              <a className="button button--quiet" href={`#/work/${lesson.submission_id}`}>
+                {t(TEXT.work)}
+              </a>
+            ) : (
+              <>
+                <Form
+                  submit={TEXT.work}
+                  onSend={async (values) => {
+                    const { id } = await call(`/manage/lessons/${lesson.id}/work`, { rightsConfirmed: values.rights === 'on' })
+                    window.location.hash = `#/work/${id}`
+                  }}
+                >
+                  <p className="small">{t(TEXT.workHint)}</p>
+                  <label className="check">
+                    <input type="checkbox" name="rights" required />
+                    {t(TEXT.rights)}
+                  </label>
+                </Form>
+                <Action plain label={TEXT.removeLesson} onRun={() => call(`/manage/lessons/${lesson.id}/remove`, {}).then(reload)} />
+              </>
+            )}
           </details>
         ))}
         <details className="material">

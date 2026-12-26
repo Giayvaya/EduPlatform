@@ -21,6 +21,10 @@
   text-align: center;
 }
 
+.app__notice--devices {
+  background-color: #ffe7ae;
+}
+
 .app__skip {
   position: absolute;
   left: 8px;

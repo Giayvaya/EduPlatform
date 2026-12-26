@@ -147,6 +147,14 @@ export function InfoIcon({ size = 18 }) {
   )
 }
 
+export function PlaySmallIcon({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M7 4.5V19.5L19 12Z" />
+    </svg>
+  )
+}
+
 export function ClockSmallIcon({ size = 15 }) {
   return (
     <svg
