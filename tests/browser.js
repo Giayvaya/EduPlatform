@@ -731,9 +731,9 @@ async function accountPages() {
   await staff.waitForFunction((old) => document.querySelector('.invite-link code').textContent !== old, {}, studentLink)
   if ((await staff.$eval('.invite-link button', (item) => item.textContent.replaceAll('\u2060', ''))) !== 'လင့်ခ်ကူးရန်') faults.push('a new link says it was already copied')
   await join(student, studentLink.split('/').pop())
-  await student.waitForSelector('.mine h2 a')
+  await student.waitForSelector('.mine h3 a')
   await inspect(student, 'my', 'learn')
-  await student.click('.mine h2 a')
+  await student.click('.mine h3 a')
   await student.waitForSelector('.lesson-list a')
   // The course also has lessons without a recording, so the published one is chosen by its title.
   await student.evaluate(() => [...document.querySelectorAll('.lesson-list a')].find((item) => item.textContent.replaceAll('\u2060', '').includes('ဟန်ဂူးလ်')).click())
@@ -777,7 +777,7 @@ async function accountPages() {
   await student.removeScriptToEvaluateOnNewDocument(identifier)
   await student.evaluate(() => (window.connected = true))
   await press(student, 'ထပ်ကြိုးစားရန်')
-  await student.waitForSelector('.mine h2 a')
+  await student.waitForSelector('.mine h3 a')
 
   // The same screens in the other languages.
   for (const lang of ['en', 'ko']) {
@@ -796,6 +796,38 @@ async function accountPages() {
   await gone(staff, '.error-note')
 }
 
+/** The sample student: from the demo dashboard to one with the three courses, all of its parts, and on to a course and a lesson. */
+async function sampleStudent(lang) {
+  const page = await visitor(lang)
+  const expect = (right, text) => right || faults.push(`${lang} sample student: ${text}`)
+  await open(page, 'dashboard')
+  await page.waitForSelector('a[href="#/sample-student"]')
+  await page.click('a[href="#/sample-student"]')
+  await page.waitForSelector('.mine')
+  await inspect(page, lang, 'student dashboard')
+  await shot(page, `student-${lang}`, 1280)
+  await shot(page, `student-${lang}-phone`, 390)
+  await page.setViewport({ width: 1280, height: 900 })
+  expect((await page.$$('.mine > li')).length === 3, 'the three courses are not there')
+  await page.click('.dashboard__filter:nth-child(2)')
+  expect((await page.$$('.mine > li')).length === 1, 'the subject filter shows the wrong courses')
+  for (const [index, name] of ['courses', 'quizzes', 'notes', 'purchases'].entries()) {
+    await page.click(`.dash-sidebar li:nth-child(${index + 2}) a`)
+    await page.waitForFunction((part) => window.location.hash === `#/learn/${part}` && document.querySelectorAll('.dashboard__panel li').length > 1, {}, name)
+    await inspect(page, lang, `student ${name}`)
+    await shot(page, `student-${name}-${lang}`, 1280)
+    await page.setViewport({ width: 1280, height: 900 })
+  }
+  await page.click('.dash-sidebar li:nth-child(2) a')
+  await page.waitForSelector('.mine h3 a')
+  await page.click('.mine h3 a')
+  await page.waitForSelector('.course-page__state')
+  await open(page, 'learn')
+  await page.waitForSelector('.mine .btn-primary')
+  await page.click('.mine .btn-primary')
+  await page.waitForSelector('.class video')
+}
+
 const part = (name, run, langs = LANGS) => (!ONLY || ONLY.includes(name) ? langs.map(run) : [])
 
 const started = Date.now()
@@ -811,6 +843,10 @@ try {
     ...part('public', (lang) => publicPages(lang, DEMO)),
     ...part('dashboard', dashboard),
     ...part('demo', demoFlow, ['en']),
+    // One after another: it is one account, and a third device would sign out the first.
+    ...part('student', async () => {
+      for (const lang of LANGS) await sampleStudent(lang)
+    }, ['all']),
     ...part('account', accountPages, ['my']),
     ...part('register', registerFlow),
     ...part('buying', buyFlow),

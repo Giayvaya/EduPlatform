@@ -88,7 +88,7 @@ test('from application to quiz: the whole path', async () => {
   const result = await ok(student.post(`/lessons/${lesson.id}/quiz`, { answers: [0, 1, 2, 3, 1] }))
   assert.deepEqual([result.score, result.total], [4, 5])
   assert.equal((await ok(student.get(`/lessons/${lesson.id}`))).best.score, 4)
-  assert.equal((await ok(student.get('/learn'))).courses[0].practised, 1)
+  assert.deepEqual((await ok(student.get('/learn'))).quizzes.map((row) => [row.id, row.score, row.total]), [[lesson.id, 4, 5]])
 
   // Access
   for (const who of [outsider, otherTeacher, app.visitor()]) {

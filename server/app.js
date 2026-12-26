@@ -14,6 +14,7 @@ import {
 } from './passwords.js'
 import { materialHtml } from './pdf.js'
 import { Problem } from './problem.js'
+import { makeSampleStudent } from './sample-student.js'
 import { EMBED_HOSTS, EXAMS, KINDS, LANGS, PRIVACY_VERSION, STAFF, TERMS_VERSION, canMove, isStaff } from './workflow.js'
 
 const COOKIE = 'edu_session'
@@ -123,6 +124,13 @@ export async function createApp(deps) {
     })
     const [user] = await db.query('SELECT id, display_name AS name, role FROM users WHERE id = $1', [found.id])
     return { user, signedOut }
+  }
+
+  /** Opens the site as an invented student. Only where payments are tests, so never on a public site. */
+  async function sampleStudent({ res }) {
+    if (payments !== 'test') throw missing()
+    await db.tx(async (tx) => startSession(tx, res, await makeSampleStudent(tx)))
+    return {}
   }
 
   /** A student makes an account alone. Everyone else needs a link from staff. */
@@ -883,6 +891,7 @@ export async function createApp(deps) {
   const routes = [
     ['GET', '/me', anyone, me],
     ['POST', '/login', anyone, login],
+    ['POST', '/sample-student', anyone, sampleStudent],
     ['POST', '/register', anyone, register],
     ['POST', '/logout', anyone, logout],
     ['POST', '/password', signedIn, changePassword],

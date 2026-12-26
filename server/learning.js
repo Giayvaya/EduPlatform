@@ -65,9 +65,9 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
   // ------------------------------------------------------- the own page
 
   async function learn({ user }) {
-    const [courses, lessons, bought] = await Promise.all([
+    const [courses, lessons, bought, notes, quizzes] = await Promise.all([
       db.query(
-        `SELECT c.slug, c.title_my, c.title_en, c.title_ko, e.ends_at, (e.ends_at IS NULL OR e.ends_at > now()) AS active,
+        `SELECT c.slug, c.exam, c.title_my, c.title_en, c.title_ko, e.ends_at, (e.ends_at IS NULL OR e.ends_at > now()) AS active,
                 coalesce(${ON_SALE}, false) AS on_sale, t.name_my, t.name_en, t.name_ko
          FROM enrollments e JOIN courses c ON c.slug = e.course_slug LEFT JOIN teachers t ON t.id = c.teacher_id
          WHERE e.user_id = $1 ORDER BY active DESC, e.starts_at DESC, c.slug`,
@@ -75,8 +75,7 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
       ),
       db.query(
         `SELECT l.id, l.course_slug, l.title, l.title_my, l.title_ko, l.minutes, ${HAS_VIDEO} AS ready,
-                coalesce(p.done, false) AS done, coalesce(p.seconds, 0) AS seconds, p.updated_at,
-                EXISTS (SELECT 1 FROM quiz_attempts q WHERE q.lesson_id = l.id AND q.user_id = $1) AS practised
+                coalesce(p.done, false) AS done, coalesce(p.seconds, 0) AS seconds, p.updated_at
          FROM enrollments e JOIN lessons l ON l.course_slug = e.course_slug AND l.live
          LEFT JOIN lesson_progress p ON p.lesson_id = l.id AND p.user_id = e.user_id
          WHERE e.user_id = $1 ORDER BY l.position, l.published_at, l.id`,
@@ -87,12 +86,25 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
          FROM purchases p JOIN courses c ON c.slug = p.course_slug WHERE p.user_id = $1 ORDER BY p.created_at DESC LIMIT 100`,
         [user.id],
       ),
+      db.query(
+        `SELECT n.lesson_id, n.body, n.updated_at FROM lesson_notes n JOIN lessons l ON l.id = n.lesson_id AND l.live
+         JOIN enrollments e ON e.course_slug = l.course_slug AND e.user_id = n.user_id
+         WHERE n.user_id = $1 AND n.body <> '' ORDER BY n.updated_at DESC`,
+        [user.id],
+      ),
+      // The best result of each lesson, as on the lesson page.
+      db.query(
+        `SELECT DISTINCT ON (q.lesson_id) q.lesson_id, q.score, q.total, max(q.created_at) OVER (PARTITION BY q.lesson_id) AS at
+         FROM quiz_attempts q WHERE q.user_id = $1 ORDER BY q.lesson_id, q.score::real / q.total DESC`,
+        [user.id],
+      ),
     ])
     const list = courses.map((course) => {
       const own = lessons.filter((lesson) => lesson.course_slug === course.slug)
       const next = course.active ? nextLesson(own) : null
       return {
         slug: course.slug,
+        exam: course.exam,
         title: words(course, 'title'),
         teacher: words(course, 'name'),
         active: course.active,
@@ -100,13 +112,26 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
         endsAt: course.ends_at,
         lessons: own.length,
         done: own.filter((lesson) => lesson.done).length,
-        practised: own.filter((lesson) => lesson.practised).length,
         watchedAt: own.reduce((last, lesson) => (lesson.updated_at > last ? lesson.updated_at : last), 0) || null,
         next: next && { id: next.id, title: lessonWords(next), minutes: next.minutes, seconds: next.seconds },
       }
     })
+    // What the lists below say about a lesson. Notes and results of an ended course stay readable.
+    const place = (id) => {
+      const lesson = lessons.find((item) => item.id === id)
+      const course = lesson && list.find((item) => item.slug === lesson.course_slug)
+      return course && { id, title: lessonWords(lesson), course: course.title, open: course.active && lesson.ready }
+    }
+    const known = (rows, more) => rows.map((row) => ({ ...place(row.lesson_id), ...more(row) })).filter((row) => row.id)
     return {
       courses: list,
+      recent: lessons
+        .filter((lesson) => lesson.updated_at)
+        .sort((a, b) => b.updated_at - a.updated_at)
+        .slice(0, 5)
+        .map((lesson) => ({ ...place(lesson.id), done: lesson.done, at: lesson.updated_at })),
+      notes: known(notes, ({ body, updated_at }) => ({ text: body, at: updated_at })),
+      quizzes: known(quizzes, ({ score, total, at }) => ({ score, total, at })).sort((a, b) => b.at - a.at),
       purchases: bought.map(({ id, slug, amount_mmk, days, method, status, created_at, ...row }) => ({
         id, slug, days, method, status, title: words(row, 'title'), amount: amount_mmk, at: created_at,
       })),

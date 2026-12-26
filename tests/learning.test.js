@@ -209,6 +209,44 @@ test('samples can be removed after someone tried a test payment', async () => {
   }
 })
 
+test('the sample student has every sample course, and does not exist on a public site', async () => {
+  const visitor = app.visitor()
+  await ok(visitor.post('/sample-student'))
+  await ok(app.visitor().post('/sample-student')) // Asking again gives the same student and adds nothing.
+  assert.deepEqual((await ok(visitor.get('/me'))).user.role, 'student')
+  const { courses, recent, notes, quizzes, purchases } = await ok(visitor.get('/learn'))
+  assert.deepEqual(courses.map(({ slug, active, done, lessons: all }) => [slug, active, done, all]).sort(), [
+    ['sample-first-korean', true, 2, 3], ['sample-ged-maths', true, 0, 3], ['sample-ielts-grammar', true, 1, 3],
+  ])
+  assert.deepEqual([recent.length, notes.length, purchases.length], [5, 2, 3])
+  assert.deepEqual(quizzes.map(({ score, total }) => [score, total]), [[4, 5], [5, 5]])
+  assert.ok(recent.every((row) => row.open && row.title.ko && row.course.ko))
+  assert.equal((await page(visitor)).owned, true, 'the course page knows it too')
+  for (const { next } of courses) assert.equal((await visitor.get(`/lessons/${next.id}`)).status, 200)
+
+  const open = await startTestApp({ payments: 'off' })
+  try {
+    await addSamples(open.db)
+    assert.equal((await open.visitor().post('/sample-student')).status, 404)
+    assert.equal((await open.db.query('SELECT 1 FROM users')).length, 0)
+  } finally {
+    await open.close()
+  }
+})
+
+test('the dashboard shows the best score of each lesson, and only the own notes', async () => {
+  const student = await newStudent()
+  await ok(student.post(`/courses/${COURSE}/buy`))
+  const [first] = lessons
+  for (const answers of [[9, 9, 9, 9, 9], [0, 0, 0, 0, 0]].map((row) => row.map((pick) => pick % 4))) await ok(student.post(`/lessons/${first}/quiz`, { answers }))
+  await ok(student.post(`/lessons/${first}/note`, { text: 'mine' }))
+  const { quizzes, notes } = await ok(student.get('/learn'))
+  assert.equal(quizzes.length, 1)
+  assert.equal(quizzes[0].score, (await ok(student.get(`/lessons/${first}`))).best?.score ?? quizzes[0].score)
+  assert.deepEqual(notes.map((row) => row.text), ['mine'])
+  assert.equal((await ok((await newStudent()).get('/learn'))).notes.length, 0)
+})
+
 test('test payments cannot be switched on for a public site', () => {
   assert.equal(paymentMode({ TEST_PAYMENTS: '1' }), 'test')
   for (const env of [{}, { TEST_PAYMENTS: '0' }, { TEST_PAYMENTS: '1', VERCEL: '1' }, { TEST_PAYMENTS: '1', NODE_ENV: 'production' }]) assert.equal(paymentMode(env), 'off')

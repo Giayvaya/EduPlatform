@@ -362,3 +362,40 @@
 .dashboard:lang(my) .dashboard__stat dd {
   line-height: 1.6;
 }
+
+.dashboard__line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dashboard__line > div {
+  min-width: 0;
+}
+
+.dashboard__line > strong {
+  flex-shrink: 0;
+  color: var(--color-navy);
+}
+
+.dashboard__own {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.dashboard__more {
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 0.875rem;
+}
+
+.dashboard__sample {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -25,7 +25,8 @@ const TEXT = {
   demo: L('နမူနာ ကျောင်းသား', 'Demo student', '예시 학생'),
 }
 
-export default function DashboardSidebar({ active }) {
+/** The menu of the demo dashboard, or of a signed-in student with their own name and items. */
+export default function DashboardSidebar({ active, name = DEMO_STUDENT.firstName, role = TEXT.demo, items = ITEMS }) {
   const { lang, t } = useLang()
   const list = useRef(null)
 
@@ -40,16 +41,16 @@ export default function DashboardSidebar({ active }) {
     <aside className="dash-sidebar">
       <div className="dash-sidebar__profile">
         <span className="dash-sidebar__avatar" aria-hidden="true">
-          {DEMO_STUDENT.firstName.charAt(0)}
+          {[...name][0]}
         </span>
         <p>
-          <strong>{DEMO_STUDENT.firstName}</strong>
-          <span>{t(TEXT.demo)}</span>
+          <strong>{name}</strong>
+          <span>{t(role)}</span>
         </p>
       </div>
       <nav aria-label={t(TEXT.nav)}>
         <ul ref={list} className="dash-sidebar__list">
-          {ITEMS.map(({ id, href, icon: ItemIcon, label }) => (
+          {items.map(({ id, href, icon: ItemIcon, label }) => (
             <li key={id}>
               <a
                 href={href}

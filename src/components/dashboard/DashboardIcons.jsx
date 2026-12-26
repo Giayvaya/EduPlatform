@@ -112,3 +112,13 @@ export function QuizIcon({ size = 18 }) {
     </svg>
   )
 }
+
+export function ReceiptIcon({ size = 19 }) {
+  return (
+    <svg {...baseIconProps(size)}>
+      <path d="M5.5 3.5H18.5V20.5L15.3 18.5L12 20.5L8.7 18.5L5.5 20.5V3.5Z" />
+      <path d="M9 8.5H15" />
+      <path d="M9 12.5H15" />
+    </svg>
+  )
+}

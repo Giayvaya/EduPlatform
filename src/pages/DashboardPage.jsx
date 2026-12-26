@@ -20,6 +20,7 @@ import {
   saveQuizAttempts,
 } from '../data/quizzesData'
 import { L, fill, useLang } from '../lib/lang'
+import { useSession } from '../lib/account'
 import { useRoute } from '../lib/route'
 import './DashboardPage.css'
 
@@ -29,6 +30,11 @@ const TEXT = {
     'အောက်က တိုးတက်မှု၊ လေ့လာချိန်နဲ့ အစီအစဉ်တွေက နမူနာတွေပါ။ အမှတ်အသားတွေကို ဒီဘရောက်ဇာမှာပဲ သိမ်းပါတယ်။',
     'the progress, study time and tasks below are sample data. Your marks are saved only in this browser.',
     '아래 진도, 공부 시간, 할 일은 예시입니다. 표시한 내용은 이 브라우저에만 저장됩니다.',
+  ),
+  student: L(
+    'သင်တန်း ၃ ခု လေ့လာနေတဲ့ နမူနာကျောင်းသားရဲ့ ဒက်ရှ်ဘုတ်ကို ကြည့်ရန်',
+    'See the dashboard of a sample student with 3 courses',
+    '강좌 3개를 수강 중인 예시 학생의 대시보드 보기',
   ),
   courses: L('လေ့လာနေတဲ့ သင်တန်း', 'Courses in progress', '듣고 있는 강좌'),
   lessons: L('ပြီးသွားတဲ့ သင်ခန်းစာ', 'Lessons completed', '완료한 강의'),
@@ -149,6 +155,7 @@ export default function DashboardPage({ onOpenClassroom }) {
   const { t, n } = useLang()
   // The open part is in the address, so the back button and links work: #/dashboard/notes
   const { id } = useRoute()
+  const { payments } = useSession()
   const tab = Object.hasOwn(HEADINGS, id ?? '') ? id : 'overview'
   const [category, setCategory] = useState(null)
   const [lessonIds, toggleLesson, resetLessons] = useStoredIds(
@@ -447,6 +454,14 @@ export default function DashboardPage({ onOpenClassroom }) {
             <InfoIcon size={18} />
             <p>
               <strong>{t(TEXT.demo)}</strong> {t(TEXT.notice)}
+              {payments === 'test' && (
+                <>
+                  <br />
+                  <a className="dashboard__sample" href="#/sample-student">
+                    {t(TEXT.student)}
+                  </a>
+                </>
+              )}
             </p>
           </div>
 

@@ -12,7 +12,7 @@ import TeachersPage from '../pages/TeachersPage'
 import './study.css'
 
 const AccountPages = lazy(() => import('../account'))
-const ACCOUNT_PAGES = ['login', 'register', 'join', 'apply', 'learn', 'lesson', 'studio', 'staff', 'work']
+const ACCOUNT_PAGES = ['login', 'register', 'join', 'apply', 'learn', 'sample-student', 'lesson', 'studio', 'staff', 'work']
 
 const TEXT = {
   title: L('အကောင့် မဖွင့်သေးပါ', 'Accounts are not open yet', '아직 로그인을 열지 않았습니다'),
@@ -67,7 +67,8 @@ export default function StudyPages() {
   return (
     <div className="study">
       <Suspense fallback={<div className="wrap page" />}>
-        <Page key={`${route.page}/${route.id ?? ''}`} route={route} />
+        {/* The dashboard keeps its data while the person moves between its parts. */}
+        <Page key={route.page === 'learn' ? 'learn' : `${route.page}/${route.id ?? ''}`} route={route} />
       </Suspense>
     </div>
   )
