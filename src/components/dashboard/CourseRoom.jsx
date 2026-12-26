@@ -1,0 +1,131 @@
+import { L, fill, useLang } from '../../lib/lang'
+import Icon from '../../study/Icons'
+import { BookOpenIcon, NotesIcon, QuestionIcon, QuizIcon, VideoIcon } from './DashboardIcons'
+import DashboardFrame from './DashboardFrame'
+import './CourseRoom.css'
+
+const TEXT = {
+  menu: L('သင်တန်း မီနူး', 'Course menu', '강좌 메뉴'),
+  back: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
+  last: L('ရပ်ထားတဲ့နေရာကနေ ဆက်ကြည့်ပါ', 'Pick up where you stopped', '이어서 듣기'),
+  first: L('ပထမဆုံး သင်ခန်းစာကို စကြည့်ပါ', 'Start with the first lesson', '첫 강의 시작하기'),
+  lessons: L('သင်ခန်းစာစာရင်း', 'Lessons', '강의 목록'),
+  done: L('သင်ခန်းစာ {total} ခုထဲက {done} ခု ({percent}%)', '{done} of {total} lessons ({percent}%)', '강의 {total}개 중 {done}개 ({percent}%)'),
+  finished: L('ပြီးပါပြီ', 'Finished', '완료'),
+}
+
+/** What is inside every course. */
+const PARTS = {
+  lessons: { icon: VideoIcon, label: L('သင်ခန်းစာများ', 'Lessons', '강의') },
+  quizzes: { icon: QuizIcon, label: L('ဉာဏ်စမ်းနဲ့ စာမေးပွဲ', 'Quizzes and tests', '퀴즈와 시험') },
+  files: { icon: BookOpenIcon, label: L('စာအုပ်နဲ့ စာရွက်များ', 'Textbook and files', '교재와 자료') },
+  notes: { icon: NotesIcon, label: L('မှတ်စုများ', 'Notes', '노트') },
+  questions: { icon: QuestionIcon, label: L('မေးခွန်းများ', 'Questions', '질문') },
+}
+
+/**
+ * One course with everything that belongs to it. The menu on the left changes to the parts of the course.
+ * `views` gives what each part shows; a part without a view is left out. `base` is the dashboard's address.
+ */
+export default function CourseRoom({ base, id, part, title, intro, notice, person, fresh, views }) {
+  const { t } = useLang()
+  const names = Object.keys(PARTS).filter((name) => views[name])
+  const active = names.includes(part) ? part : names[0]
+  const items = names.map((name) => ({
+    ...PARTS[name],
+    id: name,
+    href: `${base}/course/${id}${name === names[0] ? '' : `/${name}`}`,
+    fresh: name === 'questions' ? fresh : 0,
+  }))
+  return (
+    <DashboardFrame back={{ href: base, name: t(TEXT.back) }} title={title} intro={intro} notice={notice} sidebar={{ ...person, active, items, label: TEXT.menu }}>
+      {views[active]()}
+    </DashboardFrame>
+  )
+}
+
+export function CourseProgress({ done, total }) {
+  const { t, n } = useLang()
+  const percent = total ? Math.round((done / total) * 100) : 0
+  return (
+    <span className="course-progress">
+      <span className="dashboard__bar" aria-hidden="true">
+        <span style={{ width: `${percent}%` }} />
+      </span>
+      <span className="course-progress__text">{fill(t(TEXT.done), { done: n(done), total: n(total), percent: n(percent) })}</span>
+    </span>
+  )
+}
+
+/** The lessons, with the one to go on with above them. `next` is { href, title, note, started }. */
+export function RoomLessons({ next, lessons, children }) {
+  const { t, n } = useLang()
+  return (
+    <>
+      {next && (
+        <a className="resume" href={next.href}>
+          <span className="resume__play" aria-hidden="true">
+            <Icon name="play" size={28} />
+          </span>
+          <span>
+            <span className="resume__label">{t(next.started ? TEXT.last : TEXT.first)}</span>
+            <strong>{t(next.title)}</strong>
+            {next.note && <span className="resume__note">{next.note}</span>}
+          </span>
+        </a>
+      )}
+      {children}
+      <RoomPanel title={TEXT.lessons} top={<CourseProgress done={lessons.filter((lesson) => lesson.done).length} total={lessons.length} />}>
+        <ol>
+          {lessons.map((lesson, index) => (
+            <RoomRow
+              key={lesson.id}
+              mark={lesson.done ? <Icon name="check" size={18} /> : n(index + 1)}
+              done={lesson.done}
+              title={t(lesson.title)}
+              href={lesson.href}
+              facts={[lesson.done && t(TEXT.finished), ...lesson.facts]}
+              end={lesson.href ? <Icon name="play" size={18} /> : <Icon name="lock" size={18} />}
+            />
+          ))}
+        </ol>
+      </RoomPanel>
+    </>
+  )
+}
+
+/** One box: a heading and its lines, or a sentence when there are none. */
+export function RoomPanel({ title, top, empty, children }) {
+  const { t } = useLang()
+  return (
+    <section className="dashboard__panel">
+      <h2>{t(title)}</h2>
+      {top}
+      {empty ? <p>{t(empty)}</p> : children}
+    </section>
+  )
+}
+
+/** One line. With `href` the whole line is the link, and `download` names the file it saves. `action` says what the link does. */
+export function RoomRow({ mark, done, title, href, download, facts = [], state, look = '', action, end }) {
+  return (
+    <li className="room-row">
+      {mark && (
+        <span className={`room-row__mark ${done ? 'room-row__mark--done' : ''}`} aria-hidden="true">
+          {mark}
+        </span>
+      )}
+      <div className="room-row__text">
+        <p>{href ? <a href={href} download={download} aria-label={action && `${action}: ${title}`}>{title}</a> : title}</p>
+        <p className="dashboard__code">{facts.filter(Boolean).join(' · ')}</p>
+      </div>
+      {state && <span className={`room-row__state ${look && `room-row__state--${look}`}`}>{state}</span>}
+      {href && action && (
+        <span className="btn btn-secondary" aria-hidden="true">
+          {action}
+        </span>
+      )}
+      {end && <span className="room-row__end" aria-hidden="true">{end}</span>}
+    </li>
+  )
+}

@@ -1,0 +1,171 @@
+.course-progress {
+  display: block;
+}
+
+.course-progress .dashboard__bar {
+  display: block;
+  margin: 0 0 8px;
+}
+
+.course-progress__text {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.dashboard__panel > .course-progress {
+  margin-bottom: 16px;
+}
+
+/* The lesson to go on with. */
+.dashboard .resume {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 24px;
+  padding: 22px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--color-navy) linear-gradient(115deg, #142b4d, #24487c);
+  color: var(--color-white);
+}
+
+.dashboard .resume > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+
+.resume__play {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #f5b93d;
+  color: var(--color-navy);
+}
+
+.resume__play svg {
+  margin-left: 4px;
+  fill: currentColor;
+}
+
+.resume__label {
+  color: #f5b93d;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.resume strong {
+  font-size: 1.15rem;
+}
+
+.resume:hover strong {
+  text-decoration: underline;
+}
+
+.resume__note {
+  color: #dbe5f2;
+  font-size: 0.92rem;
+}
+
+.dashboard__panel ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.room-row {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 68px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.room-row__mark {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--color-soft-blue);
+  color: var(--color-navy);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.room-row__mark--done {
+  background-color: #d5eddf;
+  color: #14513a;
+}
+
+.room-row__text {
+  flex: 1 1 180px;
+  min-width: 0;
+  color: var(--color-navy);
+}
+
+.room-row__text > p:first-child {
+  font-weight: 600;
+}
+
+/* The link covers its line, so it can be pressed anywhere. */
+.room-row__text a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.room-row:hover .room-row__text a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.room-row:hover .btn-secondary {
+  border-color: var(--color-navy);
+  background-color: var(--color-soft-blue);
+}
+
+.room-row__state {
+  padding: 1px 12px;
+  border-radius: 99px;
+  background-color: #e3e9f1;
+  color: var(--color-navy);
+  font-size: 0.875rem;
+}
+
+.room-row__state--good {
+  background-color: #d5eddf;
+  color: #14513a;
+}
+
+.room-row__state--open {
+  background-color: #ffe9b5;
+}
+
+.room-row__state--new {
+  background-color: #a03a53;
+  color: var(--color-white);
+}
+
+.room-row__end {
+  display: grid;
+  flex: none;
+  color: var(--color-navy-muted);
+}
+
+.room-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.room-ended {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}

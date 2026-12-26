@@ -50,6 +50,8 @@ export default function QuizzesPage({
   }, [attempts])
 
   const activeQuiz = quizId ? getQuizById(quizId) : null
+  // A quiz belongs to a course, so the way back leads there.
+  const backToCourse = () => (window.location.hash = `#/dashboard/course/${activeQuiz.courseId}/quizzes`)
 
   const handleSubmitAttempt = useCallback(
     ({ quiz, answers, timeTakenSeconds, autoSubmitted }) => {
@@ -181,7 +183,7 @@ export default function QuizzesPage({
             quiz={activeQuiz}
             attempt={matchedAttempt}
             onRetakeQuiz={() => handleStartQuiz(activeQuiz.id)}
-            onBackToQuizzes={() => onNavigateQuizzes('dashboard')}
+            onBackToQuizzes={backToCourse}
             onBackToDashboard={onBackToDashboard}
           />
         </div>
@@ -203,7 +205,7 @@ export default function QuizzesPage({
               onReviewAttempt={(id) =>
                 onNavigateQuizzes('result', activeQuiz.id, id)
               }
-              onBack={() => onNavigateQuizzes('dashboard')}
+              onBack={backToCourse}
             />
           </div>
         </div>
@@ -238,7 +240,7 @@ export default function QuizzesPage({
             onReviewAttempt={(id) =>
               onNavigateQuizzes('result', activeQuiz.id, id)
             }
-            onBack={() => onNavigateQuizzes('dashboard')}
+            onBack={backToCourse}
           />
         </div>
       </div>

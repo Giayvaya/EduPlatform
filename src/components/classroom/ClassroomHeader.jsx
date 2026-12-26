@@ -3,7 +3,7 @@ import { ChevronLeftIcon } from './ClassroomIcons'
 import './ClassroomHeader.css'
 
 const TEXT = {
-  back: L('ကိုယ့်သင်တန်းများသို့', 'Back to My Courses', '내 강좌로 돌아가기'),
+  back: L('သင်တန်းသို့ ပြန်သွားရန်', 'Back to the course', '강좌로 돌아가기'),
   demo: L('နမူနာ စာသင်ခန်း', 'Demo Classroom', '예시 강의실'),
   instructor: L('ဆရာ -', 'Instructor:', '강사:'),
   progress: L('စုစုပေါင်း တိုးတက်မှု', 'Overall Progress', '전체 진도'),

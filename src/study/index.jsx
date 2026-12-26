@@ -55,12 +55,13 @@ export const isStudyPage = (name) => Object.hasOwn(PAGES, name)
 export default function StudyPages() {
   const route = useRoute()
   const Page = PAGES[route.page]
+  const below = route.rest.join('/')
 
   useEffect(() => {
     // The exam guide scrolls to the chosen exam by itself.
     if (route.page === 'exams' && route.id) return
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [route.page, route.id])
+  }, [route.page, route.id, below])
 
   // The address changes a moment before the page around this one does.
   if (!Page) return null

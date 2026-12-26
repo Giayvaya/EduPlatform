@@ -78,7 +78,11 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
       ),
       db.query(
         `SELECT l.id, l.course_slug, l.title, l.title_my, l.title_ko, l.minutes, ${HAS_VIDEO} AS ready,
-                coalesce(p.done, false) AS done, coalesce(p.seconds, 0) AS seconds, p.updated_at
+                coalesce(p.done, false) AS done, coalesce(p.seconds, 0) AS seconds, p.updated_at,
+                ARRAY(SELECT m.kind FROM (
+                  SELECT DISTINCT ON (kind) kind::text, pdf_file_id FROM materials
+                  WHERE submission_id = l.submission_id AND status = 'approved' ORDER BY kind, version DESC
+                ) m WHERE m.kind = 'quiz' OR m.pdf_file_id IS NOT NULL) AS materials
          FROM enrollments e JOIN lessons l ON l.course_slug = e.course_slug AND l.live
          LEFT JOIN lesson_progress p ON p.lesson_id = l.id AND p.user_id = e.user_id
          WHERE e.user_id = $1 ORDER BY l.position, l.published_at, l.id`,
@@ -129,6 +133,16 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
         onSale: course.on_sale,
         endsAt: course.ends_at,
         book: course.book && course.active,
+        list: own.map((lesson) => ({
+          id: lesson.id,
+          title: lessonWords(lesson),
+          minutes: lesson.minutes,
+          done: lesson.done,
+          ready: lesson.ready,
+          open: course.active && lesson.ready,
+          quiz: lesson.materials.includes('quiz'),
+          pdfs: lesson.materials.filter((kind) => kind !== 'quiz'),
+        })),
         lessons: own.length,
         done: own.filter((lesson) => lesson.done).length,
         watchedAt: own.reduce((last, lesson) => (lesson.updated_at > last ? lesson.updated_at : last), 0) || null,
@@ -139,16 +153,11 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
     const place = (id) => {
       const lesson = lessons.find((item) => item.id === id)
       const course = lesson && list.find((item) => item.slug === lesson.course_slug)
-      return course && { id, title: lessonWords(lesson), course: course.title, open: course.active && lesson.ready }
+      return course && { id, slug: course.slug, title: lessonWords(lesson), open: course.active && lesson.ready }
     }
     const known = (rows, more) => rows.map((row) => ({ ...place(row.lesson_id), ...more(row) })).filter((row) => row.id)
     return {
       courses: list,
-      recent: lessons
-        .filter((lesson) => lesson.updated_at)
-        .sort((a, b) => b.updated_at - a.updated_at)
-        .slice(0, 5)
-        .map((lesson) => ({ ...place(lesson.id), done: lesson.done, at: lesson.updated_at })),
       notes: known(notes, ({ body, updated_at }) => ({ text: body, at: updated_at })),
       quizzes: known(quizzes, ({ score, total, at }) => ({ score, total, at })).sort((a, b) => b.at - a.at),
       // A course has one test. The first score counts most, because the answers are shown afterwards.

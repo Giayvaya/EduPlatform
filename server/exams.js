@@ -68,7 +68,7 @@ export function createExams({ db, audit }) {
     await closeLate(db, user.id)
     const exam = await openExam(db, user, params[0])
     return {
-      course: { slug: exam.slug, title: words(exam, 'title') },
+      course: { slug: exam.slug, title: words(exam, 'title'), owned: exam.owned },
       exam: { title: exam.content.title, questions: exam.content.questions.length, minutes: exam.minutes, passPercent: exam.pass_percent },
       open: (await running(db, user.id, exam.slug)) ?? null,
       results: results(await finished(user.id, exam.slug)),

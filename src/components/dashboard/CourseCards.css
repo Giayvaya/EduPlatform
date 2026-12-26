@@ -1,0 +1,126 @@
+.my-cards__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+
+.my-cards__top h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.my-cards__top .dashboard__filters {
+  margin: 0;
+}
+
+.my-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 20px;
+}
+
+.my-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-white);
+  color: var(--color-navy);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.my-card:hover {
+  border-color: var(--color-navy);
+  box-shadow: var(--shadow-md);
+}
+
+.my-card__band {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 20px;
+  background-color: var(--color-navy);
+  color: var(--color-white);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.my-card__band--iel {
+  background-color: #1d3961;
+}
+
+.my-card__band--ged {
+  background-color: #274775;
+}
+
+.my-card__band b {
+  padding: 1px 10px;
+  border-radius: 99px;
+  background-color: #a03a53;
+  font-size: 0.8125rem;
+}
+
+.my-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px;
+}
+
+.my-card__body h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.my-card__teacher {
+  margin: 4px 0 auto;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.my-card .course-progress {
+  margin-top: 18px;
+}
+
+.my-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.my-card__enter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--color-navy);
+  font-weight: 600;
+}
+
+.my-card:hover .my-card__enter {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.my-card--ended .my-card__band {
+  background-color: var(--color-navy-muted);
+}
+
+:lang(my) .my-card__body h3 {
+  line-height: 1.7;
+}

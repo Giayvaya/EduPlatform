@@ -75,7 +75,7 @@ function Order({ course, teacher, lessons, owned, endsAt, next, reload }) {
               {t(TEXT.start)}
             </a>
           )}
-          <a className="button button--quiet" href="#/learn">
+          <a className="button button--quiet" href={`#/learn/course/${course.slug}`}>
             {t(TEXT.mine)}
           </a>
         </div>

@@ -830,6 +830,7 @@ export async function createApp(deps) {
         is_free: lesson.is_free,
         minutes: lesson.minutes,
         book_page: lesson.book_page,
+        owned: lesson.enrolled,
       },
       ...(await learning.around(user, lesson)),
       materials: materials.map(({ kind, lang, content, pdf_file_id }) => ({

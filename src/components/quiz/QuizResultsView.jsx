@@ -5,7 +5,7 @@ import { L, fill, useLang } from '../../lib/lang'
 import './QuizResultsView.css'
 
 const TEXT = {
-  back: L('ဉာဏ်စမ်းများသို့ ပြန်သွားရန်', 'Back to Quiz Dashboard', '퀴즈 목록으로'),
+  back: L('သင်တန်းသို့ ပြန်သွားရန်', 'Back to the course', '강좌로 돌아가기'),
   dashboard: L('ဒက်ရှ်ဘုတ်သို့', 'Student Dashboard', '대시보드로'),
   passed: L('အောင်ပါတယ်', 'Passed', '합격'),
   failed: L('မအောင်သေးပါ', 'Not Passed', '불합격'),

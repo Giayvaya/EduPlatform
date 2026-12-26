@@ -1,28 +1,21 @@
 import { useEffect, useState } from 'react'
-import CourseLessonModal from '../components/dashboard/CourseLessonModal'
-import DashboardSidebar from '../components/dashboard/DashboardSidebar'
+import CourseCards from '../components/dashboard/CourseCards'
+import CourseRoom, { RoomLessons, RoomPanel, RoomRow } from '../components/dashboard/CourseRoom'
+import DashboardFrame from '../components/dashboard/DashboardFrame'
 import { InfoIcon } from '../components/Icons'
+import { getClassroomCourseById } from '../data/classroomData'
 import {
-  CATEGORY_NAMES,
-  DASHBOARD_COURSE_CATEGORIES,
   DASHBOARD_STORAGE_KEYS,
   DEMO_STUDY_NOTES,
   ENROLLED_COURSES,
-  RECENT_ACTIVITY,
   UPCOMING_SCHEDULE,
   WEEKLY_GOAL_HOURS,
   WEEKLY_STUDY_HOURS,
 } from '../data/dashboardData'
-import {
-  INITIAL_DEMO_ATTEMPTS,
-  computeQuizSummaryStats,
-  loadQuizAttempts,
-  saveQuizAttempts,
-} from '../data/quizzesData'
+import { DEMO_QUIZZES, INITIAL_DEMO_ATTEMPTS, loadQuizAttempts, saveQuizAttempts } from '../data/quizzesData'
 import { L, fill, useLang } from '../lib/lang'
 import { useSession } from '../lib/account'
 import { useRoute } from '../lib/route'
-import './DashboardPage.css'
 
 const TEXT = {
   demo: L('နမူနာ ဒက်ရှ်ဘုတ် -', 'Demo dashboard:', '예시 대시보드:'),
@@ -36,29 +29,9 @@ const TEXT = {
     'See the dashboard of a sample student with 3 courses',
     '강좌 3개를 수강 중인 예시 학생의 대시보드 보기',
   ),
-  courses: L('လေ့လာနေတဲ့ သင်တန်း', 'Courses in progress', '듣고 있는 강좌'),
-  lessons: L('ပြီးသွားတဲ့ သင်ခန်းစာ', 'Lessons completed', '완료한 강의'),
-  week: L('ဒီအပတ် လေ့လာချိန်', 'Studied this week', '이번 주 공부'),
-  left: L('ကျန်တဲ့ အစီအစဉ်', 'Tasks left', '남은 할 일'),
-  hours: L('{hours} နာရီ', '{hours} h', '{hours}시간'),
-  myCourses: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
-  filter: L('ဘာသာရပ်အလိုက် ရွေးရန်', 'Filter by subject', '과목으로 고르기'),
-  all: L('အားလုံး', 'All', '전체'),
-  view: L('ကြည့်ရန်', 'View', '보기'),
-  next: L('နောက်တစ်ခု - {lesson}', 'Next: {lesson}', '다음: {lesson}'),
-  review: L('ပြန်လေ့လာရန် - {lesson}', 'Review: {lesson}', '복습: {lesson}'),
-  done: L('သင်ခန်းစာ {total} ခုထဲက {done} ခု ({percent}%)', '{done} of {total} lessons ({percent}%)', '강의 {total}개 중 {done}개 ({percent}%)'),
-  progress: L('တိုးတက်မှု', 'progress', '진도'),
   due: L('ဒီအပတ် လုပ်ရန်', 'Due this week', '이번 주 할 일'),
   time: L('လေ့လာချိန် (နာရီ)', 'Study time (hours)', '공부 시간 (시간)'),
   goal: L('ပန်းတိုင် {goal} နာရီ၊ လေ့လာပြီး {hours} နာရီ', '{hours} of {goal} goal hours', '목표 {goal}시간 중 {hours}시간'),
-  quizzes: L('ဉာဏ်စမ်းနှင့် စာမေးပွဲများ', 'Quizzes and exams', '퀴즈와 시험'),
-  quizTaken: L('ဖြေပြီးတဲ့ ဉာဏ်စမ်း', 'Quizzes taken', '푼 퀴즈'),
-  quizAverage: L('ပျမ်းမျှ ရမှတ်', 'Average score', '평균 점수'),
-  quizUpcoming: L('လာမယ့် စာမေးပွဲ', 'Upcoming exams', '예정된 시험'),
-  quizOpen: L('ဉာဏ်စမ်းများသို့', 'Open quizzes', '퀴즈 열기'),
-  activity: L('လတ်တလော လုပ်ဆောင်မှု', 'Recent activity', '최근 활동'),
-  score: L('ရမှတ် {score}%', 'Score {score}%', '점수 {score}%'),
   notes: L('လေ့လာမှု မှတ်စုများ', 'Study notes', '공부 노트'),
   reset: L('နမူနာကို မူလအတိုင်း ပြန်ထားရန်', 'Reset demo data', '예시 데이터 초기화'),
   resetBody: L(
@@ -72,23 +45,27 @@ const TEXT = {
     'Lessons, tasks and quiz history are back to the sample data.',
     '강의, 할 일, 퀴즈 기록을 처음 예시로 되돌렸습니다.',
   ),
+  last: L('နောက်ဆုံး ကြည့်ခဲ့တာ - {day}', 'Last opened: {day}', '최근 학습: {day}'),
+  sample: L('နမူနာဆရာ - {name}', 'Sample teacher: {name}', '예시 선생님: {name}'),
+  minutes: L('{count} မိနစ်', '{count} min', '{count}분'),
+  quizzes: L('ဉာဏ်စမ်းနဲ့ စာမေးပွဲ', 'Quizzes and tests', '퀴즈와 시험'),
+  questions: L('မေးခွန်း {count} ခု', '{count} questions', '문제 {count}개'),
+  best: L('အကောင်းဆုံး {score}%', 'Best {score}%', '최고 {score}%'),
+  untaken: L('မဖြေရသေးပါ', 'Not taken yet', '아직 안 풂'),
+  take: L('ဖြေရန်', 'Take', '풀기'),
+  again: L('ကြည့်ရန်', 'View', '보기'),
+  files: L('သင်ခန်းစာ ဖိုင်များ', 'Course materials', '강의 자료'),
+  download: L('ဒေါင်းလုဒ်', 'Download', '내려받기'),
+  noNotes: L('ဒီသင်တန်းအတွက် မှတ်စု မရှိသေးပါဘူး။', 'There are no notes for this course yet.', '이 강좌에는 아직 노트가 없습니다.'),
 }
 
 const HEADINGS = {
-  overview: {
+  courses: {
     title: L('ကိုယ့်ဒက်ရှ်ဘုတ်', 'My Dashboard', '내 대시보드'),
     intro: L(
-      'နောက်သင်ခန်းစာကို ဆက်လေ့လာပြီး ဒီအပတ် လုပ်ရမယ့်အရာတွေကို ကြည့်ပါ။',
-      'Pick up your next lesson and see what is due this week.',
-      '다음 강의를 이어서 듣고 이번 주 할 일을 확인하세요.',
-    ),
-  },
-  courses: {
-    title: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
-    intro: L(
-      'ဘာသာရပ်အလိုက် ရွေးပြီး သင်ခန်းစာ တိုးတက်မှုကို ကြည့်ပါ။',
-      'Choose a subject and check your lesson progress.',
-      '과목별로 골라 강의 진도를 확인하세요.',
+      'သင်တန်းတစ်ခုကို ရွေးပြီး သင်ခန်းစာ၊ ဉာဏ်စမ်းနဲ့ မှတ်စုတွေကို ကြည့်ပါ။',
+      'Choose a course to open its lessons, quizzes and notes.',
+      '강좌를 누르면 그 강좌의 강의, 퀴즈, 노트가 열립니다.',
     ),
   },
   schedule: {
@@ -97,14 +74,6 @@ const HEADINGS = {
       'ဒီအပတ် အစီအစဉ်နဲ့ လေ့လာချိန်ကို ကြည့်ပါ။',
       'See this week’s tasks and study time.',
       '이번 주 할 일과 공부 시간을 확인하세요.',
-    ),
-  },
-  notes: {
-    title: L('မှတ်စုများ', 'Notes', '노트'),
-    intro: L(
-      'နမူနာ မှတ်စုတွေပါ။ ကိုယ်ပိုင်မှတ်စုကို အွန်လိုင်း စာသင်ခန်းမှာ ရေးလို့ရပါတယ်။',
-      'These are sample notes. You can write your own in the online classroom.',
-      '예시 노트입니다. 내 노트는 온라인 강의실에서 쓸 수 있습니다.',
     ),
   },
   settings: {
@@ -151,157 +120,42 @@ function useStoredIds(storageKey, fallback) {
   return [ids, toggle, () => setIds(fallback)]
 }
 
-export default function DashboardPage({ onOpenClassroom }) {
+/** The demo dashboard: #/dashboard has the courses, #/dashboard/course/<course>/<part> is inside one. */
+export default function DashboardPage() {
   const { t, n } = useLang()
-  // The open part is in the address, so the back button and links work: #/dashboard/notes
-  const { id } = useRoute()
+  // The open part is in the address, so the back button and links work.
+  const { id, rest } = useRoute()
   const { payments } = useSession()
-  const tab = Object.hasOwn(HEADINGS, id ?? '') ? id : 'overview'
-  const [category, setCategory] = useState(null)
-  const [lessonIds, toggleLesson, resetLessons] = useStoredIds(
-    DASHBOARD_STORAGE_KEYS.COMPLETED_LESSONS,
-    DEFAULT_LESSONS,
-  )
-  const [sessionIds, toggleSession, resetSessions] = useStoredIds(
-    DASHBOARD_STORAGE_KEYS.COMPLETED_SESSIONS,
-    DEFAULT_SESSIONS,
-  )
-  const [attempts, setAttempts] = useState(loadQuizAttempts)
-  const [openCourseId, setOpenCourseId] = useState(null)
+  const [lessonIds, , resetLessons] = useStoredIds(DASHBOARD_STORAGE_KEYS.COMPLETED_LESSONS, DEFAULT_LESSONS)
+  const [sessionIds, toggleSession, resetSessions] = useStoredIds(DASHBOARD_STORAGE_KEYS.COMPLETED_SESSIONS, DEFAULT_SESSIONS)
   const [wasReset, setWasReset] = useState(false)
-
-  const courses = ENROLLED_COURSES.map((course) => {
-    const completedLessons = course.lessons.filter((lesson) =>
-      lessonIds.includes(lesson.id),
-    ).length
-    return {
-      ...course,
-      completedLessons,
-      totalLessons: course.lessons.length,
-      progressPercent: Math.round((completedLessons / course.lessons.length) * 100),
-      nextLesson:
-        course.lessons.find((lesson) => !lessonIds.includes(lesson.id)) ??
-        course.lessons[0],
-    }
-  })
-  const shownCourses = category
-    ? courses.filter((course) => course.category === category)
-    : courses
-  const openCourse = courses.find((course) => course.id === openCourseId)
-  const quiz = computeQuizSummaryStats(attempts)
-  const tasksLeft = UPCOMING_SCHEDULE.filter(
-    (session) => !sessionIds.includes(session.id),
-  ).length
-
-  const stats = [
-    { label: TEXT.courses, value: n(courses.length) },
-    {
-      label: TEXT.lessons,
-      value: n(courses.reduce((sum, course) => sum + course.completedLessons, 0)),
-    },
-    { label: TEXT.week, value: fill(t(TEXT.hours), { hours: n(weekHours.toFixed(1)) }) },
-    { label: TEXT.left, value: n(tasksLeft) },
-  ]
-
-  const quizFacts = [
-    { label: TEXT.quizTaken, value: n(`${quiz.completedQuizzesCount}/${quiz.availableCount}`) },
-    { label: TEXT.quizAverage, value: `${n(quiz.averageScore)}%` },
-    { label: TEXT.quizUpcoming, value: n(quiz.upcomingCount) },
-  ]
 
   const reset = () => {
     resetLessons()
     resetSessions()
     saveQuizAttempts(INITIAL_DEMO_ATTEMPTS)
-    setAttempts(INITIAL_DEMO_ATTEMPTS)
     setWasReset(true)
   }
 
-  const coursesPanel = (
-    <section className="dashboard__panel" aria-labelledby="my-courses">
-      <h2 id="my-courses">{t(TEXT.myCourses)}</h2>
-      <div className="dashboard__filters" role="group" aria-label={t(TEXT.filter)}>
-        {[null, ...DASHBOARD_COURSE_CATEGORIES].map((item) => (
-          <button
-            key={item ?? 'all'}
-            type="button"
-            className="dashboard__filter"
-            aria-pressed={category === item}
-            onClick={() => setCategory(item)}
-          >
-            {t(item ? (CATEGORY_NAMES[item] ?? item) : TEXT.all)}
-          </button>
-        ))}
-      </div>
-      <ul>
-        {shownCourses.map((course) => (
-          <li key={course.id} className="dashboard__course">
-            <div className="dashboard__course-top">
-              <div>
-                <p className="dashboard__code">{course.code}</p>
-                <h3>{t(course.title)}</h3>
-                {tab === 'courses' && (
-                  <p className="dashboard__summary">{t(course.summary)}</p>
-                )}
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary"
-                aria-label={`${t(TEXT.view)}: ${t(course.title)}`}
-                onClick={() => setOpenCourseId(course.id)}
-              >
-                {t(TEXT.view)}
-              </button>
-            </div>
-            <div
-              className="dashboard__bar"
-              role="progressbar"
-              aria-label={`${t(course.title)} ${t(TEXT.progress)}`}
-              aria-valuenow={course.progressPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <span style={{ width: `${course.progressPercent}%` }} />
-            </div>
-            <div className="dashboard__course-meta">
-              <a
-                className="dashboard__next"
-                href={`#/classroom/${course.id}/${course.nextLesson.id}`}
-              >
-                {fill(t(course.progressPercent === 100 ? TEXT.review : TEXT.next), {
-                  lesson: t(course.nextLesson.title),
-                })}
-              </a>
-              <span>
-                {fill(t(TEXT.done), {
-                  done: n(course.completedLessons),
-                  total: n(course.totalLessons),
-                  percent: n(course.progressPercent),
-                })}
-              </span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+  const notice = (
+    <div className="dashboard__notice" role="note">
+      <InfoIcon size={18} />
+      <p>
+        <strong>{t(TEXT.demo)}</strong> {t(TEXT.notice)}
+        {payments === 'test' && (
+          <>
+            <br />
+            <a className="dashboard__sample" href="#/sample-student">
+              {t(TEXT.student)}
+            </a>
+          </>
+        )}
+      </p>
+    </div>
   )
 
-  const notesPanel = (
-    <section className="dashboard__panel" aria-labelledby="notes">
-      <h2 id="notes">{t(TEXT.notes)}</h2>
-      <ul>
-        {DEMO_STUDY_NOTES.map((note) => (
-          <li key={note.id} className="dashboard__note">
-            <h3>{t(note.title)}</h3>
-            <p>{t(note.excerpt)}</p>
-            <p className="dashboard__code">
-              {note.course} · {t(note.updatedAt)}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
+  const open = id === 'course' && ENROLLED_COURSES.find((course) => course.id === rest[0])
+  if (open) return <DemoRoom course={open} part={rest[1]} lessonIds={lessonIds} notice={notice} />
 
   const tasksPanel = (
     <section className="dashboard__panel" aria-labelledby="tasks">
@@ -356,40 +210,6 @@ export default function DashboardPage({ onOpenClassroom }) {
     </section>
   )
 
-  const quizPanel = (
-    <section className="dashboard__panel" aria-labelledby="quizzes">
-      <h2 id="quizzes">{t(TEXT.quizzes)}</h2>
-      <dl className="dashboard__facts">
-        {quizFacts.map((fact) => (
-          <div key={fact.label.en}>
-            <dt>{t(fact.label)}</dt>
-            <dd>{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <a className="btn btn-secondary dashboard__wide" href="#/quizzes">
-        {t(TEXT.quizOpen)}
-      </a>
-    </section>
-  )
-
-  const activityPanel = (
-    <section className="dashboard__panel" aria-labelledby="activity">
-      <h2 id="activity">{t(TEXT.activity)}</h2>
-      <ul>
-        {RECENT_ACTIVITY.map((item) => (
-          <li key={item.id} className="dashboard__activity">
-            <p>{t(item.title)}</p>
-            <p className="dashboard__code">
-              {item.course} · {t(item.date)}
-              {item.score && ` · ${fill(t(TEXT.score), { score: n(item.score) })}`}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-
   const settingsPanel = (
     <section className="dashboard__panel" aria-labelledby="reset">
       <h2 id="reset">{t(TEXT.reset)}</h2>
@@ -403,84 +223,110 @@ export default function DashboardPage({ onOpenClassroom }) {
     </section>
   )
 
+  const cards = ENROLLED_COURSES.map((course) => ({
+    id: course.id,
+    href: `#/dashboard/course/${course.id}`,
+    category: course.category,
+    title: course.title,
+    teacher: course.code,
+    note: fill(t(TEXT.last), { day: t(course.lastAccessed) }),
+    done: course.lessons.filter((lesson) => lessonIds.includes(lesson.id)).length,
+    total: course.lessons.length,
+  }))
   const views = {
-    overview: (
-      <>
-        <dl className="dashboard__stats">
-          {stats.map((stat) => (
-            <div key={stat.label.en} className="dashboard__stat">
-              <dt>{t(stat.label)}</dt>
-              <dd>{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="dashboard__layout">
-          <div className="dashboard__side">
-            {coursesPanel}
-            {notesPanel}
-          </div>
-          <div className="dashboard__side">
-            {tasksPanel}
-            {timePanel}
-            {quizPanel}
-            {activityPanel}
-          </div>
-        </div>
-      </>
-    ),
-    courses: coursesPanel,
+    courses: <CourseCards courses={cards} />,
     schedule: (
       <div className="dashboard__side">
         {tasksPanel}
         {timePanel}
       </div>
     ),
-    notes: notesPanel,
     settings: settingsPanel,
   }
-
+  const tab = Object.hasOwn(views, id ?? '') ? id : 'courses'
   return (
-    <div className="dashboard">
-      <section className="dashboard__header">
-        <div className="container">
-          <h1 className="dashboard__title">{t(HEADINGS[tab].title)}</h1>
-          <p className="dashboard__intro">{t(HEADINGS[tab].intro)}</p>
-        </div>
-      </section>
+    <DashboardFrame title={t(HEADINGS[tab].title)} intro={t(HEADINGS[tab].intro)} notice={notice} sidebar={{ active: tab }}>
+      {views[tab]}
+    </DashboardFrame>
+  )
+}
 
-      <section className="dashboard__body">
-        <div className="container">
-          <div className="dashboard__notice" role="note">
-            <InfoIcon size={18} />
-            <p>
-              <strong>{t(TEXT.demo)}</strong> {t(TEXT.notice)}
-              {payments === 'test' && (
-                <>
-                  <br />
-                  <a className="dashboard__sample" href="#/sample-student">
-                    {t(TEXT.student)}
-                  </a>
-                </>
-              )}
-            </p>
-          </div>
-
-          <div className="dashboard__shell">
-            <DashboardSidebar active={tab} />
-            <div className="dashboard__content">{views[tab]}</div>
-          </div>
-        </div>
-      </section>
-
-      {openCourse && (
-        <CourseLessonModal
-          course={openCourse}
-          completedLessonIds={lessonIds}
-          onToggleLesson={toggleLesson}
-          onOpenClassroom={(course) => onOpenClassroom(course.id, course.nextLesson.id)}
-          onClose={() => setOpenCourseId(null)}
-        />
-      )}
-    </div>
+/** Inside one demo course. */
+function DemoRoom({ course, part, lessonIds, notice }) {
+  const { t, n } = useLang()
+  const [attempts] = useState(loadQuizAttempts)
+  const minutes = (count) => fill(t(TEXT.minutes), { count: n(count) })
+  const lessons = course.lessons.map((lesson) => ({
+    id: lesson.id,
+    title: lesson.title,
+    href: `#/classroom/${course.id}/${lesson.id}`,
+    done: lessonIds.includes(lesson.id),
+    facts: [minutes(lesson.minutes)],
+  }))
+  const next = lessons.find((lesson) => !lesson.done)
+  const quizzes = DEMO_QUIZZES.filter((quiz) => quiz.courseId === course.id)
+  const notes = DEMO_STUDY_NOTES.filter((note) => note.course === course.code)
+  const views = {
+    lessons: () => <RoomLessons lessons={lessons} next={next && { ...next, note: next.facts[0], started: next !== lessons[0] }} />,
+    quizzes: () => (
+      <RoomPanel title={TEXT.quizzes}>
+        <ul>
+          {quizzes.map((quiz) => {
+            const own = attempts.filter((attempt) => attempt.quizId === quiz.id)
+            return (
+              <RoomRow
+                key={quiz.id}
+                title={t(quiz.title)}
+                href={`#/quizzes/${quiz.id}`}
+                facts={[fill(t(TEXT.questions), { count: n(quiz.questions.length) }), minutes(quiz.durationMinutes)]}
+                state={own.length > 0 ? fill(t(TEXT.best), { score: n(Math.max(...own.map((attempt) => attempt.percentage))) }) : t(TEXT.untaken)}
+                look={own.length > 0 ? 'good' : ''}
+                action={t(own.length > 0 ? TEXT.again : TEXT.take)}
+              />
+            )
+          })}
+        </ul>
+      </RoomPanel>
+    ),
+    files: () => (
+      <RoomPanel title={TEXT.files}>
+        <ul>
+          {getClassroomCourseById(course.id).materials.map((file) => (
+            <RoomRow
+              key={file.id}
+              title={t(file.name)}
+              href={`${import.meta.env.BASE_URL}${file.path}`}
+              download={file.fileName}
+              facts={[t(file.fileType), file.fileSize]}
+              action={t(TEXT.download)}
+            />
+          ))}
+        </ul>
+      </RoomPanel>
+    ),
+    notes: () => (
+      <RoomPanel title={TEXT.notes} empty={notes.length === 0 && TEXT.noNotes}>
+        <ul>
+          {notes.map((note) => (
+            <li key={note.id} className="dashboard__note">
+              <h3>{t(note.title)}</h3>
+              <p>{t(note.excerpt)}</p>
+              <p className="dashboard__code">{t(note.updatedAt)}</p>
+            </li>
+          ))}
+        </ul>
+      </RoomPanel>
+    ),
+  }
+  return (
+    <CourseRoom
+      base="#/dashboard"
+      id={course.id}
+      part={part}
+      title={t(course.title)}
+      intro={[course.code, fill(t(TEXT.sample), { name: course.instructor })].join(' · ')}
+      notice={notice}
+      views={views}
+    />
   )
 }

@@ -190,13 +190,13 @@ export default function App() {
       ) : (
         <CoursesPage />
       ),
-    dashboard: () => <DashboardPage onOpenClassroom={handleOpenClassroom} />,
+    dashboard: () => <DashboardPage />,
     classroom: () => (
       <ClassroomPage
         courseId={route.courseId}
         lessonId={route.lessonId}
         onSelectLessonRoute={handleOpenClassroom}
-        onBackToMyCourses={() => handleNavigate('dashboard')}
+        onBackToMyCourses={() => (window.location.hash = `#/dashboard/course/${encodeURIComponent(route.courseId)}`)}
         onBackToCatalog={() => handleNavigate('courses')}
       />
     ),

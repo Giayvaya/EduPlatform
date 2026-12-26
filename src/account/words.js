@@ -34,3 +34,10 @@ export const APPLICATION = {
 const words = (my, en, ko) => ({ en, ...(my && { my }), ...(ko && { ko }) })
 export const courseTitle = (row) => words(row.title_my, row.title_en, row.title_ko)
 export const lessonTitle = (row) => words(row.title_my, row.title, row.title_ko)
+
+/** The files of a lesson. */
+export const PDF_NAMES = {
+  summary: L('အနှစ်ချုပ် PDF', 'Summary PDF', '요약 PDF'),
+  handout: L('သင်ခန်းစာ စာရွက် PDF', 'Handout PDF', '강의 자료 PDF'),
+  workbook: L('လေ့ကျင့်ခန်းစာအုပ် PDF', 'Workbook PDF', '연습문제 PDF'),
+}

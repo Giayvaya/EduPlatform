@@ -132,3 +132,12 @@ export function ReceiptIcon({ size = 19 }) {
     </svg>
   )
 }
+
+export function VideoIcon({ size = 19 }) {
+  return (
+    <svg {...baseIconProps(size)}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M10 9V15L15 12Z" />
+    </svg>
+  )
+}

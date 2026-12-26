@@ -103,7 +103,7 @@ function Test({ course, exam, open, results, reload }) {
   if (attempt) return <Sheet key={attempt.id} attempt={attempt} title={exam.title} course={course} onMarked={onMarked} />
   return (
     <>
-      <a className="text-link" href={`#/courses/${course.slug}`}>
+      <a className="text-link" href={`#/${course.owned ? 'learn/course' : 'courses'}/${course.slug}${course.owned ? '/quizzes' : ''}`}>
         <Icon name="back" size={18} />
         {t(course.title)}
       </a>

@@ -214,13 +214,18 @@ test('the sample student has every sample course, and does not exist on a public
   await ok(visitor.post('/sample-student'))
   await ok(app.visitor().post('/sample-student')) // Asking again gives the same student and adds nothing.
   assert.deepEqual((await ok(visitor.get('/me'))).user.role, 'student')
-  const { courses, recent, notes, quizzes, purchases } = await ok(visitor.get('/learn'))
+  const { courses, notes, quizzes, purchases } = await ok(visitor.get('/learn'))
   assert.deepEqual(courses.map(({ slug, active, done, lessons: all }) => [slug, active, done, all]).sort(), [
     ['sample-first-korean', true, 2, 3], ['sample-ged-maths', true, 0, 3], ['sample-ielts-grammar', true, 1, 3],
   ])
-  assert.deepEqual([recent.length, notes.length, purchases.length], [5, 2, 3])
+  assert.deepEqual([notes.length, purchases.length], [2, 3])
   assert.deepEqual(quizzes.map(({ score, total }) => [score, total]), [[4, 5], [5, 5]])
-  assert.ok(recent.every((row) => row.open && row.title.ko && row.course.ko))
+  assert.ok([...notes, ...quizzes].every((row) => row.open && row.title.ko && courses.some((course) => course.slug === row.slug)))
+  for (const { list } of courses) {
+    assert.equal(list.length, 3)
+    assert.ok(list.every((row) => row.open && row.title.ko))
+    assert.deepEqual(list.map((row) => row.quiz), [true, false, false], 'each course says which lessons have a quiz')
+  }
   assert.equal((await page(visitor)).owned, true, 'the course page knows it too')
   for (const { next } of courses) assert.equal((await visitor.get(`/lessons/${next.id}`)).status, 200)
 

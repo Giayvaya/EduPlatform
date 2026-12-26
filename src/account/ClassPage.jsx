@@ -9,7 +9,7 @@ import { ErrorNote, Loaded } from './Form'
 import QuestionList from './QuestionList'
 import { LessonQuestions } from './Questions'
 import { useWatching } from './useWatching'
-import { courseTitle, lessonTitle } from './words'
+import { PDF_NAMES, courseTitle, lessonTitle } from './words'
 
 const TEXT = {
   lesson: L('သင်ခန်းစာ', 'Lesson', '강의'),
@@ -27,11 +27,6 @@ const TEXT = {
   mistakes: L('မှားတတ်သောအချက်များ', 'Common mistakes', '자주 하는 실수'),
   terms: L('ဝေါဟာရများ', 'Terms', '용어'),
   files: L('ဒေါင်းလုဒ်', 'Downloads', '내려받기'),
-  pdf: {
-    summary: L('အနှစ်ချုပ် PDF', 'Summary PDF', '요약 PDF'),
-    handout: L('သင်ခန်းစာ စာရွက် PDF', 'Handout PDF', '강의 자료 PDF'),
-    workbook: L('လေ့ကျင့်ခန်းစာအုပ် PDF', 'Workbook PDF', '연습문제 PDF'),
-  },
   book: L('သင်တန်းစာအုပ် PDF', 'Course textbook PDF', '강좌 교재 PDF'),
   questions: L('မေးခွန်းနဲ့ အဖြေ', 'Questions', '질문'),
   test: L('သင်တန်းစာမေးပွဲ', 'Course test', '강좌 시험'),
@@ -86,7 +81,7 @@ function Lesson({ lesson, materials, best, lessons, progress, note, mark, member
   return (
     <div className="class">
       <div className="class__main">
-        <a className="text-link" href={`#/courses/${lesson.course_slug}`}>
+        <a className="text-link" href={`#/${lesson.owned ? 'learn/course' : 'courses'}/${lesson.course_slug}`}>
           <Icon name="back" size={18} />
           {t(courseTitle(lesson.course))}
         </a>
@@ -285,7 +280,7 @@ function Files({ lesson, pdfs, book }) {
         {pdfs.map((item) => (
           <a key={item.kind} className="button button--quiet" href={`/api/lessons/${lesson.id}/pdf/${item.kind}`}>
             <Icon name="page" size={18} />
-            {t(TEXT.pdf[item.kind])}
+            {t(PDF_NAMES[item.kind])}
           </a>
         ))}
       </div>

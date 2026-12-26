@@ -4,19 +4,13 @@ import { L, useLang } from '../../lib/lang'
 import {
   BookOpenIcon,
   CalendarIcon,
-  DashboardIcon,
-  NotesIcon,
-  QuizIcon,
   SettingsIcon,
 } from './DashboardIcons'
 import './DashboardSidebar.css'
 
 const ITEMS = [
-  { id: 'overview', href: '#/dashboard', icon: DashboardIcon, label: L('ဒက်ရှ်ဘုတ်', 'Dashboard', '대시보드') },
-  { id: 'courses', href: '#/dashboard/courses', icon: BookOpenIcon, label: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌') },
-  { id: 'quizzes', href: '#/quizzes', icon: QuizIcon, label: L('ဉာဏ်စမ်းနှင့် စာမေးပွဲများ', 'Quizzes and exams', '퀴즈와 시험') },
+  { id: 'courses', href: '#/dashboard', icon: BookOpenIcon, label: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌') },
   { id: 'schedule', href: '#/dashboard/schedule', icon: CalendarIcon, label: L('အချိန်ဇယား', 'Schedule', '일정') },
-  { id: 'notes', href: '#/dashboard/notes', icon: NotesIcon, label: L('မှတ်စုများ', 'Notes', '노트') },
   { id: 'settings', href: '#/dashboard/settings', icon: SettingsIcon, label: L('ဆက်တင်များ', 'Settings', '설정') },
 ]
 
@@ -26,8 +20,8 @@ const TEXT = {
   demo: L('နမူနာ ကျောင်းသား', 'Demo student', '예시 학생'),
 }
 
-/** The menu of the demo dashboard, or of a signed-in student with their own name and items. `fresh` counts what is new in an item. */
-export default function DashboardSidebar({ active, name = DEMO_STUDENT.firstName, role = TEXT.demo, items = ITEMS }) {
+/** The menu of the demo dashboard, of a signed-in student, or of one course. `fresh` counts what is new in an item. */
+export default function DashboardSidebar({ active, name = DEMO_STUDENT.firstName, role = TEXT.demo, items = ITEMS, label = TEXT.nav }) {
   const { lang, t, n } = useLang()
   const list = useRef(null)
 
@@ -49,9 +43,9 @@ export default function DashboardSidebar({ active, name = DEMO_STUDENT.firstName
           <span>{t(role)}</span>
         </p>
       </div>
-      <nav aria-label={t(TEXT.nav)}>
+      <nav aria-label={t(label)}>
         <ul ref={list} className="dash-sidebar__list">
-          {items.map(({ id, href, icon: ItemIcon, label, fresh = 0 }) => (
+          {items.map(({ id, href, icon: ItemIcon, label: name, fresh = 0 }) => (
             <li key={id}>
               <a
                 href={href}
@@ -59,7 +53,7 @@ export default function DashboardSidebar({ active, name = DEMO_STUDENT.firstName
                 aria-current={active === id ? 'page' : undefined}
               >
                 <ItemIcon size={19} />
-                <span>{t(label)}</span>
+                <span>{t(name)}</span>
                 {fresh > 0 && (
                   <b className="dash-sidebar__fresh">
                     {n(fresh)} <span className="sr-only">{t(TEXT.fresh)}</span>

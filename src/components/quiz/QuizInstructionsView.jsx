@@ -7,7 +7,7 @@ import { L, fill, useLang } from '../../lib/lang'
 import './QuizInstructionsView.css'
 
 const TEXT = {
-  back: L('ဉာဏ်စမ်းများသို့ ပြန်သွားရန်', 'Back to Quiz Dashboard', '퀴즈 목록으로'),
+  back: L('သင်တန်းသို့ ပြန်သွားရန်', 'Back to the course', '강좌로 돌아가기'),
   retakes: L('ပြန်ဖြေလို့ ရပါတယ်', 'Retakes Allowed', '다시 풀기 가능'),
   once: L('တစ်ကြိမ်ပဲ ဖြေခွင့်ရှိ', 'Single Attempt Exam', '한 번만 응시'),
   questions: L('မေးခွန်း', 'Questions', '문제 수'),

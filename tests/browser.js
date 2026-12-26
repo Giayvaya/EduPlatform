@@ -22,7 +22,8 @@ const LANGS = ['my', 'en', 'ko']
 const WIDTHS = [320, 360, 768, 1101, 1280]
 const STUDY = ['plans', 'plans?exam=ielts', 'course/korean-basics', 'course/ged-math', 'teachers', 'free', 'level-test', 'exams', 'exams/ged', 'help', 'course/unknown']
 const DEMO = ['', 'courses', 'courses/teacher/sample-teacher-a', 'courses/sample-first-korean', 'courses/sample-first-korean/buy', 'classroom/enrolled-kor-101', 'quizzes', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take']
-const DASHBOARD = ['dashboard', 'dashboard/courses', 'dashboard/schedule', 'dashboard/notes', 'dashboard/settings']
+const ROOM = 'dashboard/course/enrolled-ielts-201'
+const DASHBOARD = ['dashboard', 'dashboard/schedule', 'dashboard/settings', ROOM, `${ROOM}/quizzes`, `${ROOM}/files`, `${ROOM}/notes`]
 
 mkdirSync(OUT, { recursive: true })
 const faults = []
@@ -115,44 +116,51 @@ async function publicPages(lang, routes) {
   }
 }
 
-/** The dashboard demo: every part, the subject filter, the lesson window, saved marks and the reset. */
+/** The dashboard demo: every part, the subject filter, the way into a course and back, saved marks and the reset. */
 async function dashboard(lang) {
   const page = await visitor(lang)
   const expect = (right, text) => right || faults.push(`${lang} dashboard: ${text}`)
   for (const route of DASHBOARD) {
     await open(page, route)
     await inspect(page, lang, route)
-    await shot(page, `${route.replace('/', '-')}-${lang}`, 1280)
+    await shot(page, `${route.replaceAll('/', '-')}-${lang}`, 1280)
   }
   await page.setViewport({ width: 1280, height: 900 })
   const part = async (number, selector) => {
     await page.click(`.dash-sidebar li:nth-child(${number}) a`)
     await page.waitForSelector(selector)
   }
-  const stats = () => page.$$eval('.dashboard__stat dd', (items) => items.map((item) => item.textContent).join())
-  await part(1, '.dashboard__stats')
-  const before = await stats()
+  await open(page, 'dashboard')
+  await page.waitForSelector('.my-card')
   for (const [index, count] of [[2, 1], [3, 1], [4, 2], [1, 4]]) {
     await page.click(`.dashboard__filter:nth-child(${index})`)
-    expect((await page.$$('.dashboard__course')).length === count, `the subject filter ${index} shows the wrong courses`)
+    expect((await page.$$('.my-card')).length === count, `the subject filter ${index} shows the wrong courses`)
   }
-  await page.click('.dashboard__course button')
-  await page.waitForSelector('dialog[open]')
-  await inspect(page, lang, 'dashboard lesson window')
-  await page.setViewport({ width: 1280, height: 900 })
-  await page.click('.lesson-modal__item:nth-child(4) button')
-  await page.keyboard.press('Escape')
-  await gone(page, 'dialog')
+
+  // A course opens its own parts, and the link above the title leads back to the courses.
+  await page.click('.my-card')
+  await page.waitForSelector('.resume')
+  for (const [number, end] of [[2, '/quizzes'], [3, '/files'], [4, '/notes'], [1, '']]) {
+    await part(number, '.dashboard__panel li')
+    const hash = await page.evaluate(() => window.location.hash)
+    expect(hash.split('/').slice(4).join('/') === end.slice(1), `part ${number} of the course has the address ${hash}`)
+  }
+  await page.click('.dashboard__back')
+  await page.waitForSelector('.my-card')
+
+  const tasks = () => page.$$eval('.dashboard__task input', (items) => items.map((item) => item.checked).join())
+  await part(2, '.dashboard__task')
+  const before = await tasks()
   await page.click('.dashboard__task input')
-  const after = await stats()
-  expect(after !== before, 'marking a lesson changed nothing')
+  const after = await tasks()
+  expect(after !== before, 'marking a task changed nothing')
   await page.reload({ waitUntil: 'networkidle0' })
-  await page.waitForSelector('.dashboard__stats')
-  expect((await stats()) === after, 'the marks were lost after a reload')
-  await part(6, '.dashboard__reset button')
+  await page.waitForSelector('.dashboard__task')
+  expect((await tasks()) === after, 'the marks were lost after a reload')
+  await part(3, '.dashboard__reset button')
   await page.click('.dashboard__reset button')
-  await part(1, '.dashboard__stats')
-  expect((await stats()) === before, 'the reset did not restore the marks')
+  await part(2, '.dashboard__task')
+  expect((await tasks()) === before, 'the reset did not restore the marks')
 }
 
 /** The phone menu, the footer links, the classroom and one practice quiz. */
@@ -168,14 +176,14 @@ async function demoFlow() {
   await page.setViewport({ width: 1280, height: 900 })
 
   // A lesson finished in the classroom counts on the dashboard.
-  const done = () => page.$eval('.dashboard__stat:nth-child(2) dd', (item) => Number(item.textContent))
-  await open(page, 'dashboard')
+  const done = () => page.$$eval('.room-row__mark--done', (items) => items.length)
+  await open(page, ROOM)
   const before = await done()
-  await page.click('.dashboard__next')
+  await page.click('.resume')
   await page.waitForSelector('.classroom-main')
   await page.waitForFunction(() => document.querySelector('.classroom-main video')?.duration > 1)
   await clickText(page, /mark.*(complete|done)/i)
-  await open(page, 'dashboard')
+  await open(page, ROOM)
   if ((await done()) !== before + 1) faults.push('a lesson finished in the classroom is missing on the dashboard')
 
   await open(page, 'quizzes/quiz-kor-101-hangul/take')
@@ -553,11 +561,23 @@ async function buyFlow(lang) {
   await wide(page)
   await page.$eval('.class video', (video) => video.pause())
   await open(page, 'learn')
-  await page.waitForSelector('.resume')
+  await page.waitForSelector('.my-card')
   await inspect(page, lang, 'learn with a course')
   await shot(page, `learn-${lang}`, 1280)
   await shot(page, `learn-${lang}-phone`, 390)
   await wide(page)
+  await page.click('.my-card')
+  await page.waitForSelector('.resume')
+  await inspect(page, lang, 'inside the course')
+  await shot(page, `room-${lang}`, 1280)
+  await shot(page, `room-${lang}-phone`, 390)
+  await wide(page)
+  await page.click(`.dash-sidebar a[href="#/learn/course/${slug}/files"]`)
+  await page.waitForSelector(`.room-row a[href="/api/courses/${slug}/book"]`)
+  await inspect(page, lang, 'files of the course')
+  await wide(page)
+  await page.goBack()
+  await page.waitForSelector('.resume')
   await page.click('.resume')
   await page.waitForSelector('.class video')
   expect((await page.evaluate(() => window.location.hash.slice(2))) === lesson, 'the page for going on leads to another lesson')
@@ -577,7 +597,7 @@ async function buyFlow(lang) {
     await fill(window, 'phone', phone)
     await fill(window, 'password', password)
     await window.click('main form .button')
-    await window.waitForSelector('.mine')
+    await window.waitForSelector('.my-card')
   }
   const second = await visitor(lang)
   second.refusals = true
@@ -612,8 +632,12 @@ async function buyFlow(lang) {
   await third.waitForNetworkIdle({ idleTime: 120 })
   await app.db.query("UPDATE enrollments SET ends_at = now() - interval '1 minute' WHERE user_id = (SELECT id FROM users WHERE phone LIKE '%' || $1)", [phone.slice(-8)])
   await open(third, 'learn')
-  await third.waitForSelector('.mine__ended')
+  await third.waitForSelector('.my-card--ended')
   await inspect(third, lang, 'learn after the end')
+  await wide(third)
+  await third.click('.my-card')
+  await third.waitForSelector(`.room-ended a[href="#/courses/${slug}"]`)
+  await inspect(third, lang, 'inside the course after the end')
   await shot(third, `ended-${lang}`, 1280)
   await wide(third)
   await open(third, lesson)
@@ -760,12 +784,13 @@ async function accountPages() {
   await staff.waitForFunction((old) => document.querySelector('.invite-link code').textContent !== old, {}, studentLink)
   if ((await staff.$eval('.invite-link button', (item) => item.textContent.replaceAll('\u2060', ''))) !== 'လင့်ခ်ကူးရန်') faults.push('a new link says it was already copied')
   await join(student, studentLink.split('/').pop())
-  await student.waitForSelector('.mine h3 a')
+  await student.waitForSelector('.my-card')
   await inspect(student, 'my', 'learn')
-  await student.click('.mine h3 a')
-  await student.waitForSelector('.lesson-list a')
+  await student.setViewport({ width: 1280, height: 900 })
+  await student.click('.my-card')
+  await student.waitForSelector('.room-row__text a')
   // The course also has lessons without a recording, so the published one is chosen by its title.
-  await student.evaluate(() => [...document.querySelectorAll('.lesson-list a')].find((item) => item.textContent.replaceAll('\u2060', '').includes('ဟန်ဂူးလ်')).click())
+  await student.evaluate(() => [...document.querySelectorAll('.room-row__text a')].find((item) => item.textContent.replaceAll('\u2060', '').includes('ဟန်ဂူးလ်')).click())
   await student.waitForSelector('main video')
   const played = await student.$eval('main video', async (video) => {
     video.muted = true
@@ -808,11 +833,11 @@ async function accountPages() {
   await student.removeScriptToEvaluateOnNewDocument(identifier)
   await student.evaluate(() => (window.connected = true))
   await press(student, 'ထပ်ကြိုးစားရန်')
-  await student.waitForSelector('.mine h3 a')
+  await student.waitForSelector('.my-card')
 
   // The same screens in the other languages.
   for (const lang of ['en', 'ko']) {
-    for (const [page, routes] of [[staff, ['staff/catalogue', 'staff/catalogue?course=sample-first-korean', 'staff/lessons', 'staff/questions', 'staff/applications', 'staff/people', 'staff/sales', work, 'login']], [teacher, ['studio']], [student, ['learn', 'learn/questions', `test/${COURSE}`, 'login']]]) {
+    for (const [page, routes] of [[staff, ['staff/catalogue', 'staff/catalogue?course=sample-first-korean', 'staff/lessons', 'staff/questions', 'staff/applications', 'staff/people', 'staff/sales', work, 'login']], [teacher, ['studio']], [student, ['learn', `learn/course/${COURSE}/questions`, `test/${COURSE}`, 'login']]]) {
       await page.select('.navbar__lang', lang)
       for (const route of routes) {
         await open(page, route)
@@ -878,17 +903,19 @@ async function studyFlow({ staff, teacher, student }) {
   await teacher.waitForSelector('.question__answer')
   for (const kind of ['quiz', 'exam']) await keep(teacher, `/api/library/${COURSE}/${kind}`, `teacher-${kind}`)
   await open(student, 'learn')
+  await student.waitForSelector('.my-card__band b')
+  await student.click('.my-card:has(.my-card__band b)')
   await student.waitForSelector('.dash-sidebar__fresh')
-  await student.click('.dash-sidebar a[href="#/learn/questions"]')
-  await student.waitForSelector('.dash-sidebar a[href="#/learn/questions"][aria-current]')
-  await student.waitForSelector('.dashboard__own a')
-  await student.click('.dashboard__own a')
+  await student.click(`.dash-sidebar a[href="#/learn/course/${COURSE}/questions"]`)
+  await student.waitForSelector(`.dash-sidebar a[href="#/learn/course/${COURSE}/questions"][aria-current]`)
+  await student.waitForSelector('.room-row__state--new')
+  await student.click('.room-row__text a')
   await student.waitForSelector('#part-questions:not([hidden]) .question__answer')
   await inspect(student, 'my', 'lesson questions')
   await shot(student, 'lesson-questions', 1280)
   await open(student, 'learn')
-  await student.waitForSelector('.mine')
-  expect(!(await student.$('.dash-sidebar__fresh')), 'a read answer is still marked as new')
+  await student.waitForSelector('.my-card')
+  expect(!(await student.$('.my-card__band b')), 'a read answer is still marked as new')
   await open(staff, 'staff/questions')
   await staff.waitForSelector('.question')
   await inspect(staff, 'my', 'staff/questions')
@@ -932,8 +959,8 @@ async function studyFlow({ staff, teacher, student }) {
   await student.waitForSelector('.test__score')
   await student.waitForFunction(() => document.querySelectorAll('.test__facts dd')[2]?.textContent.includes('၂'))
   expect((await text(student, '.test__score')).includes('/၅'), 'no score after the time ran out')
-  await open(student, 'learn/quizzes')
-  await student.waitForSelector(`.dashboard__line a[href="#/test/${COURSE}"]`)
+  await open(student, `learn/course/${COURSE}/quizzes`)
+  await student.waitForSelector(`.room-row a[href="#/test/${COURSE}"]`)
 }
 
 /** The sample student: from the demo dashboard to one with the three courses, all of its parts, and on to a course and a lesson. */
@@ -943,28 +970,37 @@ async function sampleStudent(lang) {
   await open(page, 'dashboard')
   await page.waitForSelector('a[href="#/sample-student"]')
   await page.click('a[href="#/sample-student"]')
-  await page.waitForSelector('.mine')
+  await page.waitForSelector('.my-card[href^="#/learn/"]') // The demo dashboard has cards too.
   await inspect(page, lang, 'student dashboard')
   await shot(page, `student-${lang}`, 1280)
   await shot(page, `student-${lang}-phone`, 390)
   await page.setViewport({ width: 1280, height: 900 })
-  expect((await page.$$('.mine > li')).length === 3, 'the three courses are not there')
+  expect((await page.$$('.my-card')).length === 3, 'the three courses are not there')
   await page.click('.dashboard__filter:nth-child(2)')
-  expect((await page.$$('.mine > li')).length === 1, 'the subject filter shows the wrong courses')
-  for (const [index, name] of ['courses', 'quizzes', 'notes', 'questions', 'purchases'].entries()) {
-    await page.click(`.dash-sidebar li:nth-child(${index + 2}) a`)
-    await page.waitForFunction((part) => window.location.hash === `#/learn/${part}` && document.querySelectorAll('.dashboard__panel li').length > 1, {}, name)
-    await inspect(page, lang, `student ${name}`)
-    await shot(page, `student-${name}-${lang}`, 1280)
+  expect((await page.$$('.my-card')).length === 1, 'the subject filter shows the wrong courses')
+  await page.click('.dash-sidebar li:nth-child(2) a')
+  await page.waitForFunction(() => window.location.hash === '#/learn/purchases' && document.querySelectorAll('.dashboard__panel li').length > 1)
+  await inspect(page, lang, 'student purchases')
+  await shot(page, `student-purchases-${lang}`, 1280)
+
+  // Inside a course: every part, then on with the lesson.
+  await page.setViewport({ width: 1280, height: 900 })
+  await page.click('.dash-sidebar li:nth-child(1) a')
+  await page.waitForSelector('.my-card')
+  await page.click(`.my-card[href="#/learn/course/${COURSE}"]`)
+  await page.waitForSelector('.dashboard__back')
+  for (const [index, name] of ['', '/quizzes', '/files', '/notes', '/questions'].entries()) {
+    await page.click(`.dash-sidebar li:nth-child(${index + 1}) a`)
+    // A part without anything in it says so.
+    await page.waitForSelector(`.dash-sidebar a[href="#/learn/course/${COURSE}${name}"][aria-current]`)
+    await page.waitForSelector('.dashboard__panel :is(li, h2 + p)')
+    await inspect(page, lang, `student course${name}`)
+    await shot(page, `student-course${name.replace('/', '-')}-${lang}`, 1280)
     await page.setViewport({ width: 1280, height: 900 })
   }
-  await page.click('.dash-sidebar li:nth-child(2) a')
-  await page.waitForSelector('.mine h3 a')
-  await page.click('.mine h3 a')
-  await page.waitForSelector('.course-page__state')
-  await open(page, 'learn')
-  await page.waitForSelector('.mine .btn-primary')
-  await page.click('.mine .btn-primary')
+  await page.click('.dash-sidebar li:nth-child(1) a')
+  await page.waitForSelector('.resume')
+  await page.click('.resume')
   await page.waitForSelector('.class video')
 
   // A finished test with its results, then a whole one.
