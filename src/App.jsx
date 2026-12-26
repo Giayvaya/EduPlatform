@@ -169,12 +169,7 @@ export default function App() {
   const pages = {
     home: () => <HomePage />,
     courses: () => <CoursesPage onOpenClassroom={handleOpenClassroom} />,
-    dashboard: () => (
-      <DashboardPage
-        onNavigate={handleNavigate}
-        onOpenClassroom={handleOpenClassroom}
-      />
-    ),
+    dashboard: () => <DashboardPage onOpenClassroom={handleOpenClassroom} />,
     classroom: () => (
       <ClassroomPage
         courseId={route.courseId}

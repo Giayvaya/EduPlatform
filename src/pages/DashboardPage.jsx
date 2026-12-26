@@ -24,7 +24,6 @@ import { useRoute } from '../lib/route'
 import './DashboardPage.css'
 
 const TEXT = {
-  find: L('သင်တန်း ရှာရန်', 'Find a course', '강좌 찾기'),
   demo: L('နမူနာ ဒက်ရှ်ဘုတ် -', 'Demo dashboard:', '예시 대시보드:'),
   notice: L(
     'အောက်က တိုးတက်မှု၊ လေ့လာချိန်နဲ့ အစီအစဉ်တွေက နမူနာတွေပါ။ အမှတ်အသားတွေကို ဒီဘရောက်ဇာမှာပဲ သိမ်းပါတယ်။',
@@ -146,7 +145,7 @@ function useStoredIds(storageKey, fallback) {
   return [ids, toggle, () => setIds(fallback)]
 }
 
-export default function DashboardPage({ onNavigate, onOpenClassroom }) {
+export default function DashboardPage({ onOpenClassroom }) {
   const { t, n } = useLang()
   // The open part is in the address, so the back button and links work: #/dashboard/notes
   const { id } = useRoute()
@@ -436,18 +435,9 @@ export default function DashboardPage({ onNavigate, onOpenClassroom }) {
   return (
     <div className="dashboard">
       <section className="dashboard__header">
-        <div className="container dashboard__header-inner">
-          <div>
-            <h1 className="dashboard__title">{t(HEADINGS[tab].title)}</h1>
-            <p className="dashboard__intro">{t(HEADINGS[tab].intro)}</p>
-          </div>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => onNavigate('courses')}
-          >
-            {t(TEXT.find)}
-          </button>
+        <div className="container">
+          <h1 className="dashboard__title">{t(HEADINGS[tab].title)}</h1>
+          <p className="dashboard__intro">{t(HEADINGS[tab].intro)}</p>
         </div>
       </section>
 
