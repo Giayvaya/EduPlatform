@@ -30,6 +30,7 @@ const LABELS = {
   exercises: L('လေ့ကျင့်ခန်းများ', 'Exercises', '연습 문제'),
   question: L('မေးခွန်း', 'Question', '문제'),
   questions: L('မေးခွန်းများ (၅–၁၀ ခု)', 'Questions (5–10)', '문제 (5~10개)'),
+  examQuestions: L('မေးခွန်းများ (၅–၅၀ ခု)', 'Questions (5–50)', '문제 (5~50개)'),
   options: L('ရွေးစရာ ၄ ခု', 'Four options', '보기 4개'),
   answer: L('အဖြေ', 'Answer', '정답'),
   evidence: L('သင်ခန်းစာစာသားမှ အထောက်အထား', 'Proof from the transcript', '강의 내용 속 근거'),
@@ -44,7 +45,8 @@ const TEXT = {
 
 const times = (count, make) => Array.from({ length: count }, make)
 const exercise = () => ({ question: '', answer: '' })
-const quizQuestion = () => ({ question: '', options: ['', '', '', ''], answer: 0, explanation: '', evidence: '' })
+const examQuestion = () => ({ question: '', options: ['', '', '', ''], answer: 0, explanation: '' })
+const quizQuestion = () => ({ ...examQuestion(), evidence: '' })
 
 // The database does not keep the order of fields, so the screen sets it.
 const ORDER = [
@@ -64,6 +66,7 @@ const NEW_ITEM = {
   units: () => ({ heading: '', explanation: '', exampleProblem: '', exampleSolution: '', exercises: times(3, exercise) }),
   exercises: exercise,
   questions: quizQuestion,
+  examQuestions: examQuestion,
   reviewNotes: () => '',
 }
 
@@ -72,10 +75,11 @@ const EMPTY = {
   handout: () => ({ title: '', goals: [''], sections: [NEW_ITEM.sections()], reviewNotes: [] }),
   workbook: () => ({ title: '', intro: '', units: [NEW_ITEM.units()], reviewNotes: [] }),
   quiz: () => ({ title: '', questions: times(5, quizQuestion), reviewNotes: [] }),
+  exam: () => ({ title: '', questions: times(5, examQuestion) }),
 }
 
 /** Edits any material. Fields follow the shape of the content itself. */
-export default function MaterialEditor({ kind, content, readOnly, onSave }) {
+export default function MaterialEditor({ kind, content, readOnly, onSave, save = TEXT.save }) {
   const { t } = useLang()
   const [value, setValue] = useState(() => content ?? EMPTY[kind]())
   const { busy, error, run } = useAction(() => onSave(value))
@@ -94,7 +98,7 @@ export default function MaterialEditor({ kind, content, readOnly, onSave }) {
       <ErrorNote error={error} />
       {!readOnly && (
         <button type="button" className="button" disabled={busy} onClick={() => run()}>
-          {t(TEXT.save)}
+          {t(save)}
         </button>
       )}
     </div>
@@ -155,7 +159,7 @@ function Node({ name, label, value, onChange }) {
     <>
       {label && <p className="editor__number">{label}</p>}
       {ORDER.filter((key) => key in value).map((key) => (
-        <Node key={key} name={key} value={value[key]} onChange={(next) => onChange({ ...value, [key]: next })} />
+        <Node key={key} name={name === 'exam' && key === 'questions' ? 'examQuestions' : key} value={value[key]} onChange={(next) => onChange({ ...value, [key]: next })} />
       ))}
     </>
   )

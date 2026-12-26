@@ -73,6 +73,19 @@
   color: var(--color-white);
 }
 
+/* Relative, so the hidden word inside stays in the row that scrolls. */
+.dash-sidebar__fresh {
+  position: relative;
+  min-width: 24px;
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background-color: #a03a53;
+  color: var(--color-white);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
 /* On narrow screens the menu becomes one row that scrolls sideways. */
 @media (max-width: 1100px) {
   .dash-sidebar {

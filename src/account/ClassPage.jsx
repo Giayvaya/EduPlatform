@@ -6,6 +6,8 @@ import Icon from '../study/Icons'
 import { call, useAction, useApi, useSession } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
 import { ErrorNote, Loaded } from './Form'
+import QuestionList from './QuestionList'
+import { LessonQuestions } from './Questions'
 import { useWatching } from './useWatching'
 import { courseTitle, lessonTitle } from './words'
 
@@ -28,8 +30,11 @@ const TEXT = {
   pdf: {
     summary: L('အနှစ်ချုပ် PDF', 'Summary PDF', '요약 PDF'),
     handout: L('သင်ခန်းစာ စာရွက် PDF', 'Handout PDF', '강의 자료 PDF'),
-    workbook: L('လေ့ကျင့်ခန်းစာအုပ် PDF', 'Workbook PDF', '교재 PDF'),
+    workbook: L('လေ့ကျင့်ခန်းစာအုပ် PDF', 'Workbook PDF', '연습문제 PDF'),
   },
+  book: L('သင်တန်းစာအုပ် PDF', 'Course textbook PDF', '강좌 교재 PDF'),
+  questions: L('မေးခွန်းနဲ့ အဖြေ', 'Questions', '질문'),
+  test: L('သင်တန်းစာမေးပွဲ', 'Course test', '강좌 시험'),
   noMaterials: L('ဒီသင်ခန်းစာအတွက် စာရွက်စာတမ်း မရှိသေးပါဘူး။', 'This lesson has no materials yet.', '이 강의에는 아직 자료가 없습니다.'),
   notes: L('ကိုယ့်မှတ်စု', 'My notes', '내 노트'),
   notesHint: L('ရေးထားတာကို အလိုအလျောက် သိမ်းပေးပါတယ်။ ကိုယ်တစ်ယောက်ပဲ မြင်ရပါတယ်။', 'Saved as you write. Only you can see it.', '쓰는 대로 저장되며 나만 볼 수 있습니다.'),
@@ -39,11 +44,10 @@ const TEXT = {
   best: L('အကောင်းဆုံး ရမှတ်', 'Best score', '최고 점수'),
   check: L('အဖြေစစ်ရန်', 'Check answers', '채점하기'),
   score: L('ရမှတ်', 'Score', '점수'),
-  correct: L('အဖြေမှန်', 'Correct answer', '정답'),
   retry: L('ထပ်ဖြေရန်', 'Try again', '다시 풀기'),
 }
 
-/** The classroom: the recording, its quiz and materials, the notes and the other lessons. */
+/** The classroom: the recording, its quiz, materials and questions, the notes and the other lessons. */
 export function LessonPage({ route }) {
   const { t } = useLang()
   const { ready, user } = useSession()
@@ -52,7 +56,7 @@ export function LessonPage({ route }) {
   return (
     <div className="wrap page">
       {!(ready && lesson.data) && <h1>{t(TEXT.lesson)}</h1>}
-      {ready && <Loaded from={lesson}>{(data) => <Lesson key={data.lesson.id} {...data} user={user} />}</Loaded>}
+      {ready && <Loaded from={lesson}>{(data) => <Lesson key={data.lesson.id} {...data} user={user} part={route.query.get('part')} />}</Loaded>}
       {course && (
         <div className="actions">
           <a className="button" href={`#/courses/${course}`}>
@@ -64,7 +68,7 @@ export function LessonPage({ route }) {
   )
 }
 
-function Lesson({ lesson, materials, best, lessons, progress, note, mark, user }) {
+function Lesson({ lesson, materials, best, lessons, progress, note, mark, member, book, exam, user, part }) {
   const { t, n } = useLang()
   const watching = useWatching({
     lessonId: lesson.id,
@@ -109,7 +113,7 @@ function Lesson({ lesson, materials, best, lessons, progress, note, mark, user }
             </a>
           )}
         </div>
-        <Parts lesson={lesson} materials={materials} best={best} note={note} user={user} />
+        <Parts lesson={lesson} materials={materials} best={best} note={note} user={user} member={member} book={book} part={part} />
       </div>
       <aside className="class__side" aria-label={t(TEXT.list)}>
         <h2>{t(TEXT.list)}</h2>
@@ -148,6 +152,12 @@ function Lesson({ lesson, materials, best, lessons, progress, note, mark, user }
             )
           })}
         </ol>
+        {exam && (
+          <a className="button button--quiet class__test" href={`#/test/${lesson.course_slug}`}>
+            <Icon name="pencil" size={18} />
+            {t(TEXT.test)}
+          </a>
+        )}
         {locked && (
           <div className="class__more">
             <p>{t(TEXT.more)}</p>
@@ -162,7 +172,7 @@ function Lesson({ lesson, materials, best, lessons, progress, note, mark, user }
 }
 
 /** The parts under the recording. All stay on the page, so answers and notes are not lost when the tab changes. */
-function Parts({ lesson, materials, best, note, user }) {
+function Parts({ lesson, materials, best, note, user, member, book, part }) {
   const { t } = useLang()
   const find = (kind) => materials.find((item) => item.kind === kind)
   const summary = find('summary')
@@ -171,17 +181,24 @@ function Parts({ lesson, materials, best, note, user }) {
   const tabs = [
     summary && { id: 'summary', name: TEXT.summary, body: <Summary {...summary} /> },
     quiz && { id: 'quiz', name: TEXT.quiz, body: <QuizPart lesson={lesson} quiz={quiz} saved={best} user={user} /> },
-    pdfs.length > 0 && { id: 'files', name: TEXT.files, body: <Files lesson={lesson} pdfs={pdfs} /> },
+    (book || pdfs.length > 0) && { id: 'files', name: TEXT.files, body: <Files lesson={lesson} pdfs={pdfs} book={book} /> },
+    // Loaded when it is opened, because reading the answers marks them as seen.
+    member && { id: 'questions', name: TEXT.questions, later: true, body: <LessonQuestions lessonId={lesson.id} /> },
     user && { id: 'notes', name: TEXT.notes, body: <Notes lessonId={lesson.id} saved={note} /> },
   ].filter(Boolean)
-  const [chosen, setChosen] = useState(tabs[0]?.id)
+  const [chosen, setChosen] = useState(() => (tabs.find((tab) => tab.id === part) ?? tabs[0])?.id)
+  const [opened, setOpened] = useState([chosen])
+  const choose = (id) => {
+    setChosen(id)
+    setOpened([...opened, id])
+  }
   const bar = useRef(null)
   if (tabs.length === 0) return <p className="empty">{t(TEXT.noMaterials)}</p>
   const onKey = (event) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
     if (!step) return
     const next = (tabs.findIndex((tab) => tab.id === chosen) + step + tabs.length) % tabs.length
-    setChosen(tabs[next].id)
+    choose(tabs[next].id)
     bar.current.children[next].focus()
   }
   return (
@@ -196,15 +213,15 @@ function Parts({ lesson, materials, best, note, user }) {
             aria-controls={`part-${id}`}
             aria-selected={id === chosen}
             tabIndex={id === chosen ? 0 : -1}
-            onClick={() => setChosen(id)}
+            onClick={() => choose(id)}
           >
             {t(name)}
           </button>
         ))}
       </div>
-      {tabs.map(({ id, body }) => (
+      {tabs.map(({ id, body, later }) => (
         <div key={id} role="tabpanel" id={`part-${id}`} aria-labelledby={`tab-${id}`} hidden={id !== chosen}>
-          {body}
+          {(!later || opened.includes(id)) && body}
         </div>
       ))}
     </div>
@@ -253,12 +270,18 @@ function QuizPart({ lesson, quiz, saved, user }) {
   )
 }
 
-function Files({ lesson, pdfs }) {
+function Files({ lesson, pdfs, book }) {
   const { t } = useLang()
   return (
     <section>
       <h2>{t(TEXT.files)}</h2>
       <div className="actions">
+        {book && (
+          <a className="button" href={`/api/courses/${lesson.course_slug}/book`}>
+            <Icon name="book" size={18} />
+            {t(TEXT.book)}
+          </a>
+        )}
         {pdfs.map((item) => (
           <a key={item.kind} className="button button--quiet" href={`/api/lessons/${lesson.id}/pdf/${item.kind}`}>
             <Icon name="page" size={18} />
@@ -359,36 +382,7 @@ function Quiz({ lessonId, questions, onScore }) {
   }
   return (
     <>
-      <ol className="quiz-list">
-        {questions.map((item, i) => (
-          <li key={i}>
-            <fieldset disabled={busy || Boolean(result)}>
-              <legend>
-                {n(i + 1)}. {item.question}
-              </legend>
-              {item.options.map((option, position) => {
-                const mark = result && (result.results[i].answer === position ? ' choice--right' : answers[i] === position ? ' choice--wrong' : '')
-                return (
-                  <label key={option} className={`choice${mark || ''}`}>
-                    <input
-                      type="radio"
-                      name={`question-${i}`}
-                      checked={answers[i] === position}
-                      onChange={() => setAnswers(answers.map((old, at) => (at === i ? position : old)))}
-                    />
-                    {option}
-                  </label>
-                )
-              })}
-            </fieldset>
-            {result && (
-              <p className="small">
-                {t(TEXT.correct)}: {item.options[result.results[i].answer]}. {result.results[i].explanation}
-              </p>
-            )}
-          </li>
-        ))}
-      </ol>
+      <QuestionList questions={questions} answers={answers} onAnswer={setAnswers} marks={result?.results} disabled={busy} />
       <ErrorNote error={error} />
       {result ? (
         <div role="status">

@@ -12,7 +12,7 @@ import TeachersPage from '../pages/TeachersPage'
 import './study.css'
 
 const AccountPages = lazy(() => import('../account'))
-const ACCOUNT_PAGES = ['login', 'register', 'join', 'apply', 'learn', 'sample-student', 'lesson', 'studio', 'staff', 'work']
+const ACCOUNT_PAGES = ['login', 'register', 'join', 'apply', 'learn', 'sample-student', 'lesson', 'test', 'studio', 'staff', 'work']
 
 const TEXT = {
   title: L('အကောင့် မဖွင့်သေးပါ', 'Accounts are not open yet', '아직 로그인을 열지 않았습니다'),

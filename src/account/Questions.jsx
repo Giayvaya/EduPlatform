@@ -1,0 +1,201 @@
+import { useState } from 'react'
+import { call, useApi, useSession } from '../lib/account'
+import { L, useLang } from '../lib/lang'
+import { Action, Field, Form, Loaded } from './Form'
+
+const TEXT = {
+  title: L('မေးခွန်းနဲ့ အဖြေ', 'Questions and answers', '질문과 답변'),
+  hint: L(
+    'ဒီသင်တန်းကို တက်နေတဲ့သူတွေ အားလုံး မေးခွန်းနဲ့ နာမည်ကို မြင်ရပါတယ်။ ဖုန်းနံပါတ်လို ကိုယ်ရေးအချက်အလက်တွေ မရေးပါနဲ့။',
+    'Everyone who takes this course sees your question and your name. Leave out private details such as a phone number.',
+    '이 강좌를 듣는 모든 사람이 질문과 이름을 볼 수 있습니다. 전화번호 같은 개인정보는 적지 마세요.',
+  ),
+  yours: L('မေးချင်တာကို ရေးပါ', 'Your question', '질문 쓰기'),
+  ask: L('မေးရန်', 'Ask', '질문하기'),
+  none: L('မေးခွန်း မရှိသေးပါဘူး။ ပထမဆုံး မေးကြည့်ပါ။', 'No questions yet. Ask the first one.', '아직 질문이 없습니다. 첫 질문을 남겨 보세요.'),
+  mine: L('ကိုယ့်မေးခွန်း', 'Your question', '내 질문'),
+  waiting: L('အဖြေ စောင့်နေပါတယ်', 'Waiting for an answer', '답변 기다리는 중'),
+  answered: L('ဖြေပြီးပါပြီ', 'Answered', '답변 완료'),
+  answerBy: L('အဖြေ', 'Answer', '답변'),
+  edit: L('ပြင်ရန်', 'Edit', '고치기'),
+  save: L('သိမ်းရန်', 'Save', '저장'),
+  remove: L('ဖျက်ရန်', 'Delete', '지우기'),
+  sure: L('ဒီမေးခွန်းကို ဖျက်မလား။', 'Delete this question?', '이 질문을 지울까요?'),
+  keep: L('မဖျက်တော့ဘူး', 'Keep it', '그대로 두기'),
+  hidden: L('ဖျောက်ထားပါတယ်', 'Hidden', '숨김'),
+  hiddenFor: L('MiriStudy က ဖျောက်ထားလို့ တခြားသူတွေ မမြင်ရပါဘူး။', 'MiriStudy has hidden this, so nobody else can see it.', 'MiriStudy가 숨겨서 다른 사람에게는 보이지 않습니다.'),
+  hide: L('ဖျောက်ရန်', 'Hide', '숨기기'),
+  show: L('ပြန်ဖော်ပြရန်', 'Show again', '다시 보이기'),
+  deskNone: L('မေးခွန်း မရှိသေးပါဘူး။', 'No questions yet.', '아직 질문이 없습니다.'),
+  answer: L('အဖြေရေးရန်', 'Write an answer', '답변 쓰기'),
+  send: L('အဖြေ တင်ရန်', 'Post the answer', '답변 올리기'),
+}
+const COMPANY = 'MiriStudy'
+const MAX = 2000
+
+/** The questions of one lesson, for the people who take the course. */
+export function LessonQuestions({ lessonId }) {
+  const { t } = useLang()
+  const { user } = useSession()
+  const list = useApi(`/lessons/${lessonId}/questions`)
+  const staff = ['staff', 'admin'].includes(user?.role)
+  return (
+    <section>
+      <h2>{t(TEXT.title)}</h2>
+      <Form
+        submit={TEXT.ask}
+        onSend={async (values, form) => {
+          await call(`/lessons/${lessonId}/questions`, values)
+          form.reset()
+          list.reload()
+        }}
+      >
+        <Field label={TEXT.yours} hint={TEXT.hint}>
+          <textarea name="text" rows={3} required maxLength={MAX} />
+        </Field>
+      </Form>
+      <Loaded from={list}>
+        {({ questions }) =>
+          questions.length === 0 ? (
+            <p className="empty">{t(TEXT.none)}</p>
+          ) : (
+            <ul className="questions">
+              {questions.map((item) => (
+                <Question key={item.id} item={item} staff={staff} reload={list.reload}>
+                  {item.mine && item.answers.length === 0 && <Own item={item} reload={list.reload} />}
+                </Question>
+              ))}
+            </ul>
+          )
+        }
+      </Loaded>
+    </section>
+  )
+}
+
+/** Every question that this person may answer. Those who wait longest come first. */
+export function QuestionDesk() {
+  const { t } = useLang()
+  const { user } = useSession()
+  const list = useApi('/questions')
+  const staff = user.role !== 'instructor'
+  return (
+    <Loaded from={list}>
+      {({ questions }) =>
+        questions.length === 0 ? (
+          <p className="empty">{t(TEXT.deskNone)}</p>
+        ) : (
+          <ul className="questions">
+            {questions.map((item) => (
+              <Question key={item.id} item={item} staff={staff} reload={list.reload} place>
+                <details>
+                  <summary>{t(TEXT.answer)}</summary>
+                  <Form
+                    submit={TEXT.send}
+                    onSend={async (values, form) => {
+                      await call(`/questions/${item.id}/answer`, values)
+                      form.reset()
+                      form.closest('details').open = false
+                      list.reload()
+                    }}
+                  >
+                    <textarea name="text" rows={5} required maxLength={MAX} aria-label={t(TEXT.answer)} />
+                  </Form>
+                </details>
+              </Question>
+            ))}
+          </ul>
+        )
+      }
+    </Loaded>
+  )
+}
+
+/** One question with its answers. `place`: also says which lesson it is about. */
+function Question({ item, staff, reload, place = false, children }) {
+  const { t, date } = useLang()
+  const waiting = place ? item.waiting : item.answers.length === 0
+  const hide = (kind, { id, hidden }) => (
+    <Action plain label={hidden ? TEXT.show : TEXT.hide} onRun={() => call(`/${kind}/${id}/hide`, { hidden: !hidden }).then(reload)} />
+  )
+  return (
+    <li className="question">
+      {place && (
+        <p className="small">
+          {t(item.course)} · {staff ? <a href={`#/lesson/${item.lesson.id}?part=questions`}>{t(item.lesson.title)}</a> : t(item.lesson.title)}
+        </p>
+      )}
+      <p className="question__head">
+        <strong>{item.name}</strong>
+        <span className="small">{date(item.at)}</span>
+        {item.mine && <span className="status">{t(TEXT.mine)}</span>}
+        {item.hidden ? (
+          <span className="status status--rejected">{t(TEXT.hidden)}</span>
+        ) : (
+          <span className={`status ${waiting ? 'status--draft' : 'status--approved'}`}>{t(waiting ? TEXT.waiting : TEXT.answered)}</span>
+        )}
+      </p>
+      <p className="pre">{item.text}</p>
+      {item.hidden && item.mine && <p className="small">{t(TEXT.hiddenFor)}</p>}
+      {item.answers.map((answer) => (
+        <div key={answer.id} className="question__answer">
+          <p className="question__head">
+            <strong>
+              {t(TEXT.answerBy)} · {answer.name ? t(answer.name) : COMPANY}
+            </strong>
+            <span className="small">{date(answer.at)}</span>
+            {answer.hidden && <span className="status status--rejected">{t(TEXT.hidden)}</span>}
+          </p>
+          <p className="pre">{answer.text}</p>
+          {staff && hide('answers', answer)}
+        </div>
+      ))}
+      {children}
+      {staff && hide('questions', item)}
+    </li>
+  )
+}
+
+/** The student can change or delete a question until somebody answers it. */
+function Own({ item, reload }) {
+  const { t } = useLang()
+  const [doing, setDoing] = useState(null)
+  const close = () => setDoing(null)
+  if (doing === 'edit') {
+    return (
+      <Form
+        submit={TEXT.save}
+        onSend={async (values) => {
+          await call(`/questions/${item.id}`, values)
+          close()
+          reload()
+        }}
+      >
+        <textarea name="text" rows={4} required maxLength={MAX} defaultValue={item.text} aria-label={t(TEXT.mine)} />
+      </Form>
+    )
+  }
+  if (doing === 'remove') {
+    return (
+      <div role="alert">
+        <p>{t(TEXT.sure)}</p>
+        <div className="actions">
+          <Action label={TEXT.remove} onRun={() => call(`/questions/${item.id}/remove`, {}).then(reload)} />
+          <button type="button" className="button button--quiet" onClick={close}>
+            {t(TEXT.keep)}
+          </button>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="actions">
+      <button type="button" className="button button--quiet" onClick={() => setDoing('edit')}>
+        {t(TEXT.edit)}
+      </button>
+      <button type="button" className="button button--quiet" onClick={() => setDoing('remove')}>
+        {t(TEXT.remove)}
+      </button>
+    </div>
+  )
+}

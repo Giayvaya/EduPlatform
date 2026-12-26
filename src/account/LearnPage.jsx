@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BookOpenIcon, DashboardIcon, NotesIcon, QuizIcon, ReceiptIcon } from '../components/dashboard/DashboardIcons'
+import { BookOpenIcon, DashboardIcon, NotesIcon, QuestionIcon, QuizIcon, ReceiptIcon } from '../components/dashboard/DashboardIcons'
 import DashboardSidebar from '../components/dashboard/DashboardSidebar'
 import { SHARED, categoryName, categoryOf, priceOf, timeLeft } from '../data/catalogue'
 import { CATEGORY_NAMES } from '../data/dashboardData'
@@ -44,6 +44,26 @@ const TEXT = {
     'You have not taken a quiz yet. Quizzes are on the lesson pages.',
     '아직 푼 퀴즈가 없습니다. 퀴즈는 강의 화면에서 풀 수 있습니다.',
   ),
+  tests: L('သင်တန်းစာမေးပွဲများ', 'Course tests', '강좌 시험'),
+  noTests: L('စာမေးပွဲပါတဲ့ သင်တန်း မရှိသေးပါဘူး။', 'None of your courses has a test yet.', '아직 시험이 있는 강좌가 없습니다.'),
+  untaken: L('မဖြေရသေးပါ', 'Not taken yet', '아직 안 봄'),
+  running: L('ဖြေနေဆဲ', 'In progress', '보는 중'),
+  passed: L('အောင်ပါတယ်', 'Passed', '합격'),
+  failed: L('မအောင်သေးပါဘူး', 'Not passed yet', '아직 불합격'),
+  first: L('ပထမအကြိမ် {score}', 'First {score}', '첫 점수 {score}'),
+  best: L('အကောင်းဆုံး {score}', 'Best {score}', '최고 {score}'),
+  questionCount: L('မေးခွန်း {count} ခု', '{count} questions', '문제 {count}개'),
+  take: L('စာမေးပွဲ ဖြေရန်', 'Take the test', '시험 보기'),
+  book: L('စာအုပ် PDF', 'Textbook PDF', '교재 PDF'),
+  questions: L('ကိုယ့်မေးခွန်းများ', 'My questions', '내 질문'),
+  noQuestions: L(
+    'မေးထားတာ မရှိသေးပါဘူး။ သင်ခန်းစာစာမျက်နှာက “မေးခွန်းနဲ့ အဖြေ” မှာ မေးလို့ရပါတယ်။',
+    'You have not asked anything yet. Ask under “Questions” on a lesson page.',
+    '아직 질문이 없습니다. 강의 화면의 ‘질문’에서 물어볼 수 있습니다.',
+  ),
+  fresh: L('အဖြေအသစ်', 'New answer', '새 답변'),
+  answered: L('ဖြေပြီးပါပြီ', 'Answered', '답변 완료'),
+  waiting: L('အဖြေ စောင့်နေပါတယ်', 'Waiting for an answer', '답변 기다리는 중'),
   notes: L('လေ့လာမှု မှတ်စုများ', 'Study notes', '공부 노트'),
   noNotes: L(
     'မှတ်စု မရှိသေးပါဘူး။ သင်ခန်းစာကြည့်ရင်း ရေးထားတဲ့ မှတ်စုတွေက ဒီနေရာမှာ ပေါ်လာပါမယ်။',
@@ -75,9 +95,9 @@ const PARTS = {
   quizzes: {
     href: '#/learn/quizzes',
     icon: QuizIcon,
-    label: TEXT.quizzes,
-    title: TEXT.quizzes,
-    intro: L('သင်ခန်းစာတစ်ခုစီရဲ့ အကောင်းဆုံး ရမှတ်ပါ။', 'Your best score in each lesson.', '강의마다 가장 높은 점수입니다.'),
+    label: L('ဉာဏ်စမ်းနဲ့ စာမေးပွဲ', 'Quizzes and tests', '퀴즈와 시험'),
+    title: L('ဉာဏ်စမ်းနဲ့ စာမေးပွဲ', 'Quizzes and tests', '퀴즈와 시험'),
+    intro: L('သင်တန်းစာမေးပွဲနဲ့ သင်ခန်းစာဉာဏ်စမ်း ရမှတ်တွေပါ။', 'Your scores in the course tests and the lesson quizzes.', '강좌 시험과 강의 퀴즈의 점수입니다.'),
   },
   notes: {
     href: '#/learn/notes',
@@ -85,6 +105,13 @@ const PARTS = {
     label: L('မှတ်စုများ', 'Notes', '노트'),
     title: L('မှတ်စုများ', 'Notes', '노트'),
     intro: L('သင်ခန်းစာကြည့်ရင်း ရေးထားတဲ့ မှတ်စုတွေပါ။', 'What you wrote while watching the lessons.', '강의를 들으며 쓴 노트입니다.'),
+  },
+  questions: {
+    href: '#/learn/questions',
+    icon: QuestionIcon,
+    label: L('မေးခွန်းများ', 'Questions', '질문'),
+    title: TEXT.questions,
+    intro: L('မေးထားတာတွေနဲ့ ရလာတဲ့ အဖြေတွေကို ကြည့်ပါ။', 'What you asked, and the answers you got.', '남긴 질문과 받은 답변을 확인하세요.'),
   },
   purchases: {
     href: '#/learn/purchases',
@@ -111,11 +138,13 @@ export function LearnPage({ route }) {
   const views = {
     overview: Overview,
     courses: Courses,
-    quizzes: Quizzes,
+    quizzes: Scores,
     notes: Notes,
+    questions: Questions,
     purchases: Purchases,
   }
   const View = views[tab]
+  const fresh = list.data?.questions.filter((row) => row.fresh).length
   return (
     <div className="dashboard">
       <section className="dashboard__header">
@@ -126,7 +155,7 @@ export function LearnPage({ route }) {
       </section>
       <section className="dashboard__body">
         <div className="container dashboard__shell">
-          <DashboardSidebar active={tab} name={user.name} role={TEXT.student} items={MENU} />
+          <DashboardSidebar active={tab} name={user.name} role={TEXT.student} items={MENU.map((item) => (item.id === 'questions' ? { ...item, fresh } : item))} />
           <div className="dashboard__content">
             <Loaded from={list}>{(data) => <View data={data} />}</Loaded>
           </div>
@@ -138,7 +167,7 @@ export function LearnPage({ route }) {
 
 function Overview({ data }) {
   const { t, n } = useLang()
-  const { courses, recent, quizzes, notes, purchases } = data
+  const { courses, recent, quizzes, notes, tests, questions, purchases } = data
   if (courses.length === 0) return <Courses data={data} />
   const last = courses
     .filter((course) => course.active && course.watchedAt && course.next)
@@ -164,10 +193,12 @@ function Overview({ data }) {
       <div className="dashboard__layout">
         <div className="dashboard__side">
           <Courses data={data} />
+          <Questions data={{ questions: questions.slice(0, SHORT) }} more={questions.length > SHORT} />
           <Notes data={{ notes: notes.slice(0, SHORT) }} more={notes.length > SHORT} />
         </div>
         <div className="dashboard__side">
           <Recent rows={recent} />
+          <Tests data={{ tests: tests.slice(0, SHORT) }} more={tests.length > SHORT} />
           <Quizzes data={{ quizzes: quizzes.slice(0, SHORT) }} more={quizzes.length > SHORT} />
           <Purchases data={{ purchases: purchases.slice(0, SHORT) }} more={purchases.length > SHORT} />
         </div>
@@ -213,7 +244,7 @@ function Panel({ title, empty, rows, more, children }) {
   )
 }
 
-function Courses({ data: { courses } }) {
+function Courses({ data: { courses, tests } }) {
   const { t } = useLang()
   const [category, setCategory] = useState(null)
   if (courses.length === 0) {
@@ -249,7 +280,7 @@ function Courses({ data: { courses } }) {
         {courses
           .filter((course) => !category || categoryOf(course.exam) === category)
           .map((course) => (
-            <Mine key={course.slug} course={course} />
+            <Mine key={course.slug} course={course} test={tests.some((test) => test.slug === course.slug && test.open)} />
           ))}
       </ul>
       <p className="dashboard__more">
@@ -261,7 +292,7 @@ function Courses({ data: { courses } }) {
   )
 }
 
-function Mine({ course }) {
+function Mine({ course, test }) {
   const { t, n } = useLang()
   const { active, next, slug, done, lessons } = course
   const page = `#/courses/${slug}`
@@ -295,6 +326,22 @@ function Mine({ course }) {
         )}
         <span>{fill(t(TEXT.done), { done: n(done), total: n(lessons), percent: n(percent(done, lessons)) })}</span>
       </div>
+      {(course.book || test) && (
+        <div className="mine__tools">
+          {course.book && (
+            <a href={`/api/courses/${slug}/book`} aria-label={`${t(TEXT.book)}: ${t(course.title)}`}>
+              <Icon name="book" size={18} />
+              {t(TEXT.book)}
+            </a>
+          )}
+          {test && (
+            <a href={`#/test/${slug}`} aria-label={`${t(TEXT.take)}: ${t(course.title)}`}>
+              <Icon name="pencil" size={18} />
+              {t(TEXT.take)}
+            </a>
+          )}
+        </div>
+      )}
     </li>
   )
 }
@@ -317,6 +364,65 @@ function Recent({ rows }) {
           <p className="dashboard__code">{[t(row.done ? TEXT.completed : TEXT.watching), date(row.at)].join(' · ')}</p>
         </li>
       )}
+    </Panel>
+  )
+}
+
+function Scores({ data }) {
+  return (
+    <div className="dashboard__side">
+      <Tests data={data} />
+      <Quizzes data={data} />
+    </div>
+  )
+}
+
+function Tests({ data: { tests }, more }) {
+  const { t, n } = useLang()
+  const score = (row) => n(`${row.score}/${row.total}`)
+  const state = (row) => {
+    if (row.started) return [TEXT.running, 'status--draft']
+    if (row.count === 0) return [TEXT.untaken, '']
+    return row.best.passed ? [TEXT.passed, 'status--approved'] : [TEXT.failed, 'status--draft']
+  }
+  return (
+    <Panel title={TEXT.tests} empty={TEXT.noTests} rows={tests} more={more && PARTS.quizzes.href}>
+      {(row) => {
+        const [word, look] = state(row)
+        const facts =
+          row.count > 0
+            ? [fill(t(TEXT.first), { score: score(row.first) }), fill(t(TEXT.best), { score: score(row.best) })]
+            : [fill(t(TEXT.questionCount), { count: n(row.questions) }), row.minutes && fill(t(SHARED.minutes), { count: n(row.minutes) })]
+        return (
+          <li key={row.slug} className="dashboard__activity dashboard__line">
+            <div>
+              <p>{row.open ? <a href={`#/test/${row.slug}`}>{t(row.title)}</a> : t(row.title)}</p>
+              <p className="dashboard__code">{facts.filter(Boolean).join(' · ')}</p>
+            </div>
+            <span className={`status ${look}`}>{t(word)}</span>
+          </li>
+        )
+      }}
+    </Panel>
+  )
+}
+
+function Questions({ data: { questions }, more }) {
+  const { t, date } = useLang()
+  return (
+    <Panel title={TEXT.questions} empty={TEXT.noQuestions} rows={questions} more={more && PARTS.questions.href}>
+      {(row) => {
+        const [word, look] = row.fresh ? [TEXT.fresh, 'status--rejected'] : row.answers > 0 ? [TEXT.answered, 'status--approved'] : [TEXT.waiting, 'status--draft']
+        return (
+          <li key={row.id} className="dashboard__note">
+            <p>
+              <span className={`status ${look}`}>{t(word)}</span>
+            </p>
+            <p className="dashboard__own">{row.lesson.open ? <a href={`#/lesson/${row.lesson.id}?part=questions`}>{row.text}</a> : row.text}</p>
+            <p className="dashboard__code">{[t(row.lesson.course), t(row.lesson.title), date(row.at)].join(' · ')}</p>
+          </li>
+        )
+      }}
     </Panel>
   )
 }

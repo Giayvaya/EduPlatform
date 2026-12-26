@@ -1,6 +1,8 @@
 import { Readable } from 'node:stream'
+import { createBooks } from './books.js'
 import { HAS_COURSE, ON_SALE, createCatalogue } from './catalogue.js'
 import { contentProblems, evidenceWarnings, forStudent } from './content.js'
+import { createExams } from './exams.js'
 import { need, readCookie, readJson, requireSameOrigin, sendFile, sendJson, storable } from './http.js'
 import { createLearning } from './learning.js'
 import {
@@ -14,6 +16,7 @@ import {
 } from './passwords.js'
 import { materialHtml } from './pdf.js'
 import { Problem } from './problem.js'
+import { createQuestions } from './questions.js'
 import { makeSampleStudent } from './sample-student.js'
 import { EMBED_HOSTS, EXAMS, KINDS, LANGS, PRIVACY_VERSION, STAFF, TERMS_VERSION, canMove, isStaff } from './workflow.js'
 
@@ -59,7 +62,8 @@ export async function createApp(deps) {
     if (!token) return {}
     const session = hashToken(token)
     const [found] = await db.query(
-      `SELECT u.id, u.display_name AS name, u.role, s.last_seen_at < now() - interval '5 minutes' AS away FROM sessions s JOIN users u ON u.id = s.user_id
+      `SELECT u.id, u.display_name AS name, u.role, u.can_see_materials AS materials,
+              EXISTS (SELECT 1 FROM teachers t WHERE t.user_id = u.id AND t.can_answer) AS answers, s.last_seen_at < now() - interval '5 minutes' AS away FROM sessions s JOIN users u ON u.id = s.user_id
        WHERE s.token_hash = $1 AND s.expires_at > now() AND u.active`,
       [session],
     )
@@ -90,7 +94,14 @@ export async function createApp(deps) {
     return removed.length
   }
 
-  const me = async ({ user }) => ({ user: user ?? null, recruiting, registering, payments })
+  /** `may` holds what staff have switched on for a teacher. */
+  const me = async ({ user }) => ({
+    user: user ? { id: user.id, name: user.name, role: user.role } : null,
+    may: { materials: user?.materials ?? false, answers: user?.answers ?? false },
+    recruiting,
+    registering,
+    payments,
+  })
 
   async function login({ req, res, body }) {
     const phone = normalisePhone(body.phone)
@@ -293,7 +304,7 @@ export async function createApp(deps) {
   const people = () =>
     db
       .query(
-        `SELECT u.id, u.display_name AS name, u.phone, u.role, u.active, u.phone_confirmed, u.last_login_at,
+        `SELECT u.id, u.display_name AS name, u.phone, u.role, u.active, u.phone_confirmed, u.last_login_at, u.can_see_materials AS materials,
                 coalesce(json_agg(json_build_object('slug', e.course_slug, 'endsAt', e.ends_at) ORDER BY e.starts_at)
                   FILTER (WHERE e.course_slug IS NOT NULL), '[]') AS courses
          FROM users u LEFT JOIN enrollments e ON e.user_id = u.id
@@ -344,6 +355,18 @@ export async function createApp(deps) {
         await tx.query('UPDATE invites SET expires_at = now() WHERE user_id = $1 AND used_at IS NULL', [person.id])
       }
       await audit(tx, user, active ? 'account_enabled' : 'account_disabled', person.id)
+    })
+    return {}
+  }
+
+  /** Teachers open the printed materials only after staff switch this on for their account. */
+  async function setMaterials({ user, params, body }) {
+    const person = await managedPerson(user, params[0])
+    if (person.role !== 'instructor') throw new Problem(400, 'teachers_only')
+    const allowed = body.allowed === true
+    await db.tx(async (tx) => {
+      await tx.query('UPDATE users SET can_see_materials = $2 WHERE id = $1', [person.id, allowed])
+      await audit(tx, user, allowed ? 'materials_allowed' : 'materials_stopped', person.id)
     })
     return {}
   }
@@ -447,26 +470,6 @@ export async function createApp(deps) {
       [isStaff(user), user.id],
     ),
   })
-
-  async function submit({ user, body }) {
-    if (body.rightsConfirmed !== true) throw new Problem(400, 'rights_needed')
-    const values = [
-      user.id,
-      await existingCourse(body),
-      need.text(body, 'title', 160),
-      need.text(body, 'transcript', 200000),
-      need.link(body, 'videoLink'),
-    ]
-    return db.tx(async (tx) => {
-      const [row] = await tx.query(
-        `INSERT INTO submissions (instructor_id, course_slug, title, transcript, video_link, rights_confirmed)
-         VALUES ($1, $2, $3, $4, $5, true) RETURNING id`,
-        values,
-      )
-      await audit(tx, user, 'lesson_submitted', row.id)
-      return row
-    })
-  }
 
   async function showSubmission({ user, params }) {
     const submission = await visibleSubmission(user, params[0])
@@ -886,7 +889,8 @@ export async function createApp(deps) {
   const id = '([0-9a-f-]{36})'
   const kind = `(${KINDS.join('|')})`
 
-  const learning = createLearning({ db, audit, openLesson, payments })
+  const exams = createExams({ db, audit })
+  const learning = createLearning({ db, audit, openLesson, closeLate: exams.closeLate, payments })
 
   const routes = [
     ['GET', '/me', anyone, me],
@@ -903,13 +907,13 @@ export async function createApp(deps) {
     ['POST', `/people/${id}/reset`, STAFF, resetPerson],
     ['POST', `/people/${id}/active`, ['admin'], setActive],
     ['POST', `/people/${id}/courses`, STAFF, enrol],
+    ['POST', `/people/${id}/materials`, STAFF, setMaterials],
 
     ['POST', '/applications', anyone, apply],
     ['GET', '/applications', STAFF, applications],
     ['POST', `/applications/${id}/review`, STAFF, reviewApplication],
 
     ['GET', '/submissions', makers, submissions],
-    ['POST', '/submissions', ['instructor'], submit],
     ['GET', `/submissions/${id}`, makers, showSubmission],
     ['POST', `/submissions/${id}`, makers, reviseSubmission],
     ['PUT', `/submissions/${id}/video`, makers, uploadVideo],
@@ -927,6 +931,9 @@ export async function createApp(deps) {
     ['POST', `/lessons/${id}/quiz`, anyone, answerQuiz],
 
     ...learning.routes,
+    ...exams.routes,
+    ...createQuestions({ db, audit, openLesson }),
+    ...createBooks({ db, storage, printPdf, audit }),
     ...createCatalogue({ db, audit }),
   ].map(([method, path, roles, run]) => ({ method, roles, run, pattern: new RegExp(`^/api${path}$`) }))
 

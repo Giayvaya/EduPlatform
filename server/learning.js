@@ -1,4 +1,5 @@
 import { HAS_COURSE, HAS_VIDEO, ON_SALE, lessonWords, nextLesson, words } from './catalogue.js'
+import { results } from './exams.js'
 import { need } from './http.js'
 import { Problem } from './problem.js'
 import { STAFF } from './workflow.js'
@@ -9,7 +10,7 @@ const signedIn = ['student', 'instructor', 'staff', 'admin']
  * Buying, watching, notes and the student's own page.
  * `payments` is 'off', or 'test' on a developer's computer, where no money moves.
  */
-export function createLearning({ db, audit, openLesson, payments = 'off' }) {
+export function createLearning({ db, audit, openLesson, closeLate, payments = 'off' }) {
   // --------------------------------------------------------------- buying
 
   /**
@@ -65,10 +66,12 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
   // ------------------------------------------------------- the own page
 
   async function learn({ user }) {
-    const [courses, lessons, bought, notes, quizzes] = await Promise.all([
+    await closeLate(db, user.id)
+    const [courses, lessons, bought, notes, quizzes, exams, attempts, questions] = await Promise.all([
       db.query(
         `SELECT c.slug, c.exam, c.title_my, c.title_en, c.title_ko, e.ends_at, (e.ends_at IS NULL OR e.ends_at > now()) AS active,
-                coalesce(${ON_SALE}, false) AS on_sale, t.name_my, t.name_en, t.name_ko
+                coalesce(${ON_SALE}, false) AS on_sale, t.name_my, t.name_en, t.name_ko,
+                EXISTS (SELECT 1 FROM course_books b WHERE b.course_slug = c.slug) AS book
          FROM enrollments e JOIN courses c ON c.slug = e.course_slug LEFT JOIN teachers t ON t.id = c.teacher_id
          WHERE e.user_id = $1 ORDER BY active DESC, e.starts_at DESC, c.slug`,
         [user.id],
@@ -98,6 +101,21 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
          FROM quiz_attempts q WHERE q.user_id = $1 ORDER BY q.lesson_id, q.score::real / q.total DESC`,
         [user.id],
       ),
+      db.query(
+        `SELECT x.course_slug, x.minutes, jsonb_array_length(x.content->'questions') AS questions
+         FROM exams x JOIN enrollments e ON e.course_slug = x.course_slug AND e.user_id = $1 WHERE x.live`,
+        [user.id],
+      ),
+      db.query(
+        `SELECT course_slug, score, total, pass_percent, finished_at FROM exam_attempts WHERE user_id = $1 ORDER BY started_at`,
+        [user.id],
+      ),
+      db.query(
+        `SELECT q.id, q.lesson_id, q.body, q.created_at, count(a.id)::int AS answers, coalesce(bool_or(a.created_at > q.seen_at), false) AS fresh
+         FROM questions q LEFT JOIN answers a ON a.question_id = q.id AND NOT a.hidden
+         WHERE q.user_id = $1 AND NOT q.hidden GROUP BY q.id ORDER BY fresh DESC, q.created_at DESC LIMIT 100`,
+        [user.id],
+      ),
     ])
     const list = courses.map((course) => {
       const own = lessons.filter((lesson) => lesson.course_slug === course.slug)
@@ -110,6 +128,7 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
         active: course.active,
         onSale: course.on_sale,
         endsAt: course.ends_at,
+        book: course.book && course.active,
         lessons: own.length,
         done: own.filter((lesson) => lesson.done).length,
         watchedAt: own.reduce((last, lesson) => (lesson.updated_at > last ? lesson.updated_at : last), 0) || null,
@@ -132,6 +151,24 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
         .map((lesson) => ({ ...place(lesson.id), done: lesson.done, at: lesson.updated_at })),
       notes: known(notes, ({ body, updated_at }) => ({ text: body, at: updated_at })),
       quizzes: known(quizzes, ({ score, total, at }) => ({ score, total, at })).sort((a, b) => b.at - a.at),
+      // A course has one test. The first score counts most, because the answers are shown afterwards.
+      tests: list.flatMap((course) => {
+        const exam = exams.find((row) => row.course_slug === course.slug)
+        const own = attempts.filter((row) => row.course_slug === course.slug)
+        if (!exam && own.length === 0) return []
+        return {
+          slug: course.slug,
+          title: course.title,
+          open: course.active && Boolean(exam),
+          started: own.some((row) => !row.finished_at),
+          questions: exam?.questions ?? own[0].total,
+          minutes: exam?.minutes ?? null,
+          ...results(own.filter((row) => row.finished_at)),
+        }
+      }),
+      questions: questions
+        .map((row) => ({ lesson: place(row.lesson_id), id: row.id, text: row.body, at: row.created_at, answers: row.answers, fresh: row.fresh }))
+        .filter((row) => row.lesson),
       purchases: bought.map(({ id, slug, amount_mmk, days, method, status, created_at, ...row }) => ({
         id, slug, days, method, status, title: words(row, 'title'), amount: amount_mmk, at: created_at,
       })),
@@ -188,7 +225,7 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
 
   /** What the classroom shows around one lesson. The caller has checked that it may be opened. */
   async function around(user, lesson) {
-    const [lessons, [mine]] = await Promise.all([
+    const [lessons, [mine], [course]] = await Promise.all([
       db.query(
         `SELECT l.id, l.title, l.title_my, l.title_ko, l.minutes, l.is_free, ${HAS_VIDEO} AS ready, coalesce(p.done, false) AS done
          FROM lessons l LEFT JOIN lesson_progress p ON p.lesson_id = l.id AND p.user_id = $2
@@ -200,6 +237,10 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
          LEFT JOIN lesson_progress p ON p.user_id = u.id AND p.lesson_id = $2
          LEFT JOIN lesson_notes n ON n.user_id = u.id AND n.lesson_id = $2 WHERE u.id = $1`,
         [user?.id ?? null, lesson.id],
+      ),
+      db.query(
+        `SELECT EXISTS (SELECT 1 FROM course_books WHERE course_slug = $1) AS book, EXISTS (SELECT 1 FROM exams WHERE course_slug = $1 AND live) AS exam`,
+        [lesson.course_slug],
       ),
     ])
     const all = lesson.enrolled || STAFF.includes(user?.role)
@@ -215,6 +256,10 @@ export function createLearning({ db, audit, openLesson, payments = 'off' }) {
       })),
       progress: mine ? { seconds: mine.seconds ?? 0, done: mine.done ?? false } : null,
       note: mine?.note ?? '',
+      // Only for people who have the course: its questions, textbook and test.
+      member: all,
+      book: all && course.book,
+      exam: all && course.exam,
       // Moves over the picture, so a copy shows who made it. Free lessons are for everyone.
       mark: user?.role === 'student' && !lesson.is_free ? mine.phone : null,
     }

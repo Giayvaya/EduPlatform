@@ -159,7 +159,7 @@ export async function startTestApp(overrides = {}) {
   }
 
   return {
-    db, origin, folder, visitor, join, admin, invite, member,
+    db, storage: deps.storage, origin, folder, visitor, join, admin, invite, member,
     setAddress: (value) => (address = value),
     async close() {
       server.closeAllConnections()

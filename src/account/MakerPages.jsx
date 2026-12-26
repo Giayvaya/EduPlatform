@@ -6,17 +6,11 @@ import { L, fill, useLang } from '../lib/lang'
 import CataloguePanel from './CataloguePanel'
 import { ApplicationForm } from './EntryPages'
 import { Action, Field, Form, InviteLink, Loaded } from './Form'
+import { QuestionDesk } from './Questions'
 import { APPLICATION, ROLES, STATUS, courseTitle } from './words'
 
 const TEXT = {
-  mine: L('ကိုယ့်သင်ခန်းစာများ', 'My lessons', '내 강의'),
   none: L('သင်ခန်းစာ မရှိသေးပါဘူး။', 'No lessons yet.', '아직 강의가 없습니다.'),
-  submit: L('သင်ခန်းစာ ပို့ရန်', 'Send a lesson', '강의 보내기'),
-  how: L(
-    'အောက်ကအချက်တွေကို ဖြည့်ပြီး ပို့ပါ။ ဗီဒီယိုကို နောက်စာမျက်နှာမှာ တင်နိုင်ပါတယ်။ ကျန်တာကို MiriStudy က လုပ်ပေးပါမယ်။',
-    'Fill this in and send it. You upload the video on the next page. We do the rest.',
-    '아래 내용을 적어 보내면 다음 화면에서 영상을 올릴 수 있습니다. 나머지는 저희가 만듭니다.',
-  ),
   course: L('သင်တန်း', 'Course', '강좌'),
   title: L('သင်ခန်းစာ ခေါင်းစဉ်', 'Lesson title', '강의 제목'),
   transcript: L('သင်ခန်းစာမှာ ပြောထားတဲ့ စာသား', 'What you say in the lesson', '강의에서 말한 내용'),
@@ -31,8 +25,6 @@ const TEXT = {
     'AI로 자료와 퀴즈를 쓸 때 필요합니다. 직접 쓰면 비워 두세요.',
   ),
   video: L('ဗီဒီယို လင့်ခ် (ဖိုင်တင်မယ်ဆိုရင် မလိုပါ)', 'Video link (not needed if you upload the file)', '영상 링크 (파일을 올리면 필요 없음)'),
-  rights: L('ဒီသင်ခန်းစာမှာပါတဲ့ အကြောင်းအရာအားလုံးကို သုံးပိုင်ခွင့် ရှိပါတယ်။', 'I hold the rights to everything in this lesson.', '이 강의에 쓴 모든 내용의 권리가 있습니다.'),
-  send: L('ပို့ရန်', 'Send', '보내기'),
   staff: L('လုပ်ငန်းစီမံခန့်ခွဲမှု', 'Operations', '운영 관리'),
   catalogue: L('ဆရာနဲ့ သင်တန်းများ', 'Teachers and courses', '선생님·강좌'),
   lessons: L('သင်ခန်းစာ ပြုလုပ်ခြင်း', 'Lesson production', '강의 제작'),
@@ -58,6 +50,10 @@ const TEXT = {
   period: L('ကြည့်လို့ရမယ့်ကာလ', 'Access period', '수강 기간'),
   ownPeriod: L('သင်တန်းရဲ့ ပုံမှန်ကာလ', "The course's own period", '강좌의 기본 기간'),
   endNow: L('အခုပဲ ရပ်ရန်', 'End it now', '지금 종료'),
+  questions: L('မေးခွန်းများ', 'Questions', '질문'),
+  openMaterials: L('စာရွက်စာတမ်း ဖွင့်ပေးရန်', 'Open the materials', '자료 열어 주기'),
+  closeMaterials: L('စာရွက်စာတမ်း ပြန်ပိတ်ရန်', 'Close the materials', '자료 닫기'),
+  hasMaterials: L('စာရွက်စာတမ်း ကြည့်ခွင့်ရှိ', 'May open materials', '자료 볼 수 있음'),
   sales: L('ဝယ်ယူမှုများ', 'Purchases', '구매 내역'),
   noSales: L('ဝယ်ယူမှု မရှိသေးပါဘူး။', 'No purchases yet.', '아직 구매 내역이 없습니다.'),
   test: L('စမ်းသပ်ငွေပေးချေမှု', 'Test payment', '시험 결제'),
@@ -120,37 +116,6 @@ function LessonList() {
         )
       }
     </Loaded>
-  )
-}
-
-export function StudioPage() {
-  const { t } = useLang()
-  const { courses } = useCourseNames()
-  return (
-    <div className="wrap page">
-      <h1>{t(TEXT.mine)}</h1>
-      <LessonList />
-      <section className="panel">
-        <h2>{t(TEXT.submit)}</h2>
-        <p>{t(TEXT.how)}</p>
-        <Form
-          submit={TEXT.send}
-          onSend={async (values) => {
-            const { id } = await call('/submissions', { ...values, rightsConfirmed: values.rights === 'on' })
-            window.location.hash = `#/work/${id}`
-          }}
-        >
-          <Field label={TEXT.course}>
-            <CourseSelect courses={courses} />
-          </Field>
-          <LessonFields />
-          <label className="check">
-            <input type="checkbox" name="rights" required />
-            {t(TEXT.rights)}
-          </label>
-        </Form>
-      </section>
-    </div>
   )
 }
 
@@ -282,6 +247,7 @@ function People() {
                   <strong>{person.name}</strong> <span className="status">{t(ROLES[person.role])}</span>{' '}
                   {!person.phone_confirmed && <span className="status">{t(TEXT.unchecked)}</span>}{' '}
                   {!person.active && <span className="status status--changes_requested">{t(TEXT.disabled)}</span>}
+                  {person.materials && <span className="status status--approved">{t(TEXT.hasMaterials)}</span>}
                   <p className="small">
                     {person.phone}
                   </p>
@@ -299,6 +265,13 @@ function People() {
                         plain
                         label={person.active ? TEXT.disable : TEXT.enable}
                         onRun={act(`/people/${person.id}/active`, { active: !person.active })}
+                      />
+                    )}
+                    {person.role === 'instructor' && (
+                      <Action
+                        plain
+                        label={person.materials ? TEXT.closeMaterials : TEXT.openMaterials}
+                        onRun={act(`/people/${person.id}/materials`, { allowed: !person.materials })}
                       />
                     )}
                     {person.role === 'student' && (
@@ -362,6 +335,7 @@ function Sales() {
 const TABS = [
   { id: 'catalogue', name: TEXT.catalogue, view: CataloguePanel },
   { id: 'lessons', name: TEXT.lessons, view: LessonList },
+  { id: 'questions', name: TEXT.questions, view: QuestionDesk },
   { id: 'applications', name: TEXT.applications, view: Applications },
   { id: 'people', name: TEXT.people, view: People },
   { id: 'sales', name: TEXT.sales, view: Sales },

@@ -29,8 +29,15 @@ const ok = async (request) => {
   assert.equal(reply.status, 200, `expected 200, got ${reply.status} ${reply.code}`)
   return reply.data
 }
-const form = (extra) => ({ courseSlug: 'korean-basics', title: 'Hangul', transcript: TRANSCRIPT, rightsConfirmed: true, ...extra })
-const newLesson = async () => (await ok(teacher.post('/submissions', form()))).id
+/** A lesson of this teacher, as from the time when teachers sent them. */
+const newLesson = async () => {
+  const [{ id }] = await app.db.query(
+    `INSERT INTO submissions (instructor_id, course_slug, title, transcript, rights_confirmed)
+     SELECT id, 'korean-basics', 'Hangul', $2, true FROM users WHERE phone = $1 RETURNING id`,
+    [teacher.phone, TRANSCRIPT],
+  )
+  return id
+}
 const move = (who, id, to, extra) => who.post(`/submissions/${id}/move`, { to, ...extra })
 const latest = async (id, kind) => (await ok(staff.get(`/submissions/${id}`))).materials.find((item) => item.kind === kind)
 
@@ -214,7 +221,6 @@ test('an instructor sees only their own lessons and cannot publish', async () =>
   assert.ok(!mine.submissions.some((item) => item.id === id))
   assert.equal((await move(teacher, id, 'in_production')).status, 403)
   assert.equal((await teacher.post(`/submissions/${id}/materials/quiz/generate`, { lang: 'my' })).status, 403)
-  assert.equal((await teacher.post('/submissions', form({ rightsConfirmed: false }))).code, 'rights_needed')
 })
 
 test('status: moves that are not in the table are refused', async () => {

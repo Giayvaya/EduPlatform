@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { existsSync } from 'node:fs'
 import { Problem } from './problem.js'
 
 const CHROME_PLACES = [
@@ -17,16 +16,19 @@ const LABEL = {
     goals: 'သင်ယူရမည့်အချက်များ', core: 'အဓိက မှတ်ရန်', points: 'အရေးကြီးအချက်များ', mistakes: 'မှားတတ်သောအချက်များ',
     terms: 'ဝေါဟာရများ', example: 'ဥပမာ', solution: 'ဖြေရှင်းပုံ', exercises: 'လေ့ကျင့်ခန်း', answers: 'အဖြေများ',
     summary: 'အနှစ်ချုပ်', handout: 'သင်ခန်းစာ စာရွက်', workbook: 'လေ့ကျင့်ခန်းစာအုပ်', quiz: 'ဉာဏ်စမ်း',
+    book: 'ဖတ်စာအုပ်', exam: 'သင်တန်းအဆုံး စာမေးပွဲ', contents: 'မာတိကာ', minutes: 'မိနစ်', pass: 'အောင်မှတ်',
   },
   en: {
     goals: 'Goals', core: 'Remember this', points: 'Key points', mistakes: 'Common mistakes', terms: 'Terms',
     example: 'Example', solution: 'Solution', exercises: 'Exercises', answers: 'Answers',
     summary: 'Summary', handout: 'Lesson handout', workbook: 'Workbook', quiz: 'Quiz',
+    book: 'Textbook', exam: 'Course test', contents: 'Contents', minutes: 'minutes', pass: 'Pass mark',
   },
   ko: {
     goals: '학습 목표', core: '이것만 기억하세요', points: '핵심 내용', mistakes: '자주 하는 실수', terms: '용어',
     example: '예제', solution: '풀이', exercises: '연습 문제', answers: '정답',
-    summary: '핵심 요약', handout: '강의 자료', workbook: '교재', quiz: '퀴즈',
+    summary: '핵심 요약', handout: '강의 자료', workbook: '연습문제', quiz: '퀴즈',
+    book: '교재', exam: '강좌 시험', contents: '차례', minutes: '분', pass: '합격 기준',
   },
 }
 
@@ -55,6 +57,7 @@ const BODY = {
     <section class="answers"><h2>${l.answers}</h2>
       ${c.units.map((u, i) => `<h3>${i + 1}. ${e(u.heading)}</h3><ol>${u.exercises.map((x) => `<li>${e(x.answer)}</li>`).join('')}</ol>`).join('')}
     </section>`,
+  exam: (c, l) => `<p>${e(c.minutes)} ${l.minutes} · ${l.pass} ${e(c.passPercent)}%</p>${BODY.quiz(c, l)}`,
   quiz: (c, l) => `
     <ol class="questions">${c.questions.map((q) => `<li><strong>${e(q.question)}</strong><ol type="A">${q.options.map((o) => `<li>${e(o)}</li>`).join('')}</ol></li>`).join('')}</ol>
     <section class="answers"><h2>${l.answers}</h2>
@@ -75,15 +78,13 @@ export function burmeseFont() {
   return fontCss
 }
 
-export function materialHtml({ kind, lang, content, course }) {
-  const l = LABEL[lang]
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${e(content.title)}</title><style>
+const page = (lang, title, body) => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><title>${e(title)}</title><style>
 ${burmeseFont()}
 @page{size:A4;margin:18mm 17mm 20mm}
 *{box-sizing:border-box}
 body{margin:0;font:11pt/1.65 Myanmar,'Segoe UI','Malgun Gothic','Noto Sans','Noto Sans KR',sans-serif;color:#1d1d1f}
-:lang(my) body{line-height:2}
-:lang(ko) body{word-break:keep-all}
+:lang(my){line-height:2}
+:lang(ko){word-break:keep-all}
 header{border-bottom:2px solid #142b4d;padding-bottom:4mm;margin-bottom:7mm}
 header p{margin:0;color:#5b6a7f;font-size:9.5pt}
 h1{margin:1mm 0 0;font-size:21pt;line-height:1.6;color:#142b4d}
@@ -97,11 +98,43 @@ table{width:100%;border-collapse:collapse}td,th{padding:2mm 3mm;border-bottom:1p
 .wrong{width:45%;color:#a03a53}
 .lines{height:16mm;border-bottom:1px solid #c5cfdb}
 .answers{break-before:page}.questions>li{margin-bottom:6mm}
-</style></head><body><header><p>MiriStudy | ${e(course)} | ${l[kind]}</p><h1>${e(content.title)}</h1></header>${BODY[kind](content, l)}</body></html>`
+.chapter{break-before:page}.kind{color:#5b6a7f;font-weight:700}.kind~*{margin-top:0}
+.contents{padding:0;list-style:none}.contents li{border-bottom:1px solid #d6dfea}
+.contents a{display:flex;justify-content:space-between;gap:6mm;padding:2mm 0;color:inherit;text-decoration:none}
+</style></head><body>${body}</body></html>`
+
+const heading = (line, title) => `<header><p>MiriStudy | ${line.map(e).join(' | ')}</p><h1>${e(title)}</h1></header>`
+
+/** One material of one lesson. */
+export const materialHtml = ({ kind, lang, content, course }) =>
+  page(lang, content.title, heading([course, LABEL[lang][kind]], content.title) + BODY[kind](content, LABEL[lang]))
+
+/**
+ * The same kind of material for a whole course, one chapter for each lesson.
+ * chapters: [{ title, parts: [{ kind, lang, content }] }]. `pages` are the page numbers for the contents list.
+ */
+export function courseHtml({ kind, lang, course, chapters, pages = [] }) {
+  const l = LABEL[lang]
+  const contents = chapters.map(({ title }, i) => `<li><a href="#lesson-${i}"><span>${i + 1}. ${e(title)}</span><span>${pages[i] ?? ''}</span></a></li>`)
+  const part = (item) => {
+    const words = LABEL[item.lang]
+    return `<section lang="${item.lang}"><p class="kind">${words[item.kind]}</p>${BODY[item.kind](item.content, words)}</section>`
+  }
+  const body = chapters.map(({ title, parts }, i) => `<section class="chapter" id="lesson-${i}">${heading(kind === 'exam' ? [course] : [course, i + 1], title)}${parts.map(part).join('')}</section>`)
+  const front = kind === 'exam' ? '' : `${heading([l[kind]], course)}<h2>${l.contents}</h2><ol class="contents">${contents.join('')}</ol>`
+  return page(lang, course, front + body.join(''))
 }
 
-/** Prints HTML with Chrome, because Burmese needs a browser's text shaping. */
-export async function printPdf(html) {
+/** The page on which each chapter of a `courseHtml` begins, read from the finished PDF. */
+export function chapterPages(pdf, count) {
+  const text = pdf.toString('latin1')
+  // Chrome writes the pages in their order.
+  const pages = [...text.matchAll(/(\d+) 0 obj\s*<<\/Type \/Page\s/g)].map((match) => match[1])
+  return Array.from({ length: count }, (_, i) => pages.indexOf(new RegExp(`/lesson-${i} \\[(\\d+) 0 R`).exec(text)?.[1]) + 1 || null)
+}
+
+/** Prints HTML with Chrome, because Burmese needs a browser's text shaping. `note` is printed at the bottom of every page. */
+export async function printPdf(html, { note = '' } = {}) {
   const executablePath = CHROME_PLACES.find((place) => place && existsSync(place))
   if (!executablePath) throw new Problem(503, 'pdf_no_chrome')
   const { default: puppeteer } = await import('puppeteer-core')
@@ -118,7 +151,7 @@ export async function printPdf(html) {
         displayHeaderFooter: true,
         headerTemplate: '<span></span>',
         footerTemplate:
-          '<div style="width:100%;text-align:center;font-size:8px;color:#5b6a7f"><span class="pageNumber"></span> / <span class="totalPages"></span></div>',
+          `<style>${note && burmeseFont()}</style><div style="width:100%;text-align:center;font:8px Myanmar,'Segoe UI','Malgun Gothic','Noto Sans',sans-serif;color:#5b6a7f"><span class="pageNumber"></span> / <span class="totalPages"></span>${note && ` · ${e(note)}`}</div>`,
       }),
     )
   } finally {

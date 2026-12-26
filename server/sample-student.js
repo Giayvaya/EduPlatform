@@ -3,12 +3,22 @@ import { hashPassword, newToken } from './passwords.js'
 /** Not a number that anyone can have. */
 export const SAMPLE_STUDENT = '+95000000001'
 
-// One entry for each sample course: lessons finished, where the next one stopped, and what the student wrote.
+// One entry for each sample course: lessons finished, where the next one stopped, wrong answers in the quiz
+// and in each attempt at the test, and what the student wrote and was told.
 const STUDIED = {
-  'sample-first-korean': { finished: 2, stoppedAt: 4, wrong: 1, note: '저는 학생입니다. = ကျွန်တော် / ကျွန်မက ကျောင်းသားပါ။' },
-  'sample-ielts-grammar': { finished: 1, stoppedAt: 5, wrong: 0, note: 'since 2018 → have / has + past participle' },
-  'sample-ged-maths': { finished: 0, stoppedAt: 3, wrong: null, note: '' },
+  'sample-first-korean': {
+    finished: 2, stoppedAt: 4, wrong: 1, tests: [2, 0], note: '저는 학생입니다. = ကျွန်တော် / ကျွန်မက ကျောင်းသားပါ။',
+    question: '저는 အစား 나는 လို့ ပြောလို့ရလားရှင့်။',
+    answer: 'သူငယ်ချင်းတွေနဲ့ ပြောရင် 나는 လို့ ပြောလို့ရပါတယ်။ 입니다 နဲ့ ယဉ်ယဉ်ကျေးကျေး ပြောတဲ့အခါမှာတော့ 저는 ကို သုံးပါ။',
+  },
+  'sample-ielts-grammar': {
+    finished: 1, stoppedAt: 5, wrong: 0, tests: [], note: 'since 2018 → have / has + past participle',
+    question: 'just နဲ့ already ပါရင် present perfect ကိုပဲ သုံးရမလားရှင့်။',
+  },
+  'sample-ged-maths': { finished: 0, stoppedAt: 3, wrong: null, tests: [], note: '' },
 }
+/** The right answers, with the first `wrong` of them changed. */
+const answersWith = (wrong, questions) => questions.map(({ answer }, at) => (at < wrong ? (answer + 1) % 4 : answer))
 
 /**
  * An invented student who has every sample course, to look at the dashboard with something in it.
@@ -27,7 +37,7 @@ export async function makeSampleStudent(tx) {
     [id],
   )
   for (const [index, { slug, days, price }] of courses.entries()) {
-    const { finished, stoppedAt, wrong, note } = STUDIED[slug] ?? { finished: 0, stoppedAt: 0, wrong: null, note: '' }
+    const { finished, stoppedAt, wrong, tests, note, question, answer } = STUDIED[slug] ?? { finished: 0, stoppedAt: 0, wrong: null, tests: [], note: '' }
     const ago = `now() - make_interval(days => ${index * 9 + 2})`
     await tx.query(
       `INSERT INTO purchases (user_id, course_slug, amount_mmk, days, method, status, created_at, paid_at) VALUES ($1, $2, $3, $4, 'test', 'paid', ${ago}, ${ago})`,
@@ -51,12 +61,33 @@ export async function makeSampleStudent(tx) {
       [lessons[0].submission_id],
     )
     if (quiz) {
-      const right = quiz.content.questions.map((question) => question.answer)
-      const answers = right.map((answer, at) => (at < wrong ? (answer + 1) % 4 : answer))
+      const answers = answersWith(wrong, quiz.content.questions)
       await tx.query(
         `INSERT INTO quiz_attempts (user_id, lesson_id, material_id, answers, score, total, created_at) VALUES ($1, $2, $3, $4, $5, $6, now() - make_interval(hours => $7::int))`,
-        [id, lessons[0].id, quiz.id, JSON.stringify(answers), right.length - wrong, right.length, 3 + index * 20],
+        [id, lessons[0].id, quiz.id, JSON.stringify(answers), answers.length - wrong, answers.length, 3 + index * 20],
       )
+    }
+    for (const [at, missed] of tests.entries()) {
+      const [{ content, pass_percent }] = await tx.query('SELECT content, pass_percent FROM exams WHERE course_slug = $1', [slug])
+      const answers = answersWith(missed, content.questions)
+      const day = `now() - make_interval(hours => ${(tests.length - at) * 20})`
+      await tx.query(
+        `INSERT INTO exam_attempts (user_id, course_slug, content, pass_percent, answers, started_at, ends_at, finished_at, score, total)
+         VALUES ($1, $2, $3, $4, $5, ${day}, ${day} + interval '10 minutes', ${day} + interval '6 minutes', $6, $7)`,
+        [id, slug, JSON.stringify(content), pass_percent, JSON.stringify(answers), answers.length - missed, answers.length],
+      )
+    }
+    if (question) {
+      const [asked] = await tx.query(
+        `INSERT INTO questions (lesson_id, user_id, body, created_at, seen_at) VALUES ($1, $2, $3, now() - interval '30 hours', now() - interval '30 hours') RETURNING id`,
+        [lessons[0].id, id, question],
+      )
+      if (answer) {
+        await tx.query(
+          `INSERT INTO answers (question_id, teacher_id, body, created_at) SELECT $1, teacher_id, $2, now() - interval '4 hours' FROM courses WHERE slug = $3`,
+          [asked.id, answer, slug],
+        )
+      }
     }
   }
   return id

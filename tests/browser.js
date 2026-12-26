@@ -9,6 +9,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import puppeteer from 'puppeteer-core'
+import { makeBook } from '../server/books.js'
 import { printPdf } from '../server/pdf.js'
 import { addSamples } from '../server/samples.js'
 import { TRANSCRIPT, makePassword, makePhone, startTestApp } from './helpers.js'
@@ -28,6 +29,7 @@ const faults = []
 let checks = 0
 const app = await startTestApp({ port: 5210, printPdf })
 await addSamples(app.db)
+await makeBook({ db: app.db, storage: app.storage, printPdf }, 'sample-ielts-grammar')
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
 
 /** A separate visitor with their own cookies and language. */
@@ -312,6 +314,13 @@ async function catalogueFlow(page) {
   await typeIn('minutes', '12')
   await press(page, 'သင်ခန်းစာအသစ် ထည့်ရန်', '[data-now]')
   await page.waitForFunction(() => [...document.querySelectorAll('main summary')].some((item) => item.textContent.includes('First lesson')))
+
+  // The test of the course: five questions, written into the empty form.
+  await page.waitForSelector('main .panel:nth-of-type(3)')
+  await openPart('စာမေးပွဲ ရေးရန်')
+  for (const [index, box] of (await page.$$('[data-now] .editor textarea')).entries()) await box.type(`Text ${index + 1}`)
+  await press(page, 'စာမေးပွဲ သိမ်းရန်', '[data-now]')
+  await page.waitForSelector('main a[href^="#/test/"]')
   await inspect(page, 'my', 'staff/catalogue course')
   await shot(page, 'staff-course', 1280)
   await shot(page, 'staff-course-phone', 390)
@@ -655,21 +664,40 @@ async function accountPages() {
   await shot(teacher, 'join', 390)
   await join(teacher, link.split('/').pop())
 
-  // The teacher sends a lesson and its video.
-  await fill(teacher, 'title', 'ဟန်ဂူးလ် စာလုံးတည်ဆောက်ပုံ')
-  await teacher.$eval('main [name=transcript]', (item, text) => (item.value = text), TRANSCRIPT)
-  await teacher.click('main [name=rights]')
-  await inspect(teacher, 'my', 'studio')
-  await shot(teacher, 'studio', 1280)
-  await press(teacher, 'ပို့ရန်')
-  await teacher.waitForSelector('main input[type=file]')
-  await (await teacher.$('main input[type=file]')).uploadFile(video)
-  await teacher.waitForSelector('main video')
-  if (await teacher.$eval('main input[type=file]', (item) => item.value)) faults.push('the same file cannot be chosen again')
-  const work = await teacher.evaluate(() => window.location.hash.slice(2))
+  // The teacher makes nothing, and sees only what staff have opened.
+  await teacher.waitForSelector('main .empty')
+  await inspect(teacher, 'my', 'studio, nothing open')
+  await open(staff, 'staff/people')
+  await press(staff, 'စာရွက်စာတမ်း ဖွင့်ပေးရန်')
+  await staff.waitForSelector('main li .status--approved')
+  const { teachers } = (await admin.get('/manage')).data
+  await open(staff, `staff/catalogue?teacher=${teachers.find((item) => item.slug === 'sample-teacher-a').id}`)
+  await staff.waitForSelector('main [name=userId]')
+  await staff.select('main [name=userId]', await staff.$eval('main [name=userId] option:last-child', (item) => item.value))
+  await staff.click('main [name=canAnswer]')
+  await press(staff, 'သိမ်းရန်', '.panel:has([name=userId])')
+  await staff.waitForFunction(() => document.querySelector('main [name=userId] option:checked')?.value && document.querySelector('main [name=canAnswer]').checked)
+  await staff.waitForNetworkIdle({ idleTime: 120 })
+
+  // Staff add a lesson that the teacher has recorded.
+  const made = async (url, body) => {
+    const reply = await admin.post(url, body)
+    if (reply.status !== 200) throw new Error(`${url}: ${reply.status} ${reply.code}`)
+    return reply.data
+  }
+  const title = 'ဟန်ဂူးလ် စာလုံးတည်ဆောက်ပုံ'
+  const added = await made('/manage/lessons', { courseSlug: COURSE, title_en: title, position: 3, minutes: 5, isFree: false })
+  const work = `work/${(await made(`/manage/lessons/${added.id}/work`, { rightsConfirmed: true })).id}`
+  await open(staff, work)
+  await staff.waitForSelector('main [name=transcript]')
+  await staff.$eval('main [name=transcript]', (item, text) => (item.value = text), TRANSCRIPT)
+  await press(staff, 'သိမ်းရန်')
+  await staff.waitForNetworkIdle({ idleTime: 120 })
+  await (await staff.$('main input[type=file]')).uploadFile(video)
+  await staff.waitForSelector('main video')
+  if (await staff.$eval('main input[type=file]', (item) => item.value)) faults.push('the same file cannot be chosen again')
 
   // Staff make the four materials.
-  await open(staff, work)
   await press(staff, 'ပြုလုပ်မှု စတင်ရန်')
   await status(staff, 'ပြုလုပ်နေဆဲ')
   for (let index = 0; index < 4; index++) {
@@ -716,6 +744,7 @@ async function accountPages() {
   await open(staff, 'staff/people')
   await fill(staff, 'name', 'Test Student')
   await fill(staff, 'phone', makePhone())
+  await staff.select('main [name=courseSlug]', COURSE)
   await press(staff, 'လင့်ခ် ပြုလုပ်ရန်')
   await staff.waitForSelector('.invite-link code')
   await inspect(staff, 'my', 'staff/people')
@@ -765,6 +794,8 @@ async function accountPages() {
   await shot(student, 'lesson-phone', 390)
   await student.setViewport({ width: 1280, height: 900 })
 
+  await studyFlow({ staff, teacher, student })
+
   // A lost connection must not look like being signed out.
   const { identifier } = await student.evaluateOnNewDocument(() => {
     const real = window.fetch
@@ -781,7 +812,7 @@ async function accountPages() {
 
   // The same screens in the other languages.
   for (const lang of ['en', 'ko']) {
-    for (const [page, routes] of [[staff, ['staff/catalogue', 'staff/catalogue?course=sample-first-korean', 'staff/lessons', 'staff/applications', 'staff/people', 'staff/sales', work, 'login']], [teacher, ['studio', work]], [student, ['learn', 'login']]]) {
+    for (const [page, routes] of [[staff, ['staff/catalogue', 'staff/catalogue?course=sample-first-korean', 'staff/lessons', 'staff/questions', 'staff/applications', 'staff/people', 'staff/sales', work, 'login']], [teacher, ['studio']], [student, ['learn', 'learn/questions', `test/${COURSE}`, 'login']]]) {
       await page.select('.navbar__lang', lang)
       for (const route of routes) {
         await open(page, route)
@@ -794,6 +825,115 @@ async function accountPages() {
   await open(staff, work)
   await shot(staff, 'work-ko', 1280)
   await gone(staff, '.error-note')
+}
+
+const COURSE = 'sample-first-korean'
+
+/** Textbook, question and answer, and the course test. The student has the lesson page open. */
+async function studyFlow({ staff, teacher, student }) {
+  const expect = (right, text) => right || faults.push(`study: ${text}`)
+  const text = (page, selector) => page.$eval(selector, (item) => item.textContent.replaceAll('\u2060', ''))
+  const keep = async (page, url, name) => {
+    const data = await page.evaluate(async (href) => {
+      const reply = await fetch(href)
+      const bytes = new Uint8Array(await reply.arrayBuffer())
+      return [reply.status, btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))]
+    }, url)
+    expect(data[0] === 200, `${url} gave ${data[0]}`)
+    writeFileSync(path.join(OUT, `${name}.pdf`), Buffer.from(data[1], 'base64'))
+  }
+
+  // Staff print the textbook; the student finds it beside the lesson.
+  await open(staff, `staff/catalogue?course=${COURSE}`)
+  await press(staff, 'စာအုပ် ပြုလုပ်ရန်')
+  await staff.waitForSelector(`main a[href="/api/courses/${COURSE}/book"]`)
+  await shot(staff, 'staff-course-study', 1280)
+  await student.reload({ waitUntil: 'networkidle0' })
+  await student.waitForSelector('#tab-files')
+  await student.click('#tab-files')
+  await keep(student, await student.$eval('#part-files a.button', (item) => item.getAttribute('href')), 'book')
+
+  // A question is asked, changed, answered by the teacher, and marked as new for the student.
+  await student.click('#tab-questions')
+  await student.waitForSelector('#part-questions .empty')
+  await student.type('#part-questions textarea', 'ㅎ နဲ့ ㅏ ပေါင်းရင် ဘယ်လို ဖတ်ရမလဲ။')
+  await press(student, 'မေးရန်')
+  await student.waitForSelector('.question')
+  await press(student, 'ပြင်ရန်', '.question')
+  await student.type('.question textarea', ' ကျေးဇူးပါ။')
+  await press(student, 'သိမ်းရန်', '.question')
+  await student.waitForFunction(() => document.querySelector('.question .pre')?.textContent.includes('ကျေးဇူးပါ'))
+  await open(teacher, 'login')
+  await teacher.reload({ waitUntil: 'networkidle0' })
+  await open(teacher, 'studio')
+  await teacher.waitForSelector('.library li')
+  await teacher.waitForSelector('.question summary')
+  await inspect(teacher, 'my', 'studio')
+  await shot(teacher, 'studio', 1280)
+  await shot(teacher, 'studio-phone', 390)
+  await teacher.setViewport({ width: 1280, height: 900 })
+  await teacher.click('.question summary')
+  await teacher.type('.question textarea', '“ဟာ” လို့ ဖတ်ပါတယ်။')
+  await press(teacher, 'အဖြေ တင်ရန်')
+  await teacher.waitForSelector('.question__answer')
+  for (const kind of ['quiz', 'exam']) await keep(teacher, `/api/library/${COURSE}/${kind}`, `teacher-${kind}`)
+  await open(student, 'learn')
+  await student.waitForSelector('.dash-sidebar__fresh')
+  await student.click('.dash-sidebar a[href="#/learn/questions"]')
+  await student.waitForSelector('.dash-sidebar a[href="#/learn/questions"][aria-current]')
+  await student.waitForSelector('.dashboard__own a')
+  await student.click('.dashboard__own a')
+  await student.waitForSelector('#part-questions:not([hidden]) .question__answer')
+  await inspect(student, 'my', 'lesson questions')
+  await shot(student, 'lesson-questions', 1280)
+  await open(student, 'learn')
+  await student.waitForSelector('.mine')
+  expect(!(await student.$('.dash-sidebar__fresh')), 'a read answer is still marked as new')
+  await open(staff, 'staff/questions')
+  await staff.waitForSelector('.question')
+  await inspect(staff, 'my', 'staff/questions')
+  await shot(staff, 'staff-questions', 1280)
+
+  // The test: three answers, a reload in the middle, the warning, the marked paper.
+  await student.setViewport({ width: 1280, height: 900 })
+  await open(student, `test/${COURSE}`)
+  await press(student, 'စာမေးပွဲ စရန်')
+  await student.waitForSelector('[role=timer]')
+  const choose = (question, option) => student.click(`.quiz-list > li:nth-child(${question}) .choice:nth-of-type(${option}) input`)
+  for (const question of [1, 2, 3]) await choose(question, 1)
+  await student.waitForNetworkIdle({ idleTime: 120 })
+  await student.reload({ waitUntil: 'networkidle0' })
+  await press(student, 'ဆက်ဖြေရန်')
+  await student.waitForSelector('[role=timer]')
+  expect((await student.$$('.quiz-list :checked')).length === 3, 'the saved answers are gone after a reload')
+  await student.evaluate(() => window.scrollTo(0, 900))
+  await settle(student)
+  expect(await student.$eval('[role=timer]', (item) => item.getBoundingClientRect().top > 60 && item.getBoundingClientRect().bottom < 250), 'the clock is not in view while scrolling')
+  await press(student, 'အဖြေလွှာ အပ်ရန်')
+  await student.waitForSelector('.test__note')
+  await inspect(student, 'my', 'test, not all answered')
+  await student.setViewport({ width: 1280, height: 900 })
+  await press(student, 'အဖြေလွှာ အပ်ရန်')
+  await student.waitForSelector('.test__score')
+  await student.waitForSelector('.test__facts')
+  expect((await student.$$('.choice--right')).length === 5, 'the right answers are not shown')
+  await inspect(student, 'my', 'test result')
+  await student.setViewport({ width: 1280, height: 900 })
+
+  // The time runs out while the student is still thinking.
+  await press(student, 'ထပ်ဖြေရန်')
+  await student.waitForSelector('[role=timer]')
+  await choose(1, 2)
+  await student.waitForNetworkIdle({ idleTime: 120 })
+  await app.db.query("UPDATE exam_attempts SET ends_at = now() + interval '4 seconds' WHERE finished_at IS NULL AND course_slug = $1", [COURSE])
+  await student.reload({ waitUntil: 'networkidle0' })
+  await press(student, 'ဆက်ဖြေရန်')
+  await student.waitForSelector('.test__clock--last')
+  await student.waitForSelector('.test__score')
+  await student.waitForFunction(() => document.querySelectorAll('.test__facts dd')[2]?.textContent.includes('၂'))
+  expect((await text(student, '.test__score')).includes('/၅'), 'no score after the time ran out')
+  await open(student, 'learn/quizzes')
+  await student.waitForSelector(`.dashboard__line a[href="#/test/${COURSE}"]`)
 }
 
 /** The sample student: from the demo dashboard to one with the three courses, all of its parts, and on to a course and a lesson. */
@@ -811,7 +951,7 @@ async function sampleStudent(lang) {
   expect((await page.$$('.mine > li')).length === 3, 'the three courses are not there')
   await page.click('.dashboard__filter:nth-child(2)')
   expect((await page.$$('.mine > li')).length === 1, 'the subject filter shows the wrong courses')
-  for (const [index, name] of ['courses', 'quizzes', 'notes', 'purchases'].entries()) {
+  for (const [index, name] of ['courses', 'quizzes', 'notes', 'questions', 'purchases'].entries()) {
     await page.click(`.dash-sidebar li:nth-child(${index + 2}) a`)
     await page.waitForFunction((part) => window.location.hash === `#/learn/${part}` && document.querySelectorAll('.dashboard__panel li').length > 1, {}, name)
     await inspect(page, lang, `student ${name}`)
@@ -826,6 +966,24 @@ async function sampleStudent(lang) {
   await page.waitForSelector('.mine .btn-primary')
   await page.click('.mine .btn-primary')
   await page.waitForSelector('.class video')
+
+  // A finished test with its results, then a whole one.
+  await open(page, `test/${COURSE}`)
+  await page.waitForSelector('.test__facts')
+  await inspect(page, lang, 'test')
+  await shot(page, `test-${lang}`, 1280)
+  await open(page, 'test/sample-ged-maths')
+  await page.waitForSelector('.test > .button')
+  await page.click('.test > .button')
+  await page.waitForSelector('[role=timer]')
+  await inspect(page, lang, 'test running')
+  await shot(page, `test-running-${lang}-phone`, 390, false)
+  for (const number of [1, 2, 3, 4, 5]) await page.click(`.quiz-list > li:nth-child(${number}) .choice:nth-of-type(2) input`)
+  await page.click('.test > .button')
+  await page.waitForSelector('.test__score')
+  await inspect(page, lang, 'test marked')
+  await shot(page, `test-result-${lang}`, 1280)
+  await shot(page, `test-result-${lang}-phone`, 390)
 }
 
 const part = (name, run, langs = LANGS) => (!ONLY || ONLY.includes(name) ? langs.map(run) : [])

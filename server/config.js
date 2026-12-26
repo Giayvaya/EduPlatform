@@ -10,6 +10,8 @@ const DATA = path.resolve(process.env.DATA_DIR ?? '.data')
 export const openConfiguredDatabase = () =>
   openDatabase({ url: process.env.DATABASE_URL, folder: path.join(DATA, 'database') })
 
+export const openConfiguredStorage = () => openDiskStorage(path.join(DATA, 'files'))
+
 /**
  * No payment service is connected yet. A test payment opens a course for nothing,
  * so it needs its own switch and never works on a public site.
@@ -27,7 +29,7 @@ export async function startApp() {
   let ai
   return createApp({
     db: await openConfiguredDatabase(),
-    storage: openDiskStorage(path.join(DATA, 'files')),
+    storage: openConfiguredStorage(),
     draft: (input) => (ai ??= createAi())(input),
     printPdf,
     secret: secret ?? 'local-development-only',

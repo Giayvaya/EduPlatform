@@ -9,8 +9,11 @@
  */
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
-import { openConfiguredDatabase } from './config.js'
-import { SAMPLE_MATERIALS } from './sample-materials.js'
+import { makeBook } from './books.js'
+import { openConfiguredDatabase, openConfiguredStorage } from './config.js'
+import { printPdf } from './pdf.js'
+import { Problem } from './problem.js'
+import { SAMPLE_EXAMS, SAMPLE_MATERIALS } from './sample-materials.js'
 import { SAMPLE_STUDENT } from './sample-student.js'
 
 // Each text is Burmese, English, Korean.
@@ -43,9 +46,9 @@ export const SAMPLES = [
         '이름과 직업을 말할 수 있습니다\n다른 사람의 이름을 물을 수 있습니다\n주변 물건의 이름을 말할 수 있습니다',
       ],
       lessons: [
-        { title: ['ကိုရီးယားလို မိတ်ဆက်ကြမယ်', 'Introduce yourself in Korean', '한국어로 자기소개하기'], minutes: 1, page: 5, video: '/samples/korean.mp4' },
-        { title: ['နာမည်နဲ့ အလုပ်အကိုင် မေးကြမယ်', 'Ask about names and jobs', '이름과 직업 묻기'], minutes: 1, page: 9, video: '/samples/korean.mp4' },
-        { title: ['ဒါ ဘာလဲ', 'What is this?', '이것은 무엇입니까?'], minutes: 1, page: 14, video: '/samples/korean.mp4' },
+        { title: ['ကိုရီးယားလို မိတ်ဆက်ကြမယ်', 'Introduce yourself in Korean', '한국어로 자기소개하기'], minutes: 1, video: '/samples/korean.mp4' },
+        { title: ['နာမည်နဲ့ အလုပ်အကိုင် မေးကြမယ်', 'Ask about names and jobs', '이름과 직업 묻기'], minutes: 1, video: '/samples/korean.mp4' },
+        { title: ['ဒါ ဘာလဲ', 'What is this?', '이것은 무엇입니까?'], minutes: 1, video: '/samples/korean.mp4' },
       ],
     },
   },
@@ -66,9 +69,9 @@ export const SAMPLES = [
         '과거 시제를 바르게 고를 수 있습니다\n긴 문장을 분명하게 쓸 수 있습니다\n그래프를 설명할 때 수치를 비교할 수 있습니다',
       ],
       lessons: [
-        { title: ['Past simple လား၊ Present perfect လား', 'Past simple or present perfect?', '과거형일까, 현재완료일까?'], minutes: 1, page: 5, video: '/samples/ielts.mp4' },
-        { title: ['ဝါကျရှည်တွေကို ဆက်ရေးကြမယ်', 'Joining sentences', '문장 이어 쓰기'], minutes: 1, page: 10, video: '/samples/ielts.mp4' },
-        { title: ['ဂရပ်ထဲက ကိန်းဂဏန်းတွေကို နှိုင်းယှဉ်ကြမယ်', 'Comparing numbers in a graph', '그래프의 수치 비교하기'], minutes: 1, page: 16, video: '/samples/ielts.mp4' },
+        { title: ['Past simple လား၊ Present perfect လား', 'Past simple or present perfect?', '과거형일까, 현재완료일까?'], minutes: 1, video: '/samples/ielts.mp4' },
+        { title: ['ဝါကျရှည်တွေကို ဆက်ရေးကြမယ်', 'Joining sentences', '문장 이어 쓰기'], minutes: 1, video: '/samples/ielts.mp4' },
+        { title: ['ဂရပ်ထဲက ကိန်းဂဏန်းတွေကို နှိုင်းယှဉ်ကြမယ်', 'Comparing numbers in a graph', '그래프의 수치 비교하기'], minutes: 1, video: '/samples/ielts.mp4' },
       ],
     },
   },
@@ -89,9 +92,9 @@ export const SAMPLES = [
         '분수를 퍼센트로 바꿀 수 있습니다\n할인 금액을 계산할 수 있습니다\n간단한 방정식을 풀 수 있습니다',
       ],
       lessons: [
-        { title: ['အပိုင်းကိန်းကနေ ရာခိုင်နှုန်းသို့', 'From fractions to percentages', '분수를 퍼센트로 바꾸기'], minutes: 1, page: 5, video: '/samples/ged.mp4' },
-        { title: ['လျှော့ဈေး တွက်ကြမယ်', 'Working out a discount', '할인 금액 계산하기'], minutes: 1, page: 11, video: '/samples/ged.mp4' },
-        { title: ['x ကို ရှာကြမယ်', 'Finding x', 'x 구하기'], minutes: 1, page: 17, video: '/samples/ged.mp4' },
+        { title: ['အပိုင်းကိန်းကနေ ရာခိုင်နှုန်းသို့', 'From fractions to percentages', '분수를 퍼센트로 바꾸기'], minutes: 1, video: '/samples/ged.mp4' },
+        { title: ['လျှော့ဈေး တွက်ကြမယ်', 'Working out a discount', '할인 금액 계산하기'], minutes: 1, video: '/samples/ged.mp4' },
+        { title: ['x ကို ရှာကြမယ်', 'Finding x', 'x 구하기'], minutes: 1, video: '/samples/ged.mp4' },
       ],
     },
   },
@@ -142,6 +145,7 @@ export async function addSamples(db) {
         slug: course.slug, exam, teacher_id: teacher.id, stage_id: stages[0].id, level: course.level, days: 120, live: true,
         ...three('title', course.title), ...three('intro', course.intro), ...three('audience', course.audience), ...three('goals', course.goals),
       })
+      await insert(tx, 'exams', { course_slug: course.slug, content: JSON.stringify(SAMPLE_EXAMS[course.slug]), minutes: 10, pass_percent: 60, live: true })
       const work = await insert(tx, 'submissions', {
         course_slug: course.slug, title: course.lessons[0].title[1], transcript: '', rights_confirmed: true, status: 'published',
       })
@@ -150,9 +154,9 @@ export async function addSamples(db) {
           submission_id: work.id, kind, version: 1, lang: 'my', status: 'approved', source: 'staff', content: JSON.stringify(content), reviewed_at: new Date(),
         })
       }
-      for (const [at, { title: [my, en, ko], minutes, page, video }] of course.lessons.entries()) {
+      for (const [at, { title: [my, en, ko], minutes, video }] of course.lessons.entries()) {
         await insert(tx, 'lessons', {
-          course_slug: course.slug, title: en, title_my: my, title_ko: ko, minutes, book_page: page,
+          course_slug: course.slug, title: en, title_my: my, title_ko: ko, minutes,
           position: at + 1, is_free: at === 0, sample_video: video, submission_id: at === 0 ? work.id : null,
         })
       }
@@ -168,8 +172,19 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1)
   }
   const db = await openConfiguredDatabase()
+  const storage = openConfiguredStorage()
   try {
+    const old = await db.query('SELECT file_id FROM course_books WHERE course_slug = ANY($1)', [SAMPLES.map((sample) => sample.course.slug)])
     console.log(`${await run(db)} sample teachers: ${process.argv[2]} done`)
+    for (const { file_id } of old) await storage.remove('materials', file_id)
+    if (run === addSamples) {
+      for (const { course } of SAMPLES) await makeBook({ db, storage, printPdf }, course.slug)
+      console.log('The three textbooks are printed.')
+    }
+  } catch (error) {
+    // The samples themselves are there. Staff can make the books later, on a computer with Chrome.
+    if (!(error instanceof Problem)) throw error
+    console.error(`The textbooks could not be printed: ${error.code}`)
   } finally {
     await db.close()
   }

@@ -210,6 +210,10 @@
     background: var(--tint);
   }
 
+  .panel > p + :is(.form, .actions, details) {
+    margin-top: 14px;
+  }
+
   .rows {
     margin-top: 20px;
   }
@@ -571,6 +575,219 @@
     color: var(--muted);
   }
 
+  .mine__tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    margin-top: 6px;
+  }
+
+  .mine__tools a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--ink);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+
+  .dashboard__line > .status {
+    flex: none;
+  }
+
+  .dashboard__note .status {
+    margin-bottom: 6px;
+  }
+
+  .history li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 14px;
+  }
+
+  .history li > span:first-child {
+    display: grid;
+    min-width: 0;
+  }
+
+  .history__price {
+    flex: none;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .class__test {
+    margin-top: 16px;
+  }
+
+  .test {
+    max-width: 780px;
+  }
+
+  .test h1:focus {
+    outline: none;
+  }
+
+  .test__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px 24px;
+    margin-block: 24px;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-large);
+    background: var(--white);
+  }
+
+  .test__facts dt {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  .test__facts dd {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .test__facts .small {
+    display: block;
+    font-weight: 400;
+  }
+
+  .test .ticks {
+    margin-bottom: 28px;
+  }
+
+  .test__note {
+    margin-block: 18px;
+    padding: 16px 20px;
+    border-radius: var(--radius);
+    background: #fff6df;
+    color: var(--ink);
+  }
+
+  .test__note .actions {
+    margin-top: 12px;
+  }
+
+  .test__bar {
+    position: sticky;
+    z-index: 2;
+    top: 72px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 20px;
+    margin-block: 16px 24px;
+    padding: 12px 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--resting);
+  }
+
+  .test__clock {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink);
+  }
+
+  .test__clock strong {
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .test__clock--last {
+    color: #a03a53;
+  }
+
+  .test__score {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-block: 16px;
+    padding: 22px 24px;
+    border-radius: var(--radius-large);
+    background: #ffe9b5;
+    color: var(--ink);
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .test__score strong {
+    font-size: 2.6rem;
+    line-height: 1.2;
+  }
+
+  .test__score--passed {
+    background: #d5eddf;
+    color: #14513a;
+  }
+
+  .test section {
+    margin-top: 40px;
+  }
+
+  .exam-form {
+    display: grid;
+    gap: 14px;
+    margin-block: 12px 18px;
+  }
+
+  .questions,
+  .library {
+    display: grid;
+    margin-top: 24px;
+  }
+
+  .question,
+  .library li {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    min-width: 0;
+    padding-block: 20px;
+    border-top: 1px solid var(--line);
+  }
+
+  .question p,
+  .question__answer p,
+  .library :is(h3, p) {
+    max-width: 100%;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .question > :is(.form, details, .question__answer) {
+    width: 100%;
+  }
+
+  .question__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
+
+  .question__head strong {
+    color: var(--ink);
+  }
+
+  .question__answer {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    padding: 16px 18px;
+    border-radius: var(--radius-md);
+    background: var(--korean-soft);
+  }
+
   .class {
     display: grid;
     gap: 32px;
@@ -716,6 +933,11 @@
   }
 
   @media (min-width: 640px) {
+    .exam-form {
+      grid-template-columns: 1fr 1fr auto;
+      align-items: end;
+    }
+
     .account > .form {
       padding: 32px;
     }

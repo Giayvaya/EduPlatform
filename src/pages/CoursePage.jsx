@@ -41,15 +41,19 @@ const TEXT = {
   done: L('ပြီးပါပြီ', 'Finished', '완료'),
   locked: L('ဝယ်ပြီးမှ ကြည့်လို့ရပါမယ်', 'Opens when you buy the course', '구매하면 열립니다'),
   noLessons: L('သင်ခန်းစာတွေ ပြင်ဆင်နေပါတယ်။', 'The lessons are being prepared.', '강의를 준비하고 있습니다.'),
+  book: L('စာအုပ် PDF', 'Textbook PDF', '교재 PDF'),
+  test: L('သင်တန်းစာမေးပွဲ', 'Course test', '강좌 시험'),
+  questions: L('မေးခွန်း {count} ခု', '{count} questions', '문제 {count}개'),
   included: L('ဒီသင်တန်းမှာ ပါတာတွေ', 'What you get', '구매하면 쓸 수 있는 것'),
 }
 
+// `needs` names a part that the course may not have yet. It is promised only when it is there.
 const INCLUDED = [
   { icon: 'play', text: L('သင်ခန်းစာ ဗီဒီယို အားလုံး', 'All lesson videos', '모든 강의 영상') },
   { icon: 'check', text: L('သင်ခန်းစာတိုင်းအတွက် ဉာဏ်စမ်း', 'A quiz for every lesson', '강의마다 퀴즈') },
-  { icon: 'book', text: L('အနှစ်ချုပ် PDF', 'Short report PDF', '짧은 요약 PDF') },
-  { icon: 'clock', text: L('သင်တန်းအဆုံး စာမေးပွဲ', 'A test at the end of the course', '강좌 끝 시험') },
-  { icon: 'book', text: L('ပုံနှိပ်လို့ရတဲ့ စာအုပ် PDF', 'Textbook PDF to print', '인쇄할 수 있는 교재 PDF') },
+  { icon: 'page', text: L('အနှစ်ချုပ် PDF', 'Short report PDF', '짧은 요약 PDF') },
+  { icon: 'clock', needs: 'exam', text: L('သင်တန်းအဆုံး စာမေးပွဲ', 'A test at the end of the course', '강좌 끝 시험') },
+  { icon: 'book', needs: 'book', text: L('ပုံနှိပ်လို့ရတဲ့ စာအုပ် PDF', 'Textbook PDF to print', '인쇄할 수 있는 교재 PDF') },
 ]
 const LANGUAGE_NAMES = {
   my: L('မြန်မာ', 'Burmese', '미얀마어'),
@@ -82,7 +86,7 @@ export default function CoursePage({ slug }) {
 }
 
 /** What a person can do with the course now: watch it, buy it, or buy it again. */
-function CourseAction({ course, lessons, owned, ended, endsAt, next }) {
+function CourseAction({ course, lessons, book, owned, ended, endsAt, next }) {
   const { t, n } = useLang()
   const { payments } = useSession()
   const [asked, setAsked] = useState(false)
@@ -99,6 +103,12 @@ function CourseAction({ course, lessons, owned, ended, endsAt, next }) {
           <a className="button" href={`#/lesson/${open}`}>
             <Icon name="play" size={18} />
             {t(done > 0 && next ? TEXT.resume : TEXT.start)}
+          </a>
+        )}
+        {book && (
+          <a className="button button--quiet" href={`/api/courses/${course.slug}/book`}>
+            <Icon name="book" size={18} />
+            {t(TEXT.book)}
           </a>
         )}
       </>
@@ -127,7 +137,7 @@ function CourseAction({ course, lessons, owned, ended, endsAt, next }) {
   )
 }
 
-function Course({ course, teacher, stages, lessons, hidden, ...state }) {
+function Course({ course, teacher, stages, lessons, hidden, book, exam, ...state }) {
   const { t, n } = useLang()
   const count = (text, value) => fill(t(text), { count: n(value) })
   const facts = [
@@ -172,7 +182,7 @@ function Course({ course, teacher, stages, lessons, hidden, ...state }) {
               </div>
             ))}
           </dl>
-          <CourseAction course={course} lessons={lessons} {...state} />
+          <CourseAction course={course} lessons={lessons} book={book} {...state} />
         </aside>
 
         <div className="course-page__body">
@@ -222,6 +232,7 @@ function Course({ course, teacher, stages, lessons, hidden, ...state }) {
                   {lessons.map((lesson, index) => (
                     <LessonRow key={lesson.id} lesson={lesson} number={index + 1} />
                   ))}
+                  {exam && <TestRow slug={course.slug} exam={exam} open={state.owned || hidden} />}
                 </ol>
                 <p className="small">{t(TEXT.dataNote)}</p>
               </>
@@ -230,7 +241,7 @@ function Course({ course, teacher, stages, lessons, hidden, ...state }) {
           <section id="included">
             <h2>{t(TEXT.included)}</h2>
             <ul className="included">
-              {INCLUDED.map((item) => (
+              {INCLUDED.filter((item) => !item.needs || { book, exam }[item.needs]).map((item) => (
                 <li key={item.text.en}>
                   <Icon name={item.icon} size={24} />
                   {t(item.text)}
@@ -242,6 +253,27 @@ function Course({ course, teacher, stages, lessons, hidden, ...state }) {
       </div>
     </>
   )
+}
+
+/** The test stands at the end of the lessons. */
+function TestRow({ slug, exam, open }) {
+  const { t, n } = useLang()
+  const body = (
+    <>
+      <b aria-hidden="true">
+        <Icon name="pencil" size={20} />
+      </b>
+      <span>
+        <strong>{t(TEXT.test)}</strong>
+        <span className="small">
+          {[fill(t(TEXT.questions), { count: n(exam.questions) }), fill(t(SHARED.minutes), { count: n(exam.minutes) })].join(' · ')}
+        </span>
+      </span>
+      <Icon name={open ? 'arrow' : 'lock'} size={20} />
+      {!open && <span className="sr-only">{t(TEXT.locked)}</span>}
+    </>
+  )
+  return <li>{open ? <a href={`#/test/${slug}`}>{body}</a> : <div>{body}</div>}</li>
 }
 
 function LessonRow({ lesson, number }) {

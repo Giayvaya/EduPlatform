@@ -22,12 +22,13 @@ const ITEMS = [
 
 const TEXT = {
   nav: L('ဒက်ရှ်ဘုတ် မီနူး', 'Dashboard menu', '대시보드 메뉴'),
+  fresh: L('အသစ်', 'new', '새 소식'),
   demo: L('နမူနာ ကျောင်းသား', 'Demo student', '예시 학생'),
 }
 
-/** The menu of the demo dashboard, or of a signed-in student with their own name and items. */
+/** The menu of the demo dashboard, or of a signed-in student with their own name and items. `fresh` counts what is new in an item. */
 export default function DashboardSidebar({ active, name = DEMO_STUDENT.firstName, role = TEXT.demo, items = ITEMS }) {
-  const { lang, t } = useLang()
+  const { lang, t, n } = useLang()
   const list = useRef(null)
 
   // On a phone the row can be wider than the screen. Keep the open item in view.
@@ -50,7 +51,7 @@ export default function DashboardSidebar({ active, name = DEMO_STUDENT.firstName
       </div>
       <nav aria-label={t(TEXT.nav)}>
         <ul ref={list} className="dash-sidebar__list">
-          {items.map(({ id, href, icon: ItemIcon, label }) => (
+          {items.map(({ id, href, icon: ItemIcon, label, fresh = 0 }) => (
             <li key={id}>
               <a
                 href={href}
@@ -59,6 +60,11 @@ export default function DashboardSidebar({ active, name = DEMO_STUDENT.firstName
               >
                 <ItemIcon size={19} />
                 <span>{t(label)}</span>
+                {fresh > 0 && (
+                  <b className="dash-sidebar__fresh">
+                    {n(fresh)} <span className="sr-only">{t(TEXT.fresh)}</span>
+                  </b>
+                )}
               </a>
             </li>
           ))}

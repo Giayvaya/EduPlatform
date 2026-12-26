@@ -1,0 +1,307 @@
+import { useEffect, useRef, useState } from 'react'
+import { SHARED } from '../data/catalogue'
+import Icon from '../study/Icons'
+import { call, useAction, useApi } from '../lib/account'
+import { L, fill, useLang } from '../lib/lang'
+import '../pages/catalogue.css'
+import { ErrorNote, Loaded } from './Form'
+import QuestionList from './QuestionList'
+
+const TEXT = {
+  test: L('သင်တန်းစာမေးပွဲ', 'Course test', '강좌 시험'),
+  toCourse: L('သင်တန်း အသေးစိတ် ကြည့်ရန်', 'See the course', '강좌 자세히 보기'),
+  questions: L('မေးခွန်း', 'Questions', '문제 수'),
+  questionCount: L('{count} ခု', '{count}', '{count}개'),
+  time: L('အချိန်', 'Time', '시험 시간'),
+  pass: L('အောင်မှတ်', 'To pass', '합격 기준'),
+  passAt: L('{count}% နဲ့ အထက်', '{count}% or more', '{count}% 이상'),
+  before: L('မစခင် သိထားရန်', 'Before you start', '시작하기 전에'),
+  rules: [
+    L('စလိုက်တာနဲ့ အချိန်စမှတ်ပါတယ်။ ခဏရပ်ထားလို့ မရပါဘူး။', 'The clock starts when you press the button. It cannot be stopped.', '시작하면 시간이 바로 흐르고 멈출 수 없습니다.'),
+    L(
+      'ဖြေထားတာတွေကို ချက်ချင်း သိမ်းပေးပါတယ်။ အင်တာနက် ပြတ်သွားရင် ပြန်ဝင်ပြီး ဆက်ဖြေလို့ရပါတယ်။',
+      'Each answer is saved at once. If your connection drops, come back and go on.',
+      '답은 고르는 대로 저장됩니다. 인터넷이 끊겨도 다시 들어와 이어서 풀 수 있습니다.',
+    ),
+    L(
+      'အချိန်ပြည့်ရင် ဖြေထားသလောက်ကို အလိုအလျောက် အမှတ်ပေးပါမယ်။',
+      'When the time is over, the answers you have given are marked.',
+      '시간이 끝나면 그때까지 고른 답으로 채점합니다.',
+    ),
+    L(
+      'ပြီးရင် အဖြေမှန်နဲ့ ရှင်းလင်းချက် ကြည့်ပြီး ထပ်ဖြေလို့ရပါတယ်။ ပထမအကြိမ် ရမှတ်ကိုလည်း သိမ်းထားပါတယ်။',
+      'Afterwards you see the right answers and why. You can take it again, and your first score is kept too.',
+      '끝나면 정답과 해설을 볼 수 있고 다시 볼 수도 있습니다. 첫 점수도 따로 남습니다.',
+    ),
+  ],
+  start: L('စာမေးပွဲ စရန်', 'Start the test', '시험 시작하기'),
+  again: L('ထပ်ဖြေရန်', 'Take it again', '다시 보기'),
+  resume: L('ဆက်ဖြေရန်', 'Go on with the test', '이어서 풀기'),
+  running: L('ဖြေနေဆဲ စာမေးပွဲ ရှိပါတယ်။ အချိန် ဆက်သွားနေပါတယ်။', 'Your test is still running, and so is the clock.', '풀고 있던 시험이 있습니다. 시간은 계속 흐르고 있습니다.'),
+  wait: L('ခဏစောင့်ပါ…', 'Please wait…', '잠시만 기다리세요…'),
+  left: L('ကျန်တဲ့အချိန်', 'Time left', '남은 시간'),
+  oneMinute: L('တစ်မိနစ်ပဲ ကျန်ပါတော့တယ်။', 'One minute left.', '1분 남았습니다.'),
+  answered: L('{total} ခုထဲက {count} ခု ဖြေပြီး', '{count} of {total} answered', '{total}문제 중 {count}문제 답함'),
+  hand: L('အဖြေလွှာ အပ်ရန်', 'Hand in', '제출하기'),
+  unanswered: L('မဖြေရသေးတဲ့ မေးခွန်း {count} ခု ရှိပါတယ်။ ဒီအတိုင်း အပ်မလား။', '{count} not answered yet. Hand in anyway?', '아직 답하지 않은 문제가 {count}개 있습니다. 그대로 제출할까요?'),
+  goOn: L('ဆက်ဖြေမယ်', 'Keep going', '계속 풀기'),
+  over: L('အချိန် ပြည့်ပါပြီ။ အမှတ်ပေးနေပါတယ်။', 'The time is over. Your answers are being marked.', '시간이 끝났습니다. 채점하고 있습니다.'),
+  result: L('စာမေးပွဲ ရလဒ်', 'Your result', '시험 결과'),
+  passed: L('အောင်ပါတယ်', 'Passed', '합격'),
+  failed: L('မအောင်သေးပါဘူး', 'Not passed yet', '아직 불합격'),
+  first: L('ပထမအကြိမ် ရမှတ်', 'First score', '첫 점수'),
+  best: L('အကောင်းဆုံး ရမှတ်', 'Best score', '최고 점수'),
+  taken: L('ဖြေခဲ့တဲ့ အကြိမ်', 'Times taken', '본 횟수'),
+  times: L('{count} ကြိမ်', '{count}', '{count}번'),
+  explained: L('အဖြေမှန်နဲ့ ရှင်းလင်းချက်', 'Right answers and why', '정답과 해설'),
+}
+
+/** #/test/<course>: the rules, the test against the clock, and the marked paper. */
+export default function TestPage({ route }) {
+  const { t } = useLang()
+  const page = useApi(`/courses/${route.id}/exam`)
+  const course = page.error?.course
+  return (
+    <div className="wrap page test">
+      {!page.data && <h1>{t(TEXT.test)}</h1>}
+      <Loaded from={page}>{(data) => <Test {...data} reload={page.reload} />}</Loaded>
+      {course && (
+        <div className="actions">
+          <a className="button" href={`#/courses/${course}`}>
+            {t(TEXT.toCourse)}
+          </a>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function Test({ course, exam, open, results, reload }) {
+  const { t } = useLang()
+  const [attempt, setAttempt] = useState(null)
+  const [paper, setPaper] = useState(null)
+  const starting = useAction(async () => {
+    const next = await call(`/courses/${course.slug}/exam`, {})
+    setPaper(null)
+    // The clock of this device may be wrong, so only the seconds that are left count.
+    setAttempt({ ...next, until: Date.now() + next.seconds * 1000 })
+  })
+  const onMarked = (marked) => {
+    setAttempt(null)
+    setPaper(marked)
+    reload()
+  }
+  if (attempt) return <Sheet key={attempt.id} attempt={attempt} title={exam.title} course={course} onMarked={onMarked} />
+  return (
+    <>
+      <a className="text-link" href={`#/courses/${course.slug}`}>
+        <Icon name="back" size={18} />
+        {t(course.title)}
+      </a>
+      {paper ? <Marked paper={paper} /> : <Intro exam={exam} open={open} />}
+      <Results results={results} />
+      <ErrorNote error={starting.error} />
+      <button type="button" className="button" disabled={starting.busy} onClick={() => starting.run()}>
+        {t(starting.busy ? TEXT.wait : open ? TEXT.resume : results.count > 0 || paper ? TEXT.again : TEXT.start)}
+      </button>
+      {paper && (
+        <section>
+          <h2>{t(TEXT.explained)}</h2>
+          <QuestionList questions={paper.questions} answers={paper.questions.map((item) => item.chosen)} marks={paper.questions} />
+        </section>
+      )}
+    </>
+  )
+}
+
+function Intro({ exam, open }) {
+  const { t, n } = useLang()
+  const facts = [
+    [TEXT.questions, TEXT.questionCount, exam.questions],
+    [TEXT.time, SHARED.minutes, exam.minutes],
+    [TEXT.pass, TEXT.passAt, exam.passPercent],
+  ]
+  return (
+    <>
+      <h1>{t(TEXT.test)}</h1>
+      <p className="lead">{exam.title}</p>
+      <dl className="test__facts">
+        {facts.map(([label, text, count]) => (
+          <div key={label.en}>
+            <dt>{t(label)}</dt>
+            <dd>{fill(t(text), { count: n(count) })}</dd>
+          </div>
+        ))}
+      </dl>
+      {open ? (
+        <p className="test__note">{t(TEXT.running)}</p>
+      ) : (
+        <>
+          <h2>{t(TEXT.before)}</h2>
+          <ul className="ticks">
+            {TEXT.rules.map((rule) => (
+              <li key={rule.en}>
+                <Icon name="check" size={20} />
+                {t(rule)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
+  )
+}
+
+function Results({ results: { count, first, best } }) {
+  const { t, n, date } = useLang()
+  if (count === 0) return null
+  const score = (row) => `${n(`${row.score}/${row.total}`)} · ${t(row.passed ? TEXT.passed : TEXT.failed)}`
+  return (
+    <dl className="test__facts">
+      <div>
+        <dt>{t(TEXT.first)}</dt>
+        <dd>
+          {score(first)} <span className="small">{date(first.at)}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>{t(TEXT.best)}</dt>
+        <dd>{score(best)}</dd>
+      </div>
+      <div>
+        <dt>{t(TEXT.taken)}</dt>
+        <dd>{fill(t(TEXT.times), { count: n(count) })}</dd>
+      </div>
+    </dl>
+  )
+}
+
+function Marked({ paper }) {
+  const { t, n } = useLang()
+  const heading = useRef(null)
+  // The page was scrolled down to the last question.
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    heading.current.focus({ preventScroll: true })
+  }, [])
+  return (
+    <>
+      <h1 ref={heading} tabIndex={-1}>
+        {t(TEXT.result)}
+      </h1>
+      <p className={`test__score ${paper.passed ? 'test__score--passed' : ''}`}>
+        <strong>{n(`${paper.score}/${paper.total}`)}</strong>
+        <span>{t(paper.passed ? TEXT.passed : TEXT.failed)}</span>
+      </p>
+    </>
+  )
+}
+
+/** Saves the newest answers, one request after another, so an older one can never arrive last. */
+function useSaving(attemptId) {
+  const [error, setError] = useState(null)
+  const line = useRef({ busy: false, next: null })
+  const save = async (answers) => {
+    const waiting = line.current
+    waiting.next = answers
+    if (waiting.busy) return
+    waiting.busy = true
+    while (waiting.next) {
+      const sending = waiting.next
+      waiting.next = null
+      try {
+        await call(`/exam-attempts/${attemptId}/answers`, { answers: sending })
+        setError(null)
+      } catch (problem) {
+        // The next answer, or handing in, sends everything again.
+        setError(problem)
+        break
+      }
+    }
+    waiting.busy = false
+  }
+  return { error, save }
+}
+
+function Sheet({ attempt, title, course, onMarked }) {
+  const { t, n } = useLang()
+  const [answers, setAnswers] = useState(attempt.answers)
+  const [asking, setAsking] = useState(false)
+  const [over, setOver] = useState(false)
+  const saving = useSaving(attempt.id)
+  const handing = useAction(async () => onMarked(await call(`/exam-attempts/${attempt.id}/submit`, { answers })))
+  const missing = answers.filter((answer) => answer === null).length
+  const answer = (next) => {
+    setAnswers(next)
+    setAsking(false)
+    saving.save(next)
+  }
+  const onEnd = () => {
+    setOver(true)
+    handing.run()
+  }
+  return (
+    <>
+      <h1>{title}</h1>
+      <p className="small">{t(course.title)}</p>
+      <div className="test__bar">
+        <Clock until={attempt.until} onEnd={onEnd} />
+        <span>{fill(t(TEXT.answered), { count: n(answers.length - missing), total: n(answers.length) })}</span>
+      </div>
+      <QuestionList questions={attempt.questions} answers={answers} onAnswer={answer} disabled={over || handing.busy} />
+      <ErrorNote error={handing.error ?? saving.error} />
+      {over && !handing.error && <p role="status">{t(TEXT.over)}</p>}
+      {asking ? (
+        <div className="test__note" role="alert">
+          <p>{fill(t(TEXT.unanswered), { count: n(missing) })}</p>
+          <div className="actions">
+            <button type="button" className="button" disabled={handing.busy} onClick={() => handing.run()}>
+              {t(handing.busy ? TEXT.wait : TEXT.hand)}
+            </button>
+            <button type="button" className="button button--quiet" onClick={() => setAsking(false)}>
+              {t(TEXT.goOn)}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" className="button" disabled={handing.busy} onClick={() => (missing > 0 && !over ? setAsking(true) : handing.run())}>
+          {t(handing.busy ? TEXT.wait : TEXT.hand)}
+        </button>
+      )}
+    </>
+  )
+}
+
+const LAST = 60 // The clock changes colour for the last minute.
+const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
+const leftUntil = (until) => Math.max(0, Math.ceil((until - Date.now()) / 1000))
+
+function Clock({ until, onEnd }) {
+  const { t, n } = useLang()
+  const [left, setLeft] = useState(() => leftUntil(until))
+  const end = useRef(onEnd)
+  useEffect(() => {
+    end.current = onEnd
+  })
+  useEffect(() => {
+    const timer = setInterval(() => {
+      const now = leftUntil(until)
+      setLeft(now)
+      if (now > 0) return
+      clearInterval(timer)
+      end.current()
+    }, 500)
+    return () => clearInterval(timer)
+  }, [until])
+  return (
+    <>
+      <span className={left <= LAST ? 'test__clock test__clock--last' : 'test__clock'} role="timer">
+        <Icon name="clock" size={20} />
+        {t(TEXT.left)} <strong>{n(clock(left))}</strong>
+      </span>
+      <span className="sr-only" role="status">
+        {left <= LAST && t(TEXT.oneMinute)}
+      </span>
+    </>
+  )
+}

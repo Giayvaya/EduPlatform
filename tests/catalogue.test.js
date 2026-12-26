@@ -154,7 +154,7 @@ test('samples are marked, can be added twice, and leave nothing behind', async (
     const { lessons } = await ok(visitor.get(`/courses/${course.slug}`))
     assert.deepEqual(lessons.map((item) => item.open), [true, false, false])
     for (const [kind, content] of Object.entries(SAMPLE_MATERIALS[course.slug])) assert.deepEqual(contentProblems(kind, content), [])
-    assert.deepEqual((await ok(visitor.get(`/lessons/${lessons[0].id}`))).materials.map((item) => item.kind).sort(), ['quiz', 'summary'])
+    assert.deepEqual((await ok(visitor.get(`/lessons/${lessons[0].id}`))).materials.map((item) => item.kind).sort(), ['handout', 'quiz', 'summary', 'workbook'])
   }
   const count = async (table) => (await app.db.query(`SELECT count(*)::int AS n FROM ${table}`))[0].n
   const lessons = await count('lessons')

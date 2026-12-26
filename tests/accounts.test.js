@@ -168,7 +168,7 @@ test('each role is refused what it may not open', async () => {
   }
   assert.equal((await app.visitor().get('/submissions')).status, 401)
   assert.equal((await student.get('/submissions')).status, 403)
-  assert.equal((await student.post('/submissions', {})).status, 403)
+  assert.equal((await instructor.post('/submissions', {})).status, 404, 'teachers send nothing on the site')
 })
 
 test('recruitment is closed to the public unless switched on', async () => {

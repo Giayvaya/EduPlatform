@@ -6,6 +6,7 @@ import { call, useAction, useApi } from '../lib/account'
 import { L, LANGUAGES, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
 import { Action, ErrorNote, Field, Form, Loaded } from './Form'
+import { AnsweringPanel, CourseStudy } from './StudyPanels'
 import { courseTitle, lessonTitle } from './words'
 
 const TEXT = {
@@ -56,7 +57,6 @@ const TEXT = {
   rights: L('ဒီဗီဒီယိုကို သုံးပိုင်ခွင့် ရှိပါတယ်။', 'We hold the rights to use this recording.', '이 영상을 쓸 권리가 있습니다.'),
   removeLesson: L('ဒီသင်ခန်းစာကို ဖျက်ရန်', 'Delete this lesson', '이 강의 지우기'),
   minutes: L('ကြာချိန် (မိနစ်)', 'Length (minutes)', '길이 (분)'),
-  page: L('စာအုပ် စာမျက်နှာ', 'Textbook page', '교재 쪽'),
   free: L('အခမဲ့ (လူတိုင်း ကြည့်လို့ရမယ်)', 'Free: anyone can watch', '맛보기로 누구나 보기'),
   isFree: L('အခမဲ့', 'Free', '맛보기'),
   link: L('အခမဲ့သင်ခန်းစာအတွက် YouTube ဒါမှမဟုတ် Bunny လင့်ခ်', 'YouTube or Bunny player link, for a free lesson only', '맛보기용 YouTube 또는 Bunny 재생 링크'),
@@ -280,6 +280,8 @@ function TeacherEditor({ teacher, data, reload }) {
         <PhotoField teacher={teacher} onDone={reload} />
       </section>
 
+      <AnsweringPanel key={`${teacher.user_id}-${teacher.can_answer}`} teacher={teacher} accounts={data.accounts} reload={reload} />
+
       <section className="panel">
         <h2>{t(TEXT.details)}</h2>
         <TeacherForm teacher={teacher} submit={TEXT.save} onSend={(values) => call(`/manage/teachers/${teacher.id}`, values).then(reload)} />
@@ -449,6 +451,8 @@ function CourseEditor({ course, teacher, data, reload }) {
         </details>
       </section>
 
+      <CourseStudy slug={course.slug} />
+
       <section className="panel">
         <h2>{t(TEXT.course)}</h2>
         <CourseForm
@@ -469,7 +473,6 @@ function LessonForm({ lesson, position, submit, onSend }) {
       <Words name="title" label={TEXT.title} from={from} max={160} required />
       <NumberField name="position" label={TEXT.order} value={lesson?.position ?? position} max={999} required />
       <NumberField name="minutes" label={TEXT.minutes} value={lesson?.minutes} max={600} />
-      <NumberField name="page" label={TEXT.page} value={lesson?.book_page} max={5000} />
       <Check name="free" label={TEXT.free} checked={lesson?.is_free} />
       {!lesson?.submission_id && (
         <Field label={TEXT.link}>

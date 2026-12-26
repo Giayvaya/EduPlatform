@@ -19,7 +19,7 @@ export const STATUS = {
 export const KINDS = [
   { id: 'summary', name: L('အနှစ်ချုပ်', 'Summary', '핵심 요약') },
   { id: 'handout', name: L('သင်ခန်းစာ စာရွက်', 'Handout', '강의 자료') },
-  { id: 'workbook', name: L('လေ့ကျင့်ခန်းစာအုပ်', 'Workbook', '교재') },
+  { id: 'workbook', name: L('လေ့ကျင့်ခန်းစာအုပ်', 'Workbook', '연습문제') },
   { id: 'quiz', name: L('ဉာဏ်စမ်း', 'Quiz', '퀴즈') },
 ]
 

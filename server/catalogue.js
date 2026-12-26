@@ -44,6 +44,10 @@ export const HAS_VIDEO = '(l.video_file_id IS NOT NULL OR l.video_embed IS NOT N
 /** On the site for everyone. Used with the names c (courses) and t (teachers). */
 export const ON_SALE = '(c.live AND coalesce(t.live, false))'
 
+/** The course has an approved handout or workbook, so a textbook can be made. */
+export const HAS_BOOK_PARTS = `EXISTS (SELECT 1 FROM lessons l JOIN materials m ON m.submission_id = l.submission_id
+  WHERE l.course_slug = c.slug AND l.live AND m.status = 'approved' AND m.kind IN ('handout', 'workbook'))`
+
 /** This person bought the course and the period has not ended. The arguments are SQL. */
 export const HAS_COURSE = (course, user) =>
   `EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = ${course} AND e.user_id = ${user} AND (e.ends_at IS NULL OR e.ends_at > now()))`
@@ -85,7 +89,7 @@ const showCourse = (row) => ({
 
 /** Teachers, curriculum and courses: what visitors see, and what staff change. */
 export function createCatalogue({ db, audit }) {
-  const TEACHER = 'id, slug, exam, name_my, name_en, name_ko, headline_my, headline_en, headline_ko, about_my, about_en, about_ko, photo IS NOT NULL AS has_photo, sample, live, position, updated_at'
+  const TEACHER = 'id, slug, exam, name_my, name_en, name_ko, headline_my, headline_en, headline_ko, about_my, about_en, about_ko, photo IS NOT NULL AS has_photo, sample, live, position, updated_at, user_id, can_answer'
 
   // ------------------------------------------------------------- visitors
 
@@ -148,7 +152,7 @@ export function createCatalogue({ db, audit }) {
     )
     // Someone who has the course keeps it when it is no longer sold.
     if (!course || !(course.on_sale || course.owned || isStaff(user))) throw missing()
-    const [lessons, stages, [teacher]] = await Promise.all([
+    const [lessons, stages, [teacher], [extra]] = await Promise.all([
       db.query(
         `SELECT l.id, l.title, l.title_my, l.title_ko, l.minutes, l.book_page, l.is_free, ${HAS_VIDEO} AS ready,
                 coalesce(p.done, false) AS done, coalesce(p.seconds, 0) AS seconds, p.updated_at
@@ -158,6 +162,11 @@ export function createCatalogue({ db, audit }) {
       ),
       db.query('SELECT * FROM stages WHERE teacher_id = $1 ORDER BY position, name_en', [course.teacher_id]),
       db.query(`SELECT ${TEACHER} FROM teachers WHERE id = $1`, [course.teacher_id]),
+      db.query(
+        `SELECT EXISTS (SELECT 1 FROM course_books WHERE course_slug = $1) AS book,
+                (SELECT json_build_object('questions', jsonb_array_length(content->'questions'), 'minutes', minutes) FROM exams WHERE course_slug = $1 AND live) AS exam`,
+        [course.slug],
+      ),
     ])
     return {
       course: { ...showCourse(course), audience: words(course, 'audience'), goals: words(course, 'goals'), lang: course.lang },
@@ -173,6 +182,8 @@ export function createCatalogue({ db, audit }) {
         open: row.is_free || course.owned || isStaff(user),
         done: row.done,
       })),
+      book: extra.book,
+      exam: extra.exam,
       owned: course.owned,
       // Bought before, and the period is over.
       ended: course.had && !course.owned,
@@ -185,17 +196,49 @@ export function createCatalogue({ db, audit }) {
   // ---------------------------------------------------------------- staff
 
   async function manage() {
-    const [teachers, stages, courses, lessons] = await Promise.all([
+    const [teachers, stages, courses, lessons, accounts] = await Promise.all([
       db.query(`SELECT ${TEACHER} FROM teachers ORDER BY position, created_at`),
       db.query('SELECT * FROM stages ORDER BY position, name_en'),
       db.query('SELECT * FROM courses ORDER BY position, slug'),
       db.query(
-        `SELECT id, course_slug, submission_id, title, title_my, title_ko, position, is_free, live, minutes, book_page, video_embed, sample_video
+        `SELECT id, course_slug, submission_id, title, title_my, title_ko, position, is_free, live, minutes, video_embed, sample_video
          FROM lessons ORDER BY position, published_at, id`,
       ),
+      db.query(`SELECT id, display_name AS name, phone FROM users WHERE role = 'instructor' AND active ORDER BY display_name`),
     ])
-    return { teachers: teachers.map((row) => ({ ...row, photo: showTeacher(row).photo })), stages, courses, lessons }
+    return { teachers: teachers.map((row) => ({ ...row, photo: showTeacher(row).photo })), stages, courses, lessons, accounts }
   }
+
+  /** The test and the textbook of one course. */
+  async function courseStudy({ params }) {
+    const [course] = await db.query(
+      `SELECT x.content, x.minutes, x.pass_percent, x.live, b.made_at, b.bytes, ${HAS_BOOK_PARTS} AS can_make,
+              EXISTS (SELECT 1 FROM lessons l JOIN materials m ON m.submission_id = l.submission_id WHERE l.course_slug = c.slug
+                AND m.status = 'approved' AND m.kind IN ('handout', 'workbook') AND m.reviewed_at > b.made_at) AS old
+       FROM courses c LEFT JOIN exams x ON x.course_slug = c.slug LEFT JOIN course_books b ON b.course_slug = c.slug WHERE c.slug = $1`,
+      [params[0]],
+    )
+    if (!course) throw missing()
+    return {
+      exam: course.content && { content: course.content, minutes: course.minutes, passPercent: course.pass_percent, live: course.live },
+      book: course.made_at && { madeAt: course.made_at, bytes: Number(course.bytes), old: course.old },
+      canMakeBook: course.can_make,
+    }
+  }
+
+  /** Staff let this teacher answer questions, after a contract. The teacher then uses the account chosen here. */
+  const setAnswering = ({ user, params, body }) =>
+    db.tx(async (tx) => {
+      const chosen = need.text(body, 'userId', 36, { optional: true })
+      const [account] = chosen ? await tx.query(`SELECT id FROM users WHERE id::text = $1 AND role = 'instructor'`, [chosen]) : []
+      if (chosen && !account) throw new Problem(400, 'field_missing', { field: 'userId' })
+      const [used] = account ? await tx.query('SELECT 1 FROM teachers WHERE user_id = $1 AND id <> $2', [account.id, params[0]]) : []
+      if (used) throw new Problem(409, 'account_used')
+      const canAnswer = Boolean(account) && body.canAnswer === true
+      await update(tx, 'teachers', 'id', params[0], { user_id: account?.id ?? null, can_answer: canAnswer })
+      await audit(tx, user, 'teacher_answering', params[0], { account: account?.id ?? null, canAnswer })
+      return {}
+    })
 
   const courseNames = async () => ({ courses: await db.query('SELECT slug, title_my, title_en, title_ko, live FROM courses ORDER BY live DESC, slug') })
 
@@ -345,7 +388,6 @@ export function createCatalogue({ db, audit }) {
       title_my,
       title_ko,
       minutes: need.whole(body, 'minutes', 600),
-      book_page: need.whole(body, 'page', 5000),
       is_free: body.isFree === true,
       position: position(body),
     }
@@ -422,11 +464,13 @@ export function createCatalogue({ db, audit }) {
     ['POST', '/manage/teachers', staff, addTeacher],
     ['POST', `/manage/teachers/${id}`, staff, saveTeacher],
     ['POST', `/manage/teachers/${id}/photo`, staff, savePhoto],
+    ['POST', `/manage/teachers/${id}/answering`, staff, setAnswering],
     ['POST', '/manage/stages', staff, addStage],
     ['POST', `/manage/stages/${id}`, staff, saveStage],
     ['POST', `/manage/stages/${id}/remove`, staff, removeStage],
     ['POST', '/manage/courses', staff, addCourse],
     ['POST', `/manage/courses/${slug}`, staff, saveCourse],
+    ['GET', `/manage/courses/${slug}/study`, staff, courseStudy],
     ['POST', '/manage/lessons', staff, addLesson],
     ['POST', `/manage/lessons/${id}`, staff, saveLesson],
     ['POST', `/manage/lessons/${id}/work`, staff, startWork],

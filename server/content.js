@@ -1,5 +1,5 @@
 /**
- * The shape of the four materials. The same schema is sent to the AI and used
+ * The shape of the four materials and of the course test. The same schema is sent to the AI and used
  * to check what comes back, and what staff type by hand.
  */
 const text = (description) => ({ type: 'string', description })
@@ -67,6 +67,19 @@ export const SCHEMAS = {
     ),
     reviewNotes,
   }),
+  // Staff write the test. The AI is never asked for it.
+  exam: object({
+    title: text('Short title'),
+    questions: list(
+      object({
+        question: text('The question'),
+        options: list(text('One option'), 'Exactly four different options'),
+        answer: { type: 'integer', description: 'Position of the only correct option, counted from 0' },
+        explanation: text('Why it is correct'),
+      }),
+      '5 to 50 questions',
+    ),
+  }),
 }
 
 // Text that may be left empty: staff may have no transcript quotation for a question they wrote.
@@ -103,6 +116,7 @@ const COUNTS = {
   handout: ['sections', 1, 30],
   workbook: ['units', 1, 30],
   quiz: ['questions', 5, 10],
+  exam: ['questions', 5, 50],
 }
 
 /** Returns a list of problems. An empty list means the content can be stored. */
@@ -113,7 +127,7 @@ export function contentProblems(kind, content) {
   const [field, min, max] = COUNTS[kind]
   const count = content[field].length
   if (count < min || count > max) problems.push(`${field}: ${min}–${max} needed, found ${count}`)
-  if (kind === 'quiz') {
+  if (kind === 'quiz' || kind === 'exam') {
     content.questions.forEach((item, i) => {
       const options = new Set(item.options.map((option) => option.trim()))
       if (item.options.length !== 4 || options.size !== 4) {
@@ -137,10 +151,10 @@ export function evidenceWarnings(kind, content, transcript) {
   })
 }
 
-/** What a student may receive: no reviewer notes, and no quiz answers. */
+/** What a student may receive: no reviewer notes, and no answers. */
 export function forStudent(kind, content) {
   const { reviewNotes: _notes, ...rest } = content
-  if (kind !== 'quiz') return rest
+  if (kind !== 'quiz' && kind !== 'exam') return rest
   return {
     ...rest,
     questions: rest.questions.map(({ question, options }) => ({ question, options })),
