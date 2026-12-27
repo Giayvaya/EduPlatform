@@ -8,6 +8,8 @@ import CoursesPage from './pages/CoursesPage'
 import DashboardPage from './pages/DashboardPage'
 import ClassroomPage from './pages/ClassroomPage'
 import QuizzesPage from './pages/QuizzesPage'
+import CheckoutPage from './pages/CheckoutPage'
+import PaymentConfirmationPage from './pages/PaymentConfirmationPage'
 import TeacherPage from './pages/TeacherPage'
 import StudyPages, { isStudyPage } from './study'
 import { useSession } from './lib/account'
@@ -83,6 +85,23 @@ function parseRouteFromHash() {
       }
     }
     return { page: 'quizzes', mode: 'instructions', quizId, attemptId: null }
+  }
+
+  if (hash.startsWith('#/checkout')) {
+    const parts = hash
+      .replace(/^#\/checkout\/?/, '')
+      .split(/[/?]/)
+      .filter(Boolean)
+    if (parts[0] === 'receipt') {
+      return {
+        page: 'receipt',
+        transactionId: parts[1] ? decode(parts[1]) : '',
+      }
+    }
+    return {
+      page: 'checkout',
+      courseSlug: parts[0] ? decode(parts[0]) : '',
+    }
   }
 
   const name = hash.replace(/^#\/?/, '').split(/[/?]/)[0]
@@ -210,6 +229,8 @@ export default function App() {
         onGoToCourses={() => handleNavigate('courses')}
       />
     ),
+    checkout: () => <CheckoutPage key={route.courseSlug} courseSlug={route.courseSlug} />,
+    receipt: () => <PaymentConfirmationPage transactionId={route.transactionId} />,
     study: () => <StudyPages />,
   }
 

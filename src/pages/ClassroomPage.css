@@ -186,6 +186,49 @@
   gap: 12px;
 }
 
+.classroom-locked-card {
+  background-color: var(--cls-white);
+  border: 1px solid var(--cls-border);
+  border-radius: var(--radius-md);
+  padding: 40px 28px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 22px;
+}
+
+.classroom-locked-card__tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--cls-navy);
+  background-color: var(--color-gold-soft);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.classroom-locked-card h2 {
+  font-family: var(--font-serif);
+  font-size: 1.4rem;
+  color: var(--cls-navy);
+  margin-bottom: 10px;
+}
+
+.classroom-locked-card p {
+  font-size: 0.93rem;
+  color: var(--color-text-muted);
+  max-width: 520px;
+  margin: 0 auto 22px;
+  line-height: 1.6;
+}
+
+.classroom-locked-card__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 @media (max-width: 1040px) {
   .classroom-grid {
     grid-template-columns: 1fr;

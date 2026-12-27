@@ -3,9 +3,11 @@ import CourseCards from '../components/dashboard/CourseCards'
 import CourseRoom, { RoomLessons, RoomPanel, RoomRow } from '../components/dashboard/CourseRoom'
 import DashboardFrame from '../components/dashboard/DashboardFrame'
 import QuestionBoard from '../components/dashboard/QuestionBoard'
-import { BookOpenIcon, QuizIcon } from '../components/dashboard/DashboardIcons'
+import { BookOpenIcon, QuizIcon, ReceiptIcon } from '../components/dashboard/DashboardIcons'
 import { InfoIcon } from '../components/Icons'
+import { categoryOf } from '../data/catalogue'
 import { clearLessonNotes, getClassroomCourseById, getFlatLessons, loadLessonNotes } from '../data/classroomData'
+import { findCourse } from '../data/courses'
 import {
   DASHBOARD_STORAGE_KEYS,
   DEMO_QUESTIONS,
@@ -19,6 +21,7 @@ import {
 import { DEMO_QUIZZES, INITIAL_DEMO_ATTEMPTS, clearQuizDrafts, loadQuizAttempts, saveQuizAttempts } from '../data/quizzesData'
 import { L, fill, useLang } from '../lib/lang'
 import { useSession } from '../lib/account'
+import { clearDemoPurchases, formatMmk, loadSuccessfulPurchases } from '../lib/payment'
 import { useRoute } from '../lib/route'
 
 const TEXT = {
@@ -39,9 +42,9 @@ const TEXT = {
   notes: L('လေ့လာမှု မှတ်စုများ', 'Study notes', '공부 노트'),
   reset: L('နမူနာကို မူလအတိုင်း ပြန်ထားရန်', 'Reset demo data', '예시 데이터 초기화'),
   resetBody: L(
-    'သင်ခန်းစာ၊ အစီအစဉ်၊ ဉာဏ်စမ်းမှတ်တမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို မူလနမူနာအတိုင်း ပြန်ထားပါမယ်။ ကိုယ်တိုင်ရေးထားတာတွေ ပျက်သွားပါမယ်။',
-    'This puts lessons, tasks, quiz history, notes and questions back to the sample data. What you wrote yourself is deleted.',
-    '강의, 할 일, 퀴즈 기록, 노트, 질문을 처음 예시로 되돌립니다. 직접 쓴 내용은 지워집니다.',
+    'သင်ခန်းစာ၊ အစီအစဉ်၊ ဉာဏ်စမ်းမှတ်တမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို မူလနမူနာအတိုင်း ပြန်ထားပါမယ်။ ကိုယ်တိုင်ရေးထားတာတွေနဲ့ စမ်းသပ်ဝယ်ထားတဲ့ သင်တန်းတွေ ပျက်သွားပါမယ်။',
+    'This puts lessons, tasks, quiz history, notes and questions back to the sample data. What you wrote yourself and your demo purchases are deleted.',
+    '강의, 할 일, 퀴즈 기록, 노트, 질문을 처음 예시로 되돌립니다. 직접 쓴 내용과 예시로 구매한 강좌는 지워집니다.',
   ),
   resetButton: L('ပြန်ထားရန်', 'Reset', '초기화'),
   wasReset: L(
@@ -50,6 +53,12 @@ const TEXT = {
     '강의, 할 일, 퀴즈 기록, 노트, 질문을 처음 예시로 되돌렸습니다.',
   ),
   last: L('နောက်ဆုံး ကြည့်ခဲ့တာ - {day}', 'Last opened: {day}', '최근 학습: {day}'),
+  bought: L('{day} မှာ စမ်းဝယ်ထားတာ', 'Demo purchase: {day}', '예시 구매: {day}'),
+  history: L('ဝယ်ယူမှု မှတ်တမ်း', 'Purchase history', '결제 내역'),
+  noHistory: L('စမ်းဝယ်ထားတဲ့ သင်တန်း မရှိသေးပါဘူး။', 'You have not made a demo purchase yet.', '아직 예시로 구매한 강좌가 없습니다.'),
+  plans: L('စီစဉ်ထားတဲ့ သင်တန်းတွေ ကြည့်ရန်', 'See the planned courses', '개설 예정 강좌 보기'),
+  receipt: L('ပြေစာ', 'Receipt', '영수증'),
+  noQuizzes: L('ဒီသင်တန်းအတွက် ဉာဏ်စမ်း မရှိသေးပါဘူး။', 'There are no quizzes for this course yet.', '이 강좌에는 아직 퀴즈가 없습니다.'),
   sample: L('နမူနာဆရာ - {name}', 'Sample teacher: {name}', '예시 선생님: {name}'),
   minutes: L('{count} မိနစ်', '{count} min', '{count}분'),
   quizzes: L('ဉာဏ်စမ်းနဲ့ စာမေးပွဲ', 'Quizzes and tests', '퀴즈와 시험'),
@@ -86,6 +95,14 @@ const HEADINGS = {
       '이번 주 할 일과 공부 시간을 확인하세요.',
     ),
   },
+  purchases: {
+    title: TEXT.history,
+    intro: L(
+      'စမ်းဝယ်ထားတဲ့ သင်တန်းတွေနဲ့ ပြေစာတွေကို ကြည့်ပါ။ တကယ့်ငွေ မပေးရပါဘူး။',
+      'See your demo purchases and their receipts. No real money was charged.',
+      '예시로 구매한 강좌와 영수증을 확인하세요. 실제로 결제된 돈은 없습니다.',
+    ),
+  },
   settings: {
     title: L('ဆက်တင်များ', 'Settings', '설정'),
     intro: L(
@@ -104,6 +121,11 @@ const COURSES = ENROLLED_COURSES.map((course) => ({
   ...course,
   lessons: [...course.lessons, ...getFlatLessons(getClassroomCourseById(course.id)).slice(course.lessons.length)],
 }))
+/** A planned course bought with the demo payment, in the same form as the sample courses. */
+const boughtCourse = ({ courseId, purchaseDate }) => {
+  const plan = findCourse(courseId)
+  return plan && { id: plan.slug, code: plan.code, title: plan.title, category: categoryOf(plan.exam), bought: purchaseDate, lessons: getFlatLessons(getClassroomCourseById(plan.slug)) }
+}
 const isQuestion = (item) => typeof item?.id === 'string' && typeof item.text === 'string' && !Number.isNaN(Date.parse(item.at))
 const DEFAULT_LESSONS = defaultIds(ENROLLED_COURSES.flatMap((course) => course.lessons))
 const DEFAULT_SESSIONS = defaultIds(UPCOMING_SCHEDULE)
@@ -144,14 +166,16 @@ function useStoredIds(storageKey, fallback) {
 
 /** The demo dashboard: #/dashboard has the courses, #/dashboard/course/<course>/<part> is inside one. */
 export default function DashboardPage() {
-  const { t, n } = useLang()
+  const { lang, t, n, date } = useLang()
   // The open part is in the address, so the back button and links work.
   const { id, rest } = useRoute()
   const { payments } = useSession()
   const [lessonIds, , resetLessons] = useStoredIds(DASHBOARD_STORAGE_KEYS.COMPLETED_LESSONS, DEFAULT_LESSONS)
   const [sessionIds, toggleSession, resetSessions] = useStoredIds(DASHBOARD_STORAGE_KEYS.COMPLETED_SESSIONS, DEFAULT_SESSIONS)
   const [asked, setAsked] = useStoredList(DASHBOARD_STORAGE_KEYS.QUESTIONS, NONE, isQuestion)
+  const [purchases, setPurchases] = useState(loadSuccessfulPurchases)
   const [wasReset, setWasReset] = useState(false)
+  const courses = [...COURSES, ...purchases.map(boughtCourse).filter(Boolean)]
 
   const reset = () => {
     resetLessons()
@@ -159,6 +183,8 @@ export default function DashboardPage() {
     saveQuizAttempts(INITIAL_DEMO_ATTEMPTS)
     clearQuizDrafts()
     clearLessonNotes()
+    clearDemoPurchases()
+    setPurchases(NONE)
     setAsked(NONE)
     setWasReset(true)
   }
@@ -177,7 +203,7 @@ export default function DashboardPage() {
     </div>
   )
 
-  const open = id === 'course' && COURSES.find((course) => course.id === rest[0])
+  const open = id === 'course' && courses.find((course) => course.id === rest[0])
   if (open) return <DemoRoom course={open} part={rest[1]} lessonIds={lessonIds} notice={notice} asked={asked} setAsked={setAsked} />
 
   const tasksPanel = (
@@ -249,12 +275,30 @@ export default function DashboardPage() {
     </section>
   )
 
-  const cards = COURSES.map((course) => ({
+  const purchasesPanel = (
+    <RoomPanel title={TEXT.history} empty={purchases.length === 0 && TEXT.noHistory} icon={ReceiptIcon} action={{ href: '#/plans', label: TEXT.plans }}>
+      <ul>
+        {purchases.map((row) => (
+          <RoomRow
+            key={row.transactionId}
+            mark={<ReceiptIcon />}
+            title={t(findCourse(row.courseId)?.title ?? row.courseName)}
+            href={`#/checkout/receipt/${encodeURIComponent(row.transactionId)}`}
+            facts={[date(row.purchaseDate), row.paymentMethodName]}
+            state={formatMmk(row.demoPrice, lang)}
+            action={t(TEXT.receipt)}
+          />
+        ))}
+      </ul>
+    </RoomPanel>
+  )
+
+  const cards = courses.map((course) => ({
     id: course.id,
     href: `#/dashboard/course/${course.id}`,
     category: course.category,
     title: course.title,
-    facts: [course.code, fill(t(TEXT.last), { day: t(course.lastAccessed) })],
+    facts: [course.code, course.bought ? fill(t(TEXT.bought), { day: date(course.bought) }) : fill(t(TEXT.last), { day: t(course.lastAccessed) })],
     next: course.lessons.find((lesson) => !lessonIds.includes(lesson.id))?.title,
     done: course.lessons.filter((lesson) => lessonIds.includes(lesson.id)).length,
     total: course.lessons.length,
@@ -267,6 +311,7 @@ export default function DashboardPage() {
         {timePanel}
       </div>
     ),
+    purchases: purchasesPanel,
     settings: settingsPanel,
   }
   const tab = Object.hasOwn(views, id ?? '') ? id : 'courses'
@@ -309,7 +354,7 @@ function DemoRoom({ course, part, lessonIds, notice, asked, setAsked }) {
   const views = {
     lessons: () => <RoomLessons lessons={lessons} next={next && { ...next, note: next.facts[0], started: next !== lessons[0] }} />,
     quizzes: () => (
-      <RoomPanel title={TEXT.quizzes}>
+      <RoomPanel title={TEXT.quizzes} empty={quizzes.length === 0 && TEXT.noQuizzes} icon={QuizIcon}>
         <ul>
           {quizzes.map((quiz) => {
             const own = attempts.filter((attempt) => attempt.quizId === quiz.id)
@@ -396,7 +441,7 @@ function DemoRoom({ course, part, lessonIds, notice, asked, setAsked }) {
       id={course.id}
       part={part}
       title={t(course.title)}
-      intro={[course.code, fill(t(TEXT.sample), { name: course.instructor })].join(' · ')}
+      intro={[course.code, course.bought ? fill(t(TEXT.bought), { day: date(course.bought) }) : fill(t(TEXT.sample), { name: course.instructor })].join(' · ')}
       progress={{ done: lessons.filter((lesson) => lesson.done).length, total: lessons.length }}
       notice={notice}
       views={views}
