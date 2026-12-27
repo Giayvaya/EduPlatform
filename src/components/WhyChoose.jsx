@@ -12,22 +12,22 @@ const TEXT = {
     '알기 쉽고 깊이 있게, 성장이 눈에 보이도록',
   ),
   subtitle: L(
-    'ဘာသာရပ်အသစ် စလေ့လာတာဖြစ်ဖြစ်၊ ကျောင်းသားတွေကို စာသင်ပေးတာဖြစ်ဖြစ် MiriStudy မှာ အေးအေးဆေးဆေး လုပ်နိုင်ပါတယ်။',
-    'Whether you are mastering a new discipline or teaching a cohort of students, MiriStudy provides a calm, dependable learning workspace.',
-    '새로운 분야를 배우든 학생들을 가르치든, MiriStudy에서 차분하고 안정적으로 공부할 수 있습니다.',
+    'ကိုရီးယားစာ၊ IELTS၊ GED နဲ့ IGCSE ကို ကိုယ်ရွေးထားတဲ့ ဆရာနဲ့ အဆင့်လိုက် လေ့လာနိုင်ပါတယ်။',
+    'Study Korean, IELTS, GED or IGCSE step by step, with a teacher you choose.',
+    '한국어, IELTS, GED, IGCSE를 내가 고른 선생님과 단계별로 공부합니다.',
   ),
   ready: L(
-    'MiriStudy မှာ စလေ့လာဖို့ ဒါမှမဟုတ် စာသင်ပေးဖို့ အဆင်သင့်ဖြစ်ပြီလား။',
-    'Ready to begin learning or teaching on MiriStudy?',
-    'MiriStudy에서 배우거나 가르칠 준비가 되셨나요?',
+    'MiriStudy မှာ စလေ့လာဖို့ အဆင်သင့်ဖြစ်ပြီလား။',
+    'Ready to begin learning on MiriStudy?',
+    'MiriStudy에서 공부를 시작할 준비가 되셨나요?',
   ),
   readyBody: L(
-    'သင်တန်းတက်ဖို့ ကျောင်းသားအကောင့်ကို အခမဲ့ ဖွင့်နိုင်ပါတယ်။ ဆရာအဖြစ် လျှောက်ထားပြီး ကိုယ့်သင်တန်းကိုလည်း တင်နိုင်ပါတယ်။',
-    'Create a free student account to enroll in courses, or apply as an educator to publish your curriculum.',
-    '무료 학생 계정으로 강좌를 신청하거나, 강사로 지원해 나만의 강좌를 열어 보세요.',
+    'သင်တန်းတွေကို ကြည့်ပြီး ကိုယ်နဲ့ကိုက်တဲ့ ဆရာကို ရွေးပါ။ အခမဲ့သင်ခန်းစာကိုတော့ အကောင့်မလိုဘဲ စမ်းကြည့်နိုင်ပါတယ်။',
+    'Look through the courses and choose your teacher. The free lesson needs no account.',
+    '강좌를 살펴보고 선생님을 골라 보세요. 무료 강의는 가입 없이 볼 수 있습니다.',
   ),
   start: L('စလေ့လာမယ်', 'Start Learning', '공부 시작하기'),
-  teach: L('ဆရာအဖြစ် လျှောက်မယ်', 'Become an Instructor', '강사로 지원하기'),
+  free: L('အခမဲ့သင်ခန်းစာ', 'Free Lesson', '무료 강의'),
 }
 
 export default function WhyChoose() {
@@ -54,7 +54,7 @@ export default function WhyChoose() {
           ))}
         </div>
 
-        {/* Academic Callout Banner for Students & Teachers */}
+        {/* Ways to begin */}
         <div className="why-choose__banner">
           <div className="why-choose__banner-text">
             <h3 className="why-choose__banner-title">{t(TEXT.ready)}</h3>
@@ -65,8 +65,8 @@ export default function WhyChoose() {
               {t(TEXT.start)}
               <ArrowRightIcon size={16} />
             </a>
-            <a href="#/apply" className="btn btn-secondary">
-              {t(TEXT.teach)}
+            <a href="#/free" className="btn btn-secondary">
+              {t(TEXT.free)}
             </a>
           </div>
         </div>

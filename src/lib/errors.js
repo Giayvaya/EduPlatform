@@ -1,7 +1,7 @@
 import { L } from './lang'
 
 /** Messages for the error codes the server sends. Each says what to do next. */
-export const ERRORS = {
+const ERRORS = {
   offline: L('ချိတ်ဆက်လို့ မရပါဘူး။ အင်တာနက်ကို စစ်ပြီး ထပ်ကြိုးစားကြည့်ပါ။', 'Could not connect. Check your internet and try again.', '연결할 수 없습니다. 인터넷을 확인하고 다시 시도하세요.'),
   server_error: L('MiriStudy ဘက်က တစ်ခုခု မှားသွားပါတယ်။ ခဏနေမှ ထပ်ကြိုးစားကြည့်ပါ။', 'Something went wrong on our side. Try again in a moment.', '서버에 문제가 생겼습니다. 잠시 후 다시 시도하세요.'),
   not_open: L('အကောင့်စနစ် မဖွင့်သေးပါဘူး။', 'Accounts are not open yet.', '계정 기능을 아직 열지 않았습니다.'),

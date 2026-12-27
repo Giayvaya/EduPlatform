@@ -1,9 +1,8 @@
 /** Every allowed move of a lesson. Anything not listed here is refused. */
-export const MOVES = {
-  submitted: ['in_production', 'changes_requested'],
-  changes_requested: ['submitted'],
-  in_production: ['ready', 'changes_requested'],
-  ready: ['published', 'in_production', 'changes_requested'],
+const MOVES = {
+  submitted: ['in_production'],
+  in_production: ['ready'],
+  ready: ['published', 'in_production'],
   published: ['unpublished'],
   unpublished: ['published', 'in_production'],
 }

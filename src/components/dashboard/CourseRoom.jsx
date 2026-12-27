@@ -132,6 +132,8 @@ export function RoomPanel({ title, empty, icon: EmptyIcon = NotesIcon, action, c
 
 /** One line. With `href` the whole line is the link, and `download` names the file it saves. `action` says what the link does. `look` colours the mark: 'done' or 'next'. */
 export function RoomRow({ mark, look, title, href, download, facts = [], state, tone, action, end }) {
+  // A file from the server opens beside the page, so an error there does not take the page away.
+  const beside = href?.startsWith?.('/api/') && { target: '_blank', rel: 'noreferrer' }
   return (
     <li className="room-row">
       {mark && (
@@ -140,7 +142,7 @@ export function RoomRow({ mark, look, title, href, download, facts = [], state, 
         </span>
       )}
       <div className="room-row__text">
-        <p>{href ? <a href={href} download={download} aria-label={action && `${action}: ${title}`}>{title}</a> : title}</p>
+        <p>{href ? <a href={href} download={download} {...beside} aria-label={action && `${action}: ${title}`}>{title}</a> : title}</p>
         <p className="dashboard__code">{facts.filter(Boolean).join(' · ')}</p>
       </div>
       {state && <span className={`room-row__state ${tone ? `room-row__state--${tone}` : ''}`}>{state}</span>}

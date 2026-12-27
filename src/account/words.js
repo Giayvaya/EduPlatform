@@ -9,7 +9,6 @@ export const ROLES = {
 
 export const STATUS = {
   submitted: L('ရောက်ရှိပြီး', 'Received', '접수됨'),
-  changes_requested: L('ပြင်ဖို့ လိုပါတယ်', 'Changes needed', '수정 필요'),
   in_production: L('ပြုလုပ်နေဆဲ', 'In production', '제작 중'),
   ready: L('ထုတ်ဝေရန် အသင့်', 'Ready to publish', '공개 준비됨'),
   published: L('ထုတ်ဝေပြီး', 'Published', '공개 중'),

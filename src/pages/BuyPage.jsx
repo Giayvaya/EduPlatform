@@ -16,7 +16,7 @@ const TEXT = {
   teacher: L('ဆရာ', 'Teacher', '선생님'),
   size: L('သင်ခန်းစာ အရေအတွက်', 'Length', '분량'),
   period: L('ကြည့်လို့ရတဲ့ကာလ', 'Access', '수강 기간'),
-  fromToday: L('ဒီနေ့ကစပြီး {count} ရက်', '{count} days from today', '오늘부터 {count}일'),
+  fromToday: L('ဒီနေ့ကစပြီး {count} ရက်', '{count} {count|day|days} from today', '오늘부터 {count}일'),
   total: L('စုစုပေါင်း', 'Total', '결제 금액'),
   pay: L('ငွေပေးချေရန်', 'Pay', '결제하기'),
   wait: L('ခဏစောင့်ပါ…', 'Please wait…', '잠시만 기다리세요…'),

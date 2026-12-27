@@ -53,7 +53,7 @@ const TEXT = {
   sample: L('နမူနာဆရာ - {name}', 'Sample teacher: {name}', '예시 선생님: {name}'),
   minutes: L('{count} မိနစ်', '{count} min', '{count}분'),
   quizzes: L('ဉာဏ်စမ်းနဲ့ စာမေးပွဲ', 'Quizzes and tests', '퀴즈와 시험'),
-  questions: L('မေးခွန်း {count} ခု', '{count} questions', '문제 {count}개'),
+  questions: L('မေးခွန်း {count} ခု', '{count} {count|question|questions}', '문제 {count}개'),
   best: L('အကောင်းဆုံး {score}%', 'Best {score}%', '최고 {score}%'),
   untaken: L('မဖြေရသေးပါ', 'Not taken yet', '아직 안 풂'),
   take: L('ဖြေရန်', 'Take', '풀기'),

@@ -1,13 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import CourseCard from '../components/CourseCard'
 import CourseFilters from '../components/CourseFilters'
 import Fill from '../components/Fill'
 import { InfoIcon } from '../components/Icons'
 import TeacherRow from '../components/TeacherRow'
 import { SHARED, categoryOf } from '../data/catalogue'
-import { DIFFICULTY_NAMES } from '../data/coursesData'
+import { DIFFICULTY_LEVELS, DIFFICULTY_NAMES } from '../data/coursesData'
 import { CATEGORY_NAMES } from '../data/dashboardData'
-import { findExam } from '../data/courses'
+import { EXAMS, findExam } from '../data/courses'
 import { useCourseList } from '../lib/courseList'
 import { errorText } from '../lib/errors'
 import { L, matches, useLang } from '../lib/lang'
@@ -45,13 +45,48 @@ const TEXT = {
   clear: L('ရွေးထားတာ အားလုံးဖျက်ရန်', 'Clear All Filters', '필터 모두 지우기'),
 }
 
-/** The address can choose a subject (?exam=ielts) or words to look for (?q=TOPIK). */
-export default function CoursesPage({ search }) {
+const LIST = /^#\/courses\/?(?=\?|$)/
+
+/** The address holds the filters: ?q=TOPIK&exam=ielts&level=beginner. So a link can choose them, and going back keeps them. */
+function readFilters() {
+  const query = new URLSearchParams(window.location.hash.split('?')[1])
+  return {
+    text: query.get('q') ?? '',
+    category: categoryOf(query.get('exam')) ?? '',
+    level: DIFFICULTY_LEVELS.find((level) => level.toLowerCase() === query.get('level')) ?? '',
+  }
+}
+
+function writeFilters({ text, category, level }) {
+  const query = new URLSearchParams()
+  if (text.trim()) query.set('q', text.trim())
+  if (category) query.set('exam', EXAMS.find((exam) => categoryOf(exam.id) === category).id)
+  if (level) query.set('level', level.toLowerCase())
+  const words = query.toString()
+  try {
+    window.history.replaceState(null, '', words ? `#/courses?${words}` : '#/courses')
+  } catch {
+    // Some browsers refuse many changes in a short time. The filters still work.
+  }
+}
+
+export default function CoursesPage() {
   const { t, n } = useLang()
-  const [searchQuery, setSearchQuery] = useState(() => new URLSearchParams(search).get('q') ?? '')
-  const [selectedCategory, setSelectedCategory] = useState(() => categoryOf(new URLSearchParams(search).get('exam')) ?? '')
-  const [selectedDifficulty, setSelectedDifficulty] = useState('')
+  const [filters, setFilters] = useState(readFilters)
+  const { text: searchQuery, category: selectedCategory, level: selectedDifficulty } = filters
   const { ready, courses, teachers, error } = useCourseList()
+  const change = (values) => {
+    const next = { ...filters, ...values }
+    setFilters(next)
+    writeFilters(next)
+  }
+
+  // A link to the list with other filters, or without any, while the list is open.
+  useEffect(() => {
+    const onHash = () => LIST.test(window.location.hash) && setFilters(readFilters())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   const totalCourses = courses.length
 
@@ -80,11 +115,7 @@ export default function CoursesPage({ search }) {
       (!selectedDifficulty && matches(searchQuery, teacher.name) && (!selectedCategory || categoryOf(teacher.exam) === selectedCategory)),
   )
 
-  const handleClearFilters = () => {
-    setSearchQuery('')
-    setSelectedCategory('')
-    setSelectedDifficulty('')
-  }
+  const handleClearFilters = () => change({ text: '', category: '', level: '' })
 
   return (
     <div className="courses-page">
@@ -123,9 +154,9 @@ export default function CoursesPage({ search }) {
             searchQuery={searchQuery}
             selectedCategory={selectedCategory}
             selectedDifficulty={selectedDifficulty}
-            onSearchChange={setSearchQuery}
-            onCategoryChange={setSelectedCategory}
-            onDifficultyChange={setSelectedDifficulty}
+            onSearchChange={(text) => change({ text })}
+            onCategoryChange={(category) => change({ category })}
+            onDifficultyChange={(level) => change({ level })}
             onClearFilters={handleClearFilters}
             hasActiveFilters={hasActiveFilters}
           />

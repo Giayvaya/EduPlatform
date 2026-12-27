@@ -12,7 +12,7 @@ const TEXT = {
     'Choose a subject to see its courses.',
     '과목을 누르면 그 과목의 강좌를 보여 드립니다.',
   ),
-  count: L('သင်တန်း {count} ခု', '{count} courses', '강좌 {count}개'),
+  count: L('သင်တန်း {count} ခု', '{count} {count|course|courses}', '강좌 {count}개'),
   see: L('သင်တန်းတွေ ကြည့်ရန်', 'See the courses', '강좌 보기'),
 }
 

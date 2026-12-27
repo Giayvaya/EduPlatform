@@ -325,3 +325,32 @@ test('register: it can be switched off, and links from staff still work', async 
     await closed.close()
   }
 })
+
+test('a number in a name is not looked for in every phone number', async () => {
+  const name = 'Zeya 7'
+  const hash = await hashPassword(makePassword())
+  const add = (named, phone) => app.db.query("INSERT INTO users (phone, display_name, role, password_hash) VALUES ($1, $2, 'student', $3)", [phone, named, hash])
+  await add(name, makePhone())
+  await add('Somebody', '+959777777777')
+  const { people } = (await admin.post('/people/search', { text: name })).data
+  assert.deepEqual(people.map((person) => person.name), [name])
+})
+
+test('recruitment: too many applications from one address are refused, but not for staff', async () => {
+  const open = await startTestApp({ recruiting: true })
+  try {
+    const apply = (who) => who.post('/applications', { name: 'A', phone: makePhone(), exam: 'korean', experience: 'x' })
+    const visitor = open.visitor()
+    for (let i = 0; i < 40; i++) assert.equal((await apply(visitor)).status, 200)
+    assert.equal((await apply(visitor)).code, 'too_many_attempts')
+    assert.equal((await apply(await open.admin())).status, 200)
+  } finally {
+    await open.close()
+  }
+})
+
+test('sign-in and register: something that is not text is refused, not a server error', async () => {
+  const odd = { toString: 1 }
+  assert.equal((await app.visitor().post('/login', { phone: odd, password: odd })).code, 'login_wrong')
+  assert.equal((await app.visitor().post('/register', { name: 'A', phone: odd, password: odd })).code, 'phone_wrong')
+})

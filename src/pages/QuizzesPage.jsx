@@ -26,7 +26,7 @@ const TEXT = {
   noAttempt: L('ဖြေထားတဲ့ မှတ်တမ်းကို ရှာမတွေ့ပါ', 'Quiz Attempt Not Found', '응시 기록을 찾을 수 없습니다'),
   noAttemptBody: L(
     'ဒီဘရောက်ဇာထဲမှာ အဲဒီမှတ်တမ်း မရှိပါ။ ဉာဏ်စမ်းစာမျက်နှာ ဒါမှမဟုတ် ဒက်ရှ်ဘုတ်ကို ပြန်သွားနိုင်ပါတယ်။',
-    'We couldn’t locate that attempt record in your local quiz history. You can return to the quiz instructions or your dashboard.',
+    'This browser has no record of that attempt. You can go back to the quiz or to your dashboard.',
     '이 브라우저에 그 응시 기록이 없습니다. 퀴즈 안내나 대시보드로 돌아갈 수 있습니다.',
   ),
   instructions: L('ဉာဏ်စမ်းအကြောင်း ကြည့်ရန်', 'View Quiz Instructions', '퀴즈 안내 보기'),
@@ -131,7 +131,7 @@ export default function QuizzesPage({
   }
 
   // Handle result view (including missing attemptId fallback)
-  if (mode === 'result' && activeQuiz) {
+  if (mode === 'result') {
     const matchedAttempt =
       attempts.find((a) => a.id === attemptId && a.quizId === activeQuiz.id) ||
       null
@@ -182,7 +182,7 @@ export default function QuizzesPage({
   }
 
   // Handle quiz taking view (prevent retaking single-attempt exam if already completed)
-  if (mode === 'take' && activeQuiz) {
+  if (mode === 'take') {
     const priorForQuiz = attempts.filter((a) => a.quizId === activeQuiz.id)
     if (!activeQuiz.allowRetake && priorForQuiz.length > 0) {
       return (

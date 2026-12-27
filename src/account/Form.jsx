@@ -123,13 +123,14 @@ export function Action({ label, onRun, plain = false }) {
   )
 }
 
-/** The one-time link, shown once. The server keeps only its hash. */
-export function InviteLink({ token }) {
+/** The one-time link for one person, shown once. The server keeps only its hash. */
+export function InviteLink({ name, token }) {
   const { t } = useLang()
   const [copied, setCopied] = useState(false)
   const link = `${window.location.origin}/#/join/${token}`
   return (
     <div className="invite-link" role="status">
+      <strong>{name}</strong>
       <p>{t(TEXT.link)}</p>
       <code>{link}</code>
       <button

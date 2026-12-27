@@ -11,7 +11,7 @@ import { L, fillText } from '../lib/lang.js'
 import { CATEGORY_NAMES, ENROLLED_COURSES } from './dashboardData.js'
 
 export const CLASSROOM_STORAGE_KEYS = {
-  // Shared with StudentDashboard so completing a lesson here updates the Dashboard too
+  // Shared with the dashboard, so completing a lesson here shows there too
   COMPLETED_LESSONS: 'eduplatform_demo_completed_lessons_v1',
   LESSON_NOTES: 'eduplatform_demo_lesson_notes_v1',
 }
@@ -31,7 +31,7 @@ const MATERIALS = [
     name: L('သင်ခန်းစာ ဆလိုက်', 'Lecture Presentation Slides', '강의 슬라이드'),
     fileName: 'lecture-slides-demo.html',
     fileType: L('ဆလိုက် (HTML)', 'Slides (HTML)', '슬라이드 (HTML)'),
-    fileSize: '1.3 KB',
+    fileSize: '1.5 KB',
   },
   {
     name: L('လေ့ကျင့်ခန်း စာရွက်', 'Guided Practice Worksheet', '연습 활동지'),
@@ -132,7 +132,7 @@ const BURMESE_NUMBERS = ['၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈',
 
 /**
  * Build a 3-chapter curriculum from an enrolled course's existing lessons
- * (preserving the exact lesson IDs used by StudentDashboard) plus additional
+ * (preserving the exact lesson IDs used by the dashboard) plus additional
  * structured chapters so every classroom feels complete and consistent.
  */
 function buildChaptersForEnrolledCourse(course, category) {
@@ -200,7 +200,6 @@ export function getFlatLessons(course) {
   return course.chapters.flatMap((chapter) =>
     chapter.lessons.map((lesson) => ({
       ...lesson,
-      chapterId: chapter.id,
       chapterTitle: chapter.title,
     })),
   )

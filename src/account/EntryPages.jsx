@@ -89,6 +89,7 @@ export function SignedIn({ user }) {
       <Form
         submit={TEXT.save}
         onSend={async (values, form) => {
+          setChanged(false)
           await call('/password', values)
           form.reset()
           setChanged(true)
@@ -227,13 +228,13 @@ export function ApplicationForm({ onDone }) {
 
 export function ApplyPage() {
   const { t } = useLang()
-  const { ready, recruiting } = useSession()
+  const { ready, recruiting, closed, error } = useSession()
   const [sent, setSent] = useState(false)
   return (
     <div className="wrap page account">
       <h1>{t(TEXT.apply)}</h1>
       <p className="lead">{t(TEXT.applyIntro)}</p>
-      {!ready || (!recruiting && <p className="empty">{t(TEXT.closed)}</p>)}
+      {ready && !recruiting && (error && !closed ? <ErrorNote error={error} /> : <p className="empty">{t(TEXT.closed)}</p>)}
       {recruiting && (sent ? <p className="empty" role="status">{t(TEXT.sent)}</p> : <ApplicationForm onDone={() => setSent(true)} />)}
     </div>
   )

@@ -6,7 +6,7 @@ import { L, fill, useLang } from '../lib/lang'
 import { findPaymentMethod } from '../lib/payment'
 import CataloguePanel from './CataloguePanel'
 import { ApplicationForm } from './EntryPages'
-import { Action, Field, Form, InviteLink, Loaded } from './Form'
+import { Action, ErrorNote, Field, Form, InviteLink, Loaded } from './Form'
 import { QuestionDesk } from './Questions'
 import { APPLICATION, ROLES, STATUS, courseTitle } from './words'
 
@@ -15,11 +15,6 @@ const TEXT = {
   course: L('သင်တန်း', 'Course', '강좌'),
   title: L('သင်ခန်းစာ ခေါင်းစဉ်', 'Lesson title', '강의 제목'),
   transcript: L('သင်ခန်းစာမှာ ပြောထားတဲ့ စာသား', 'What you say in the lesson', '강의에서 말한 내용'),
-  transcriptHint: L(
-    'စာသားအပြည့်အစုံ ဒါမှမဟုတ် အသေးစိတ်မှတ်စု ထည့်ပါ။ စာရွက်စာတမ်းနဲ့ ဉာဏ်စမ်းကို ဒီစာသားကနေ ပြုလုပ်ပါတယ်။',
-    'Paste the full script or detailed notes. The materials and quiz are made from this text.',
-    '전체 대본이나 자세한 메모를 넣으세요. 이 내용으로 자료와 퀴즈를 만듭니다.',
-  ),
   scriptHint: L(
     'စာရွက်စာတမ်းနဲ့ ဉာဏ်စမ်းကို AI နဲ့ ရေးမယ်ဆိုရင် လိုပါတယ်။ ကိုယ်တိုင်ရေးမယ်ဆိုရင် မလိုပါဘူး။',
     'Needed when AI writes the materials and quiz. Leave it empty if you write them by hand.',
@@ -53,6 +48,7 @@ const TEXT = {
   give: L('သင်တန်း ပေးရန်', 'Give a course', '강좌 주기'),
   period: L('ကြည့်လို့ရမယ့်ကာလ', 'Access period', '수강 기간'),
   ownPeriod: L('သင်တန်းရဲ့ ပုံမှန်ကာလ', "The course's own period", '강좌의 기본 기간'),
+  accessEnded: L('ကြည့်လို့ရတဲ့ရက် ကုန်သွားပါပြီ', 'Access has ended', '수강 기간 끝남'),
   endNow: L('အခုပဲ ရပ်ရန်', 'End it now', '지금 종료'),
   questions: L('မေးခွန်းများ', 'Questions', '질문'),
   openMaterials: L('စာရွက်စာတမ်း ဖွင့်ပေးရန်', 'Open the materials', '자료 열어 주기'),
@@ -65,13 +61,13 @@ const TEXT = {
 
 /** Every course in the database, hidden ones too. */
 function useCourseNames() {
-  const { data } = useApi('/course-names')
+  const { data, error } = useApi('/course-names')
   const courses = data?.courses ?? []
   const nameOf = (slug) => {
     const course = courses.find((item) => item.slug === slug)
     return course ? courseTitle(course) : slug
   }
-  return { courses, nameOf }
+  return { courses, nameOf, error }
 }
 
 function CourseSelect({ courses, ...props }) {
@@ -123,15 +119,14 @@ function LessonList() {
   )
 }
 
-/** `own`: a recording that the company bought, so its script is optional. */
-export function LessonFields({ title, transcript, videoLink, own = false }) {
+export function LessonFields({ title, transcript, videoLink }) {
   return (
     <>
       <Field label={TEXT.title}>
         <input name="title" required maxLength={160} defaultValue={title} />
       </Field>
-      <Field label={TEXT.transcript} hint={own ? TEXT.scriptHint : TEXT.transcriptHint}>
-        <textarea name="transcript" rows={12} required={!own} maxLength={200000} defaultValue={transcript} />
+      <Field label={TEXT.transcript} hint={TEXT.scriptHint}>
+        <textarea name="transcript" rows={12} maxLength={200000} defaultValue={transcript} />
       </Field>
       <Field label={TEXT.video}>
         <input name="videoLink" type="url" placeholder="https://" maxLength={500} defaultValue={videoLink} />
@@ -143,15 +138,14 @@ export function LessonFields({ title, transcript, videoLink, own = false }) {
 function Applications() {
   const { t } = useLang()
   const list = useApi('/applications')
-  const [token, setToken] = useState(null)
+  const [made, setMade] = useState(null) // The link of the person who was just approved.
   const review = (id, status) => async () => {
     const reply = await call(`/applications/${id}/review`, { status })
-    if (reply.invite) setToken(reply.invite.token)
+    if (reply.invite) setMade({ id, token: reply.invite.token })
     list.reload()
   }
   return (
     <>
-      {token && <InviteLink key={token} token={token} />}
       <Loaded from={list}>
         {({ applications }) =>
           applications.length === 0 ? (
@@ -172,6 +166,7 @@ function Applications() {
                         {t(TEXT.sample)}
                       </a>
                     )}
+                    {made?.id === item.id && <InviteLink name={item.name} token={made.token} />}
                   </div>
                   {['new', 'reviewing'].includes(item.status) && (
                     <div className="actions">
@@ -195,29 +190,30 @@ function Applications() {
 
 function People() {
   const { t, n } = useLang()
-  const { courses, nameOf } = useCourseNames()
+  const { courses, nameOf, error } = useCourseNames()
   const { user } = useSession()
   const list = useApi('/people')
   const [found, setFound] = useState(null) // { text, people } after a search
-  const [token, setToken] = useState(null)
+  const [made, setMade] = useState(null) // The newest link: { id, name, token }. A new person has no id yet.
   const [role, setRole] = useState('student')
   const roles = user.role === 'admin' ? ['student', 'instructor', 'staff'] : ['student', 'instructor']
   const manages = (person) => person.role !== 'admin' && (person.role !== 'staff' || user.role === 'admin')
-  const act = (url, body) => async () => {
-    const reply = await call(url, body)
-    if (reply.token) setToken(reply.token)
+  const act = (person, action, body) => async () => {
+    const reply = await call(`/people/${person.id}/${action}`, body)
+    if (reply.token) setMade({ id: person.id, name: person.name, token: reply.token })
     list.reload()
     if (found) await search(found.text)
   }
   const search = async (text) => setFound(text.trim() ? { text, ...(await call('/people/search', { text })) } : null)
   return (
     <>
+      <ErrorNote error={error} />
       <section className="panel">
         <h2>{t(TEXT.invite)}</h2>
         <Form
           submit={TEXT.makeLink}
           onSend={async (values, form) => {
-            setToken((await call('/people', values)).token)
+            setMade({ name: values.name, token: (await call('/people', values)).token })
             form.reset()
             setRole('student')
           }}
@@ -243,7 +239,7 @@ function People() {
             </Field>
           )}
         </Form>
-        {token && <InviteLink key={token} token={token} />}
+        {made && !made.id && <InviteLink key={made.token} name={made.name} token={made.token} />}
       </section>
       <Form className="form--inline" submit={TEXT.search} onSend={({ text }) => search(text)}>
         <input type="search" name="text" maxLength={80} autoComplete="off" aria-label={t(TEXT.searchBy)} placeholder={t(TEXT.searchBy)} />
@@ -261,39 +257,40 @@ function People() {
                 <div>
                   <strong>{person.name}</strong> <span className="status">{t(ROLES[person.role])}</span>{' '}
                   {!person.phone_confirmed && <span className="status">{t(TEXT.unchecked)}</span>}{' '}
-                  {!person.active && <span className="status status--changes_requested">{t(TEXT.disabled)}</span>}
+                  {!person.active && <span className="status status--off">{t(TEXT.disabled)}</span>}
                   {person.materials && <span className="status status--approved">{t(TEXT.hasMaterials)}</span>}
                   <p className="small">
                     {person.phone}
                   </p>
                   {person.courses.map(({ slug, endsAt }) => (
                     <p key={slug} className="small">
-                      {t(nameOf(slug))} · {timeLeft(endsAt, { t, n })}
+                      {t(nameOf(slug))} · {timeLeft(endsAt, { t, n }, TEXT.accessEnded)}
                     </p>
                   ))}
+                  {made?.id === person.id && <InviteLink key={made.token} name={person.name} token={made.token} />}
                 </div>
                 {manages(person) && (
                   <div className="actions">
-                    <Action plain label={TEXT.reset} onRun={act(`/people/${person.id}/reset`, {})} />
+                    <Action plain label={TEXT.reset} onRun={act(person, 'reset', {})} />
                     {user.role === 'admin' && (
                       <Action
                         plain
                         label={person.active ? TEXT.disable : TEXT.enable}
-                        onRun={act(`/people/${person.id}/active`, { active: !person.active })}
+                        onRun={act(person, 'active', { active: !person.active })}
                       />
                     )}
                     {person.role === 'instructor' && (
                       <Action
                         plain
                         label={person.materials ? TEXT.closeMaterials : TEXT.openMaterials}
-                        onRun={act(`/people/${person.id}/materials`, { allowed: !person.materials })}
+                        onRun={act(person, 'materials', { allowed: !person.materials })}
                       />
                     )}
                     {person.role === 'student' && (
                       <Form
                         className="form--inline"
                         submit={TEXT.give}
-                        onSend={(values) => act(`/people/${person.id}/courses`, values)()}
+                        onSend={(values) => act(person, 'courses', values)()}
                       >
                         <CourseSelect courses={courses} aria-label={t(TEXT.course)} />
                         <select name="period" aria-label={t(TEXT.period)}>
@@ -370,7 +367,7 @@ export function StaffPage({ route }) {
           </a>
         ))}
       </nav>
-      <View route={route} />
+      <View />
     </div>
   )
 }

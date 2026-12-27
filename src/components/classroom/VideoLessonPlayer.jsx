@@ -95,7 +95,6 @@ export default function VideoLessonPlayer({ lesson }) {
             onTimeUpdate={(event) => setCurrentTime(event.target.currentTime)}
             onLoadedMetadata={(event) => {
               setDuration(event.target.duration || 0)
-              setVideoError(false)
             }}
             onError={() => {
               setIsPlaying(false)

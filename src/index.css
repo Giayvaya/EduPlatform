@@ -20,7 +20,6 @@
   --color-gold-soft: #fdf0cf;
 
   /* Neutral Text & Border Tokens */
-  --color-text-primary: #142b4d;
   --color-text-body: #334155;
   --color-text-muted: #5a6a7e;
   --color-border: #dce4ee;
@@ -85,7 +84,7 @@ body:lang(ko) {
 }
 
 /* Burmese digits hang below the line, so large numbers need the height too. */
-:lang(my) :is(.quiz-stat-card__value, .quiz-history-row__pct, .quiz-results-hero__pct, .curriculum-stat__num, .courses-page__count-number) {
+:lang(my) :is(.quiz-results-hero__pct, .curriculum-stat__num, .courses-page__count-number) {
   line-height: 1.6;
 }
 

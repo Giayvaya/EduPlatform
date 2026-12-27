@@ -19,10 +19,11 @@ const TEXT = {
   language: L('စာရွက်စာတမ်း ဘာသာစကား', 'Language of the materials', '자료 언어'),
   buy: L('ဝယ်ရန်', 'Buy', '구매하기'),
   notYet: L(
-    'ငွေပေးချေမှုစနစ်ကို ပြင်ဆင်နေလို့ အခု ဝယ်လို့မရသေးပါဘူး။ အခမဲ့ သင်ခန်းစာကိုတော့ ကြည့်နိုင်ပါတယ်။',
-    'You cannot buy yet, because payment is still being prepared. You can watch the free lesson now.',
-    '결제를 준비하고 있어 아직 구매할 수 없습니다. 맛보기 강의는 지금 볼 수 있습니다.',
+    'ငွေပေးချေမှုစနစ်ကို ပြင်ဆင်နေလို့ အခု ဝယ်လို့မရသေးပါဘူး။',
+    'You cannot buy yet, because payment is still being prepared.',
+    '결제를 준비하고 있어 아직 구매할 수 없습니다.',
   ),
+  tasterNow: L('အခမဲ့ သင်ခန်းစာကိုတော့ ကြည့်နိုင်ပါတယ်။', 'You can watch the free lesson now.', '맛보기 강의는 지금 볼 수 있습니다.'),
   again: L('ပြန်ဝယ်ရန်', 'Buy again', '다시 구매하기'),
   taster: L('နမူနာသင်ခန်းစာ ကြည့်ရန်', 'Watch the free lesson', '맛보기 강의 보기'),
   owned: L('လေ့လာနေပါတယ်', 'Your course', '수강 중'),
@@ -44,7 +45,7 @@ const TEXT = {
   book: L('စာအုပ် PDF', 'Textbook PDF', '교재 PDF'),
   ask: L('မေးခွန်းနဲ့ အဖြေ', 'Q&A', 'Q&A'),
   test: L('သင်တန်းစာမေးပွဲ', 'Course test', '강좌 시험'),
-  questions: L('မေးခွန်း {count} ခု', '{count} questions', '문제 {count}개'),
+  questions: L('မေးခွန်း {count} ခု', '{count} {count|question|questions}', '문제 {count}개'),
   included: L('ဒီသင်တန်းမှာ ပါတာတွေ', 'What you get', '구매하면 쓸 수 있는 것'),
 }
 
@@ -108,7 +109,7 @@ function CourseAction({ course, lessons, book, owned, ended, endsAt, next }) {
           </a>
         )}
         {book && (
-          <a className="button button--quiet" href={`/api/courses/${course.slug}/book`}>
+          <a className="button button--quiet" href={`/api/courses/${course.slug}/book`} target="_blank" rel="noreferrer">
             <Icon name="book" size={18} />
             {t(TEXT.book)}
           </a>
@@ -138,7 +139,7 @@ function CourseAction({ course, lessons, book, owned, ended, endsAt, next }) {
           {t(TEXT.taster)}
         </a>
       )}
-      <p role="status">{asked && t(TEXT.notYet)}</p>
+      <p role="status">{asked && [TEXT.notYet, course.taster && TEXT.tasterNow].filter(Boolean).map(t).join(' ')}</p>
     </>
   )
 }
@@ -148,7 +149,7 @@ function Course({ course, teacher, stages, lessons, hidden, book, exam, ...state
   const count = (text, value) => fill(t(text), { count: n(value) })
   const facts = [
     [TEXT.size, count(SHARED.lessons, course.lessons)],
-    [TEXT.period, course.days ? count(SHARED.days, course.days) : t(SHARED.soon)],
+    [TEXT.period, course.days ? count(SHARED.days, course.days) : t(SHARED.noEnd)],
     [TEXT.level, t(DIFFICULTY_NAMES[course.level])],
     [TEXT.language, t(LANGUAGE_NAMES[course.lang])],
   ]

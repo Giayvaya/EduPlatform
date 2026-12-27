@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { call, upload, useAction, useApi, useSession } from '../lib/account'
+import { call, upload, useAction, useApi } from '../lib/account'
 import { errorText } from '../lib/errors'
 import { L, useLang } from '../lib/lang'
 import { Action, ErrorNote, Field, Form, Loaded } from './Form'
@@ -10,7 +10,6 @@ import { KINDS, STATUS, courseTitle } from './words'
 const TEXT = {
   work: L('သင်ခန်းစာ ပြုလုပ်ခြင်း', 'Lesson production', '강의 제작'),
   instructor: L('ဆရာ', 'Instructor', '강사'),
-  note: L('ပြင်ရန် မှတ်ချက်', 'What to change', '수정 요청 내용'),
   video: L('ဗီဒီယို', 'Video', '영상'),
   noVideo: L('ဗီဒီယို မတင်ရသေးပါဘူး။', 'No video uploaded yet.', '아직 올린 영상이 없습니다.'),
   choose: L('MP4 ဒါမှမဟုတ် WebM ဖိုင် ရွေးပါ', 'Choose an MP4 or WebM file', 'MP4 또는 WebM 파일 선택'),
@@ -18,7 +17,6 @@ const TEXT = {
   transcript: L('သင်ခန်းစာ စာသား', 'Transcript', '강의 내용'),
   edit: L('သင်ခန်းစာကို ပြင်ရန်', 'Edit the lesson', '강의 수정'),
   save: L('သိမ်းရန်', 'Save', '저장'),
-  resend: L('ပြန်ပို့ရန်', 'Send again', '다시 보내기'),
   materials: L('စာရွက်စာတမ်း ၄ မျိုး', 'The four materials', '자료 4종'),
   startFirst: L('ပြုလုပ်မှု စပြီးမှ ရေးလို့ရပါမယ်။', 'These can be written once production starts.', '제작을 시작하면 작성할 수 있습니다.'),
   none: L('မရေးရသေးပါ', 'Not written yet', '아직 없음'),
@@ -45,14 +43,12 @@ const TEXT = {
   start: L('ပြုလုပ်မှု စတင်ရန်', 'Start production', '제작 시작'),
   back: L('ပြုလုပ်မှုသို့ ပြန်သွားရန်', 'Return to production', '제작 단계로 돌아가기'),
   ready: L('ထုတ်ဝေရန် အသင့်ဟု သတ်မှတ်ရန်', 'Mark as ready to publish', '공개 준비 완료로 표시'),
-  ask: L('ဆရာကို ပြင်ခိုင်းရန်', 'Ask the instructor for changes', '강사에게 수정 요청'),
   publish: L('ထုတ်ဝေရန်', 'Publish', '공개'),
   takeDown: L('ထုတ်ဝေမှု ရပ်ရန်', 'Take down', '공개 중지'),
   embed: L('ဗီဒီယိုဖွင့်မယ့် လင့်ခ် (အခမဲ့သင်ခန်းစာအတွက်ပဲ)', 'Player link (free lessons only)', '재생 링크 (맛보기 강의에만 사용)'),
   position: L('သင်တန်းရှိ အစဉ်', 'Order in the course', '강좌 안 순서'),
   free: L('အခမဲ့သင်ခန်းစာအဖြစ် လူတိုင်းကို ပြရန်', 'Free lesson: anyone can watch', '무료 강의로 누구나 보기'),
   view: L('ကျောင်းသားမြင်ရတဲ့အတိုင်း ကြည့်ရန်', 'See it as a student', '학생 화면으로 보기'),
-  waiting: L('ဝန်ထမ်းတွေက ပြင်ဆင်နေပါတယ်။', 'Our staff are working on it.', '직원이 작업하고 있습니다.'),
 }
 
 export default function WorkPage({ route }) {
@@ -76,14 +72,8 @@ export default function WorkPage({ route }) {
 
 function Work({ submission, files, materials, runs, lesson, reload }) {
   const { t } = useLang()
-  const { user } = useSession()
-  const staff = user.role !== 'instructor'
   const { id, status } = submission
   const video = files.find((file) => file.area === 'raw-video')
-  const editable = ['submitted', 'changes_requested'].includes(status)
-  // A recording that we bought: there is no instructor to ask, so staff write everything.
-  const own = staff && submission.by_staff
-  const writable = own ? ['submitted', 'changes_requested', 'in_production'].includes(status) : !staff && editable
   const move = (to, extra) => call(`/submissions/${id}/move`, { to, ...extra }).then(reload)
 
   return (
@@ -95,11 +85,6 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
       <p className="lead">
         {t(courseTitle(submission))} | {t(TEXT.instructor)}: {submission.instructor}
       </p>
-      {submission.staff_note && (
-        <p className="empty pre">
-          <strong>{t(TEXT.note)}:</strong> {submission.staff_note}
-        </p>
-      )}
 
       <div className="work">
         <div>
@@ -115,12 +100,12 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
                 {t(TEXT.link)}
               </a>
             )}
-            {status !== 'published' && (staff || editable) && <Upload id={id} onDone={reload} />}
+            {status !== 'published' && <Upload id={id} onDone={reload} />}
           </section>
 
           <section className="panel">
             <h2>{t(TEXT.materials)}</h2>
-            {staff && status === 'submitted' && <p>{t(TEXT.startFirst)}</p>}
+            {status === 'submitted' && <p>{t(TEXT.startFirst)}</p>}
             {KINDS.map((kind) => (
               <Material
                 key={kind.id}
@@ -129,19 +114,18 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
                 courseLang={submission.course_lang}
                 material={materials.find((item) => item.kind === kind.id)}
                 run={runs.find((item) => item.kind === kind.id)}
-                canWork={staff && status === 'in_production'}
-                staff={staff}
+                canWork={status === 'in_production'}
                 reload={reload}
               />
             ))}
           </section>
 
           <section className="panel">
-            {writable ? (
+            {['submitted', 'in_production'].includes(status) ? (
               <>
                 <h2>{t(TEXT.edit)}</h2>
                 <Form submit={TEXT.save} onSend={(values) => call(`/submissions/${id}`, values).then(reload)}>
-                  <LessonFields title={submission.title} transcript={submission.transcript} videoLink={submission.video_link ?? ''} own={own} />
+                  <LessonFields title={submission.title} transcript={submission.transcript} videoLink={submission.video_link ?? ''} />
                 </Form>
               </>
             ) : (
@@ -155,13 +139,7 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
 
         <aside className="panel work__next">
           <h2>{t(TEXT.next)}</h2>
-          {staff ? (
-            <StaffSteps status={status} move={move} hasVideo={Boolean(video)} lesson={lesson} own={own} />
-          ) : status === 'changes_requested' ? (
-            <Action label={TEXT.resend} onRun={() => move('submitted')} />
-          ) : (
-            <p>{t(status === 'published' ? STATUS.published : TEXT.waiting)}</p>
-          )}
+          <StaffSteps status={status} move={move} hasVideo={Boolean(video)} lesson={lesson} />
           {lesson?.live && (
             <a className="text-link" href={`#/lesson/${lesson.id}`}>
               {t(TEXT.view)}
@@ -174,7 +152,7 @@ function Work({ submission, files, materials, runs, lesson, reload }) {
 }
 
 /** `lesson` holds the choices from the last time it was published, if any. */
-function StaffSteps({ status, move, hasVideo, lesson, own }) {
+function StaffSteps({ status, move, hasVideo, lesson }) {
   const { t } = useLang()
   const publishing = status === 'ready' || status === 'unpublished'
   return (
@@ -206,17 +184,6 @@ function StaffSteps({ status, move, hasVideo, lesson, own }) {
       )}
       {publishing && <Action plain label={TEXT.back} onRun={() => move('in_production')} />}
       {status === 'published' && <Action plain label={TEXT.takeDown} onRun={() => move('unpublished')} />}
-      {!own && ['submitted', 'in_production', 'ready'].includes(status) && (
-        <details>
-          <summary>{t(TEXT.ask)}</summary>
-          <Form submit={TEXT.ask} onSend={(values) => move('changes_requested', values)}>
-            <Field label={TEXT.note}>
-              <textarea name="note" rows={4} required maxLength={2000} />
-            </Field>
-          </Form>
-        </details>
-      )}
-      {status === 'changes_requested' && <p>{t(STATUS.changes_requested)}</p>}
     </div>
   )
 }
@@ -254,7 +221,7 @@ function Upload({ id, onDone }) {
   )
 }
 
-function Material({ kind, material, run, submissionId, courseLang, canWork, staff, reload }) {
+function Material({ kind, material, run, submissionId, courseLang, canWork, reload }) {
   const { t, n } = useLang()
   const [open, setOpen] = useState(false)
   const [writeIn, setWriteIn] = useState(material?.lang ?? courseLang)
@@ -277,17 +244,17 @@ function Material({ kind, material, run, submissionId, courseLang, canWork, staf
           {material.source === 'ai' && ` | ${t(TEXT.byAi)}`}
         </p>
       )}
-      {staff && run?.status === 'failed' && (
+      {run?.status === 'failed' && (
         <p className="small">
           {t(TEXT.lastRun)}: {t(errorText({ code: run.error_code }))}
         </p>
       )}
-      {staff && flagged && (
+      {flagged && (
         <p className="error-note">
           {t(TEXT.evidence)}: {flagged}
         </p>
       )}
-      {staff && notes.length > 0 && material.status === 'draft' && (
+      {notes.length > 0 && material.status === 'draft' && (
         <div className="empty">
           <strong>{t(TEXT.reviewer)}</strong>
           <ul className="facts">
@@ -304,7 +271,7 @@ function Material({ kind, material, run, submissionId, courseLang, canWork, staf
             {material?.status === 'draft' && <Action plain label={TEXT.reject} onRun={review('rejected')} />}
           </>
         )}
-        {staff && material?.status === 'approved' && !material.pdf_file_id && (
+        {material?.status === 'approved' && !material.pdf_file_id && (
           <Action label={TEXT.pdf} onRun={() => call(`/materials/${material.id}/pdf`, {}).then(reload)} />
         )}
         {material?.pdf_file_id && (
@@ -328,7 +295,7 @@ function Material({ kind, material, run, submissionId, courseLang, canWork, staf
               <option value="ko">{t(LANGUAGE_NAMES.ko)}</option>
             </select>
           </label>
-          <button type="button" className="button button--quiet" disabled={writing} onClick={() => generator.run()}>
+          <button type="button" className="button button--quiet" disabled={writing || open} onClick={() => generator.run()}>
             {t(material ? TEXT.again : TEXT.generate)}
           </button>
           <p className="small">{t(TEXT.minutes)}</p>
@@ -341,9 +308,10 @@ function Material({ kind, material, run, submissionId, courseLang, canWork, staf
           key={material?.id}
           kind={kind.id}
           content={material?.content}
-          readOnly={!canWork}
+          // A new AI draft replaces what is on screen, so nobody types while it is being written.
+          readOnly={!canWork || writing}
           onSave={async (content) => {
-            await call(base, { lang: writeIn, content })
+            await call(base, { lang: material?.lang ?? writeIn, content })
             setOpen(false)
             reload()
           }}

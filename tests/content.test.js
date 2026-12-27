@@ -53,6 +53,8 @@ test('AI request: the current model, a schema, and every kind of ending', async 
   await assert.rejects(ai(reply('end_turn', '{"half":')), code('ai_bad_output'))
   const failing = (error) => () => { throw error }
   await assert.rejects(ai(failing(new Anthropic.AnthropicError('no credentials'))), code('ai_not_connected'))
+  // In the middle of an answer the error has a type but no status.
+  await assert.rejects(ai(failing(new Anthropic.APIError(undefined, { type: 'error', error: { type: 'overloaded_error', message: 'x' } }, undefined, undefined))), code('ai_busy'))
   await assert.rejects(ai(failing(new Anthropic.APIConnectionError({ message: 'offline' }))), code('ai_unreachable'))
 })
 

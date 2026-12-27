@@ -1,22 +1,21 @@
 import assert from 'node:assert/strict'
 import { createHash, randomBytes } from 'node:crypto'
-import { readdir } from 'node:fs/promises'
+import { readdir, rm } from 'node:fs/promises'
 import { request } from 'node:http'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { Problem } from '../server/problem.js'
 import { SAMPLE, TRANSCRIPT, fakeDraft, makePhone, startTestApp } from './helpers.js'
 
-let app, admin, staff, teacher, otherTeacher, student, outsider
+let app, admin, staff, teacher, student, outsider
 let draft = fakeDraft
 const VIDEO = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypisom'), randomBytes(5000)])
 
 before(async () => {
   app = await startTestApp({ draft: (input) => draft(input) })
   admin = await app.admin()
-  ;[staff, teacher, otherTeacher, student, outsider] = await Promise.all([
+  ;[staff, teacher, student, outsider] = await Promise.all([
     app.member(admin, 'staff'),
-    app.member(admin, 'instructor'),
     app.member(admin, 'instructor'),
     app.member(admin, 'student', { courseSlug: 'korean-basics' }),
     app.member(admin, 'student', { courseSlug: 'ged-math' }),
@@ -29,12 +28,12 @@ const ok = async (request) => {
   assert.equal(reply.status, 200, `expected 200, got ${reply.status} ${reply.code}`)
   return reply.data
 }
-/** A lesson of this teacher, as from the time when teachers sent them. */
+/** A bought recording on which staff have started work. */
 const newLesson = async () => {
   const [{ id }] = await app.db.query(
-    `INSERT INTO submissions (instructor_id, course_slug, title, transcript, rights_confirmed)
-     SELECT id, 'korean-basics', 'Hangul', $2, true FROM users WHERE phone = $1 RETURNING id`,
-    [teacher.phone, TRANSCRIPT],
+    `INSERT INTO submissions (course_slug, title, transcript, rights_confirmed)
+     VALUES ('korean-basics', 'Hangul', $1, true) RETURNING id`,
+    [TRANSCRIPT],
   )
   return id
 }
@@ -43,7 +42,7 @@ const latest = async (id, kind) => (await ok(staff.get(`/submissions/${id}`))).m
 
 async function readyLesson({ upload = true } = {}) {
   const id = await newLesson()
-  if (upload) await ok(teacher.put(`/submissions/${id}/video`, VIDEO, { 'X-File-Name': encodeURIComponent('../../သင်ခန်းစာ.mp4') }))
+  if (upload) await ok(staff.put(`/submissions/${id}/video`, VIDEO, { 'X-File-Name': encodeURIComponent('../../သင်ခန်းစာ.mp4') }))
   await ok(move(staff, id, 'in_production'))
   for (const kind of ['summary', 'handout', 'workbook', 'quiz']) {
     await ok(staff.post(`/submissions/${id}/materials/${kind}/generate`, { lang: 'my' }))
@@ -98,7 +97,7 @@ test('from application to quiz: the whole path', async () => {
   assert.deepEqual((await ok(student.get('/learn'))).quizzes.map((row) => [row.id, row.score, row.total]), [[lesson.id, 4, 5]])
 
   // Access
-  for (const who of [outsider, otherTeacher, app.visitor()]) {
+  for (const who of [outsider, teacher, app.visitor()]) {
     assert.equal((await who.get(`/lessons/${lesson.id}`)).status, 404)
     assert.equal((await who.get(`/lessons/${lesson.id}/video`)).status, 404)
     assert.equal((await who.get(`/lessons/${lesson.id}/pdf/handout`)).status, 404)
@@ -124,17 +123,17 @@ test('a lesson that was taken down remembers how it was published', async () => 
   assert.deepEqual([lesson.position, lesson.is_free, lesson.video_embed, lesson.live], [7, true, videoEmbed, false])
 })
 
-test('an edit that arrives as production starts is refused, not lost in silence', async (t) => {
+test('an edit that arrives as the lesson is finished is refused, not lost in silence', async (t) => {
   const id = await newLesson()
   const { query } = app.db
   t.after(() => (app.db.query = query))
   app.db.query = async (sql, params) => {
     if (sql.startsWith('UPDATE submissions SET title')) {
-      await query("UPDATE submissions SET status = 'in_production' WHERE id = $1", [id])
+      await query("UPDATE submissions SET status = 'ready' WHERE id = $1", [id])
     }
     return query(sql, params)
   }
-  assert.equal((await teacher.post(`/submissions/${id}`, { title: 'Late', transcript: TRANSCRIPT })).code, 'status_changed')
+  assert.equal((await staff.post(`/submissions/${id}`, { title: 'Late', transcript: TRANSCRIPT })).code, 'status_changed')
 })
 
 test('files: nothing is left behind when the lesson moved on during an upload', async (t) => {
@@ -144,10 +143,10 @@ test('files: nothing is left behind when the lesson moved on during an upload', 
   const count = async () => (await readdir(path.join(app.folder, 'raw-video')).catch(() => [])).length
   const earlier = await count()
   app.db.tx = async (work) => {
-    await app.db.query("UPDATE submissions SET status = 'in_production' WHERE id = $1", [id])
+    await app.db.query("UPDATE submissions SET status = 'published' WHERE id = $1", [id])
     return tx(work)
   }
-  assert.equal((await teacher.put(`/submissions/${id}/video`, VIDEO)).code, 'status_changed')
+  assert.equal((await staff.put(`/submissions/${id}/video`, VIDEO)).code, 'status_changed')
   assert.equal(await count(), earlier)
 })
 
@@ -178,7 +177,7 @@ test('AI: a run cut off by a crash is shown as interrupted, not as running', asy
 test('files: a video over the limit is refused with a reason before it is read', { timeout: 10000 }, async () => {
   const id = await newLesson()
   const code = await new Promise((done, failed) => {
-    const headers = { Origin: app.origin, Cookie: teacher.cookie(), 'Content-Length': 4 * 1024 ** 3 + 1 }
+    const headers = { Origin: app.origin, Cookie: staff.cookie(), 'Content-Length': 4 * 1024 ** 3 + 1 }
     const sending = request(`${app.origin}/api/submissions/${id}/video`, { method: 'PUT', headers }, async (reply) => {
       const parts = []
       for await (const part of reply) parts.push(part)
@@ -193,14 +192,13 @@ test('files: a video over the limit is refused with a reason before it is read',
 
 test('files: stored under random names, with their real checksum', async () => {
   const id = await newLesson()
-  const { id: fileId } = await ok(teacher.put(`/submissions/${id}/video`, VIDEO, { 'X-File-Name': '..%2F..%2Fevil.mp4' }))
+  const { id: fileId } = await ok(staff.put(`/submissions/${id}/video`, VIDEO, { 'X-File-Name': '..%2F..%2Fevil.mp4' }))
   assert.ok((await readdir(path.join(app.folder, 'raw-video'))).includes(fileId))
   const [row] = await app.db.query('SELECT * FROM files WHERE id = $1', [fileId])
   assert.equal(row.sha256, createHash('sha256').update(VIDEO).digest('hex'))
   assert.equal(Number(row.bytes), VIDEO.length)
-  assert.equal((await teacher.get(`/files/${fileId}`)).status, 200)
-  for (const who of [otherTeacher]) assert.equal((await who.get(`/files/${fileId}`)).status, 404)
-  assert.equal((await student.get(`/files/${fileId}`)).status, 403)
+  assert.equal((await staff.get(`/files/${fileId}`)).status, 200)
+  for (const who of [teacher, student]) assert.equal((await who.get(`/files/${fileId}`)).status, 403)
 })
 
 test('files: something that is not a video is refused and removed', async () => {
@@ -208,19 +206,20 @@ test('files: something that is not a video is refused and removed', async () => 
   const count = async () => (await readdir(path.join(app.folder, 'raw-video')).catch(() => [])).length
   const earlier = await count()
   for (const bad of [Buffer.from('<html><script>alert(1)</script></html>'), Buffer.from('%PDF-1.7')]) {
-    assert.equal((await teacher.put(`/submissions/${id}/video`, bad)).code, 'file_type')
+    assert.equal((await staff.put(`/submissions/${id}/video`, bad)).code, 'file_type')
   }
   assert.equal(await count(), earlier)
 })
 
-test('an instructor sees only their own lessons and cannot publish', async () => {
+test('production is for staff only', async () => {
   const id = await newLesson()
-  assert.equal((await otherTeacher.get(`/submissions/${id}`)).status, 404)
-  assert.equal((await otherTeacher.put(`/submissions/${id}/video`, VIDEO)).status, 404)
-  const mine = await ok(otherTeacher.get('/submissions'))
-  assert.ok(!mine.submissions.some((item) => item.id === id))
-  assert.equal((await move(teacher, id, 'in_production')).status, 403)
-  assert.equal((await teacher.post(`/submissions/${id}/materials/quiz/generate`, { lang: 'my' })).status, 403)
+  for (const who of [teacher, student]) {
+    assert.equal((await who.get('/submissions')).status, 403)
+    assert.equal((await who.get(`/submissions/${id}`)).status, 403)
+    assert.equal((await who.put(`/submissions/${id}/video`, VIDEO)).status, 403)
+    assert.equal((await move(who, id, 'in_production')).status, 403)
+    assert.equal((await who.post(`/submissions/${id}/materials/quiz/generate`, { lang: 'my' })).status, 403)
+  }
 })
 
 test('status: moves that are not in the table are refused', async () => {
@@ -228,13 +227,9 @@ test('status: moves that are not in the table are refused', async () => {
   for (const to of ['ready', 'published', 'unpublished', 'nonsense', 'submitted']) {
     assert.equal((await move(staff, id, to)).code, 'move_refused')
   }
-  assert.equal((await move(staff, id, 'changes_requested')).code, 'field_missing', 'a reason is needed')
-  await ok(move(staff, id, 'changes_requested', { note: 'Please speak louder' }))
-  assert.equal((await ok(teacher.get(`/submissions/${id}`))).submission.staff_note, 'Please speak louder')
-  await ok(teacher.post(`/submissions/${id}`, { title: 'New title', transcript: TRANSCRIPT }))
-  await ok(move(teacher, id, 'submitted'))
-  await ok(move(staff, id, 'in_production'))
-  assert.equal((await teacher.post(`/submissions/${id}`, { title: 'Late', transcript: TRANSCRIPT })).code, 'status_changed')
+  await ok(staff.post(`/submissions/${id}`, { title: 'New title', transcript: TRANSCRIPT }))
+  await app.db.query("UPDATE submissions SET status = 'ready' WHERE id = $1", [id])
+  assert.equal((await staff.post(`/submissions/${id}`, { title: 'Late', transcript: TRANSCRIPT })).code, 'status_changed')
 })
 
 test('nothing is ready until all four materials are approved with their PDFs', async () => {
@@ -302,14 +297,14 @@ test('AI: a quotation that is not in the transcript is flagged', async (t) => {
   assert.deepEqual((await latest(id, 'quiz')).warnings, [{ code: 'evidence_missing', question: 3 }])
 })
 
-test('AI: it never receives the instructor name or phone number', async (t) => {
+test('AI: it receives the lesson and nothing about people', async (t) => {
   t.after(() => (draft = fakeDraft))
   const id = await newLesson()
   await ok(move(staff, id, 'in_production'))
   let seen
   draft = (input) => ((seen = JSON.stringify(input)), fakeDraft(input))
   await ok(staff.post(`/submissions/${id}/materials/summary/generate`, { lang: 'my' }))
-  assert.ok(!seen.includes(teacher.phone) && !seen.includes('Test instructor'))
+  assert.deepEqual(Object.keys(JSON.parse(seen)).sort(), ['course', 'kind', 'lang', 'title', 'transcript'])
 })
 
 test('publishing needs a video, and only from hosts we allow', async () => {
@@ -320,4 +315,32 @@ test('publishing needs a video, and only from hosts we allow', async () => {
   // Anyone with the link can watch it, so it is never used for a paid lesson.
   assert.equal((await move(staff, id, 'published', { videoEmbed })).code, 'embed_free_only')
   await ok(move(staff, id, 'published', { videoEmbed, isFree: true }))
+})
+
+test('a recording that was replaced leaves no unused copy, and the lesson shows the new one', async () => {
+  const id = await readyLesson()
+  await ok(move(staff, id, 'published', { position: 1, isFree: false }))
+  const copies = () => app.db.query("SELECT id FROM files WHERE submission_id = $1 AND area = 'published-video'", [id])
+  const [first] = await copies()
+  await ok(move(staff, id, 'unpublished'))
+  const other = Buffer.concat([VIDEO, Buffer.from('longer')])
+  await ok(staff.put(`/submissions/${id}/video`, other))
+  await ok(move(staff, id, 'published', { position: 1, isFree: false }))
+  const left = await copies()
+  assert.equal(left.length, 1)
+  assert.notEqual(left[0].id, first.id)
+  assert.ok(!(await readdir(path.join(app.folder, 'published-video'))).includes(first.id))
+  const { lesson } = await ok(staff.get(`/submissions/${id}`))
+  assert.ok((await student.get(`/lessons/${lesson.id}/video`)).raw.equals(other))
+  // Taking it down and publishing the same recording again keeps the copy.
+  await ok(move(staff, id, 'unpublished'))
+  await ok(move(staff, id, 'published', { position: 1, isFree: false }))
+  assert.deepEqual(await copies(), left)
+})
+
+test('files: one that is missing on the disk is answered, not cut off', async () => {
+  const id = await newLesson()
+  const { id: fileId } = await ok(staff.put(`/submissions/${id}/video`, VIDEO))
+  await rm(path.join(app.folder, 'raw-video', fileId))
+  assert.equal((await staff.get(`/files/${fileId}`)).code, 'not_found')
 })

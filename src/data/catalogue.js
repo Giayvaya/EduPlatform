@@ -10,13 +10,13 @@ export const categoryName = (exam) => CATEGORY_NAMES[categoryOf(exam)] ?? { en: 
 export const SHARED = {
   sample: L('နမူနာ', 'Sample', '예시'),
   courses: L('သင်တန်းများ', 'Courses', '강좌'),
-  lessons: L('သင်ခန်းစာ {count} ခု', '{count} lessons', '강의 {count}개'),
+  lessons: L('သင်ခန်းစာ {count} ခု', '{count} {count|lesson|lessons}', '강의 {count}개'),
   free: L('အခမဲ့', 'Free', '맛보기'),
   taster: L('နမူနာ ကြည့်ရန်', 'Free lesson', '맛보기'),
-  daysLeft: L('{count} ရက် ကျန်ပါသေးတယ်', '{count} days left', '{count}일 남음'),
+  daysLeft: L('{count} ရက် ကျန်ပါသေးတယ်', '{count} {count|day|days} left', '{count}일 남음'),
   noEnd: L('ရက်ကန့်သတ်ချက် မရှိပါ', 'No end date', '기간 제한 없음'),
   ended: L('ကြည့်လို့ရတဲ့ရက် ကုန်သွားပါပြီ', 'Your access has ended', '수강 기간이 끝났습니다'),
-  days: L('{count} ရက်', '{count} days', '{count}일'),
+  days: L('{count} ရက်', '{count} {count|day|days}', '{count}일'),
   minutes: L('{count} မိနစ်', '{count} min', '{count}분'),
   soon: L('ပြင်ဆင်နေပါတယ်', 'Coming soon', '준비 중'),
   price: L('{count} ကျပ်', '{count} MMK', '{count}짯'),
@@ -31,16 +31,16 @@ export const SHARED = {
 }
 
 /** 45000 → "45,000" */
-export const groupDigits = (value) => value.toLocaleString('en-US')
+const groupDigits = (value) => value.toLocaleString('en-US')
 
 /** The price as it stands on a page. An undecided price is never shown as free. */
 export const priceOf = (price, { t, n }) => (price ? fill(t(SHARED.price), { count: n(groupDigits(price)) }) : t(SHARED.noPrice))
 
-/** How long a bought course stays open. */
-export function timeLeft(endsAt, { t, n }) {
+/** How long a bought course stays open. `ended` is said when the time is over. */
+export function timeLeft(endsAt, { t, n }, ended = SHARED.ended) {
   if (!endsAt) return t(SHARED.noEnd)
   const days = Math.ceil((new Date(endsAt) - Date.now()) / 86400000)
-  return days > 0 ? fill(t(SHARED.daysLeft), { count: n(days) }) : t(SHARED.ended)
+  return days > 0 ? fill(t(SHARED.daysLeft), { count: n(days) }) : t(ended)
 }
 
 /** Splits a text into its lines, for lists that staff type one per line. */

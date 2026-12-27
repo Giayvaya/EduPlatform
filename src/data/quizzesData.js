@@ -11,7 +11,7 @@
 import { L } from '../lib/lang.js'
 import { ENROLLED_COURSES } from './dashboardData.js'
 
-export const QUIZ_STORAGE_KEYS = {
+const QUIZ_STORAGE_KEYS = {
   ATTEMPTS: 'eduplatform_demo_quiz_attempts_v1',
   DRAFTS: 'eduplatform_demo_quiz_drafts_v1',
 }
@@ -22,7 +22,6 @@ function getCourseInfo(courseId) {
     courseId,
     courseCode: course.code,
     courseTitle: course.title,
-    category: course.category,
   }
 }
 
@@ -377,7 +376,10 @@ const isAttempt = (item) =>
   Boolean(item.answers) &&
   typeof item.answers === 'object'
 
+let unsaved = null // The attempts of this visit, when the browser does not let the page save them.
+
 export function loadQuizAttempts() {
+  if (unsaved) return unsaved
   try {
     const raw = window.localStorage.getItem(QUIZ_STORAGE_KEYS.ATTEMPTS)
     if (!raw) return INITIAL_DEMO_ATTEMPTS
@@ -394,8 +396,9 @@ export function saveQuizAttempts(attempts) {
       QUIZ_STORAGE_KEYS.ATTEMPTS,
       JSON.stringify(attempts),
     )
+    unsaved = null
   } catch {
-    // Ignore storage errors in restricted browsing modes
+    unsaved = attempts
   }
 }
 

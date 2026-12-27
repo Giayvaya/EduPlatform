@@ -10,9 +10,9 @@ import { findPaymentMethod } from '../lib/payment'
 import { ErrorNote, Loaded } from './Form'
 import MyCourse from './MyCourse'
 import Receipt from './Receipt'
+import { ROLES } from './words'
 
 const TEXT = {
-  student: L('ကျောင်းသား', 'Student', '학생'),
   mine: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
   none: L(
     'သင်တန်း မရှိသေးပါဘူး။ ဝယ်ထားတဲ့ သင်တန်းတွေက ဒီနေရာမှာ ပေါ်လာပါမယ်။ အခုတော့ အခမဲ့သင်ခန်းစာကို စလေ့လာနိုင်ပါတယ်။',
@@ -57,7 +57,7 @@ export function LearnPage({ route }) {
   const { t } = useLang()
   const { user } = useSession()
   const list = useApi('/learn')
-  const person = { name: user.name, role: TEXT.student }
+  const person = { name: user.name, role: ROLES[user.role] }
   const [slug, part] = route.rest
   const course = route.id === 'course' && list.data?.courses.find((item) => item.slug === slug)
   if (course) return <MyCourse course={course} data={list.data} part={part} person={person} reload={list.reload} />
@@ -68,7 +68,7 @@ export function LearnPage({ route }) {
   if (tab === 'purchases' && slug) {
     return (
       <DashboardFrame back={{ href: '#/learn/purchases', name: t(TEXT.history) }} title={t(TEXT.receipt)} sidebar={{ ...person, active: tab, items: MENU }}>
-        {waiting ? <CardsLoading label={t(TEXT.opening)} /> : <Loaded from={list}>{({ purchases }) => <Receipt purchase={purchases.find((row) => String(row.id) === slug)} />}</Loaded>}
+        {waiting ? <CardsLoading label={t(TEXT.opening)} /> : <Loaded from={list}>{(data) => <PurchaseReceipt data={data} id={slug} />}</Loaded>}
       </DashboardFrame>
     )
   }
@@ -113,6 +113,11 @@ function Courses({ data: { courses, questions } }) {
       fresh: questions.filter((row) => row.fresh && row.lesson.slug === course.slug).length,
     }))
   return <CourseCards courses={cards} />
+}
+
+function PurchaseReceipt({ data: { purchases, courses }, id }) {
+  const purchase = purchases.find((row) => String(row.id) === id)
+  return <Receipt purchase={purchase} open={courses.some((course) => course.slug === purchase?.slug && course.active)} />
 }
 
 function Purchases({ data: { purchases } }) {

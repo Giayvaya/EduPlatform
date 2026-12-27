@@ -52,8 +52,9 @@ function Mark({ text }) {
 /**
  * The site's own player. Its full screen holds the whole box, so `mark` (the viewer's number)
  * stays on the picture there too. `stopped` pauses it because another device is playing.
+ * `onFail` lets the page find out why a video could not be played.
  */
-export default function VideoPlayer({ src, poster, preload, mark, startAt = 0, stopped = false, onPlay, onTick, onPause }) {
+export default function VideoPlayer({ src, poster, preload, mark, startAt = 0, stopped = false, onPlay, onTick, onPause, onFail }) {
   const { t, n } = useLang()
   const box = useRef(null)
   const video = useRef(null)
@@ -118,6 +119,7 @@ export default function VideoPlayer({ src, poster, preload, mark, startAt = 0, s
             item.playbackRate = speed
             // Someone who had reached the end starts from the beginning.
             if (item.currentTime === 0 && last.current > 0 && last.current < item.duration - 5) item.currentTime = last.current
+            else setTime(item.currentTime)
           }}
           onPlay={() => {
             setPlaying(true)
@@ -139,7 +141,10 @@ export default function VideoPlayer({ src, poster, preload, mark, startAt = 0, s
           }}
           onDurationChange={({ currentTarget: item }) => setLength(Number.isFinite(item.duration) ? item.duration : 0)}
           onVolumeChange={({ currentTarget: item }) => setMuted(item.muted)}
-          onError={() => setFailed(true)}
+          onError={() => {
+            setFailed(true)
+            onFail?.()
+          }}
         />
         {mark && <Mark text={mark} />}
         {!playing && !stopped && !failed && (

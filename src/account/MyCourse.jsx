@@ -10,7 +10,7 @@ const TEXT = {
   from: L('{time} ကနေ ဆက်ပါမယ်', 'From {time}', '{time}부터'),
   again: L('ပြန်ဝယ်ရန်', 'Buy again', '다시 구매하기'),
   test: L('သင်တန်းစာမေးပွဲ', 'Course test', '강좌 시험'),
-  questionCount: L('မေးခွန်း {count} ခု', '{count} questions', '문제 {count}개'),
+  questionCount: L('မေးခွန်း {count} ခု', '{count} {count|question|questions}', '문제 {count}개'),
   first: L('ပထမအကြိမ် {score}', 'First {score}', '첫 점수 {score}'),
   best: L('အကောင်းဆုံး {score}', 'Best {score}', '최고 {score}'),
   running: L('ဖြေနေဆဲ', 'In progress', '보는 중'),
@@ -183,7 +183,7 @@ function Files({ course: { slug, title, book, active, list } }) {
                 </p>
                 <div className="room-files">
                   {lesson.pdfs.map((kind) => (
-                    <a key={kind} className="btn btn-secondary" href={`/api/lessons/${lesson.id}/pdf/${kind}`} aria-label={`${t(PDF_NAMES[kind])}: ${t(lesson.title)}`}>
+                    <a key={kind} className="btn btn-secondary" href={`/api/lessons/${lesson.id}/pdf/${kind}`} target="_blank" rel="noreferrer" aria-label={`${t(PDF_NAMES[kind])}: ${t(lesson.title)}`}>
                       <Icon name="page" size={18} />
                       {t(PDF_NAMES[kind])}
                     </a>

@@ -32,10 +32,9 @@ const LABEL = {
   },
 }
 
-export const escapeHtml = (value) =>
+const e = (value) =>
   String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
-const e = escapeHtml
 const paragraphs = (value) => value.split(/\n\s*\n/).map((part) => `<p>${e(part.trim())}</p>`).join('')
 
 const BODY = {
@@ -67,7 +66,9 @@ const BODY = {
 
 let fontCss
 /** The Burmese font travels inside the page, so the result is the same on every computer. */
-export function burmeseFont() {
+function burmeseFont() {
+  // A server without Chrome cannot print, and may not have the font either. Say the first.
+  if (!fontCss && process.env.VERCEL && !findChrome()) throw new Problem(503, 'pdf_no_chrome')
   const { resolve } = createRequire(import.meta.url)
   fontCss ??= [400, 700]
     .map((weight) => {
@@ -137,9 +138,11 @@ export function chapterPages(pdf, count) {
   return Array.from({ length: count }, (_, i) => pages.indexOf(new RegExp(`/lesson-${i} \\[(\\d+) 0 R`).exec(text)?.[1]) + 1 || null)
 }
 
+const findChrome = () => CHROME_PLACES.find((place) => place && existsSync(place))
+
 /** Prints HTML with Chrome, because Burmese needs a browser's text shaping. `note` is printed at the bottom of every page. */
 export async function printPdf(html, { note = '' } = {}) {
-  const executablePath = CHROME_PLACES.find((place) => place && existsSync(place))
+  const executablePath = findChrome()
   if (!executablePath) throw new Problem(503, 'pdf_no_chrome')
   const { default: puppeteer } = await import('puppeteer-core')
   const browser = await puppeteer.launch({ executablePath, headless: true })

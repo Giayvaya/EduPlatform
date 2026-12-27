@@ -21,8 +21,8 @@ const TEXT = {
   missing: L('ဒီပြေစာကို ရှာမတွေ့ပါဘူး။', 'We could not find this receipt.', '이 영수증을 찾을 수 없습니다.'),
 }
 
-/** One purchase of the student: #/learn/purchases/<number>. It is also what shows after paying. */
-export default function Receipt({ purchase }) {
+/** One purchase of the student: #/learn/purchases/<number>. It is also what shows after paying. `open`: the course can be used now. */
+export default function Receipt({ purchase, open }) {
   const { t, n, date } = useLang()
   if (!purchase) return <p className="empty">{t(TEXT.missing)}</p>
   const rows = [
@@ -41,7 +41,7 @@ export default function Receipt({ purchase }) {
           <Icon name="check" size={34} />
         </span>
         <h2>{t(TEXT.done)}</h2>
-        <p>{t(TEXT.doneBody)}</p>
+        {open && <p>{t(TEXT.doneBody)}</p>}
         <div className="actions">
           <a className="button" href={`#/learn/course/${purchase.slug}`}>
             {t(TEXT.open)}

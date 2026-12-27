@@ -19,30 +19,22 @@ export const EXAMS = [
   {
     id: 'korean',
     name: L('ကိုရီးယားဘာသာ', 'Korean', '한국어'),
-    note: L('အခြေခံ၊ TOPIK၊ EPS-TOPIK', 'Basics, TOPIK, EPS-TOPIK', '기초, TOPIK, EPS-TOPIK'),
-    mark: '한',
   },
   {
     id: 'ielts',
     name: L('IELTS', 'IELTS', 'IELTS'),
-    note: L('Academic စာမေးပွဲ', 'Academic test', 'Academic 시험'),
-    mark: 'Aa',
   },
   {
     id: 'ged',
     name: L('GED', 'GED', 'GED'),
-    note: L('ဘာသာရပ် ၄ ခု', 'Four subjects', '4과목'),
-    mark: 'x²',
   },
   {
     id: 'igcse',
     name: L('IGCSE', 'IGCSE', 'IGCSE'),
-    note: L('ဘာသာရပ်ကုဒ်အလိုက်', 'By subject code', '과목 코드별'),
-    mark: '∠',
   },
 ]
 
-export const LEVELS = [
+const LEVELS = [
   { id: 'beginner', name: L('အခြေခံ', 'Beginner', '초급') },
   { id: 'intermediate', name: L('အလယ်အလတ်', 'Intermediate', '중급') },
   { id: 'advanced', name: L('အဆင့်မြင့်', 'Advanced', '고급') },
@@ -58,7 +50,6 @@ export const COURSES = [
     level: 'beginner',
     code: 'KOR',
     letter: 'ㄱ',
-    first: true,
     title: L('ကိုရီးယားစာ အခြေခံ', 'Korean Basics', '한국어 기초'),
     summary: L(
       'ဟန်ဂူးလ်အက္ခရာကနေ နေ့စဉ်သုံး ဝါကျတိုလေးတွေအထိ လေ့လာမယ့် သင်တန်းပါ။',

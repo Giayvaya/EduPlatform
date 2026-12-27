@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import CourseCard from '../components/CourseCard'
 import Icon from '../study/Icons'
 import { SHARED } from '../data/catalogue'
@@ -31,6 +31,13 @@ export default function LevelTestPage() {
   const { t, n } = useLang()
   const [answers, setAnswers] = useState([])
   const list = useCourseList()
+  // The pressed button is gone after each answer, so the keyboard and the screen reader go on at the new heading.
+  const heading = useRef(null)
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current) heading.current.focus()
+    started.current = true
+  }, [answers])
   const total = LEVEL_TEST.length
   const current = LEVEL_TEST[answers.length]
 
@@ -40,7 +47,7 @@ export default function LevelTestPage() {
     return (
       <div className="wrap page quiz">
         <div className="result">
-          <h1>
+          <h1 ref={heading} tabIndex={-1}>
             {t(TEXT.score)}: {n(score)} / {n(total)}
           </h1>
           <p className="result__marks" aria-hidden="true">
@@ -70,11 +77,13 @@ export default function LevelTestPage() {
       <h1>{t(TEXT.title)}</h1>
       <p className="lead">{t(TEXT.intro)}</p>
       <progress value={answers.length} max={total} aria-label={t(TEXT.question)} />
-      <div aria-live="polite">
+      <div>
         <p className="small">
           {t(TEXT.question)} {n(answers.length + 1)} / {n(total)}
         </p>
-        <h2>{t(current.q)}</h2>
+        <h2 ref={heading} tabIndex={-1}>
+          {t(current.q)}
+        </h2>
       </div>
       {/* The key resets focus and hover between questions. */}
       <div className="options" key={answers.length}>

@@ -61,11 +61,14 @@ export const HAS_BOOK_PARTS = HAS_MATERIAL('handout', 'workbook')
 export const HAS_COURSE = (course, user) =>
   `EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = ${course} AND e.user_id = ${user} AND (e.ends_at IS NULL OR e.ends_at > now()))`
 
+/** Nothing was made for this lesson yet: no recording and no material. */
+const REMOVABLE = `(submission_id IS NULL OR EXISTS (SELECT 1 FROM submissions s WHERE s.id = lessons.submission_id AND s.status = 'submitted'
+  AND NOT EXISTS (SELECT 1 FROM files f WHERE f.submission_id = s.id) AND NOT EXISTS (SELECT 1 FROM materials m WHERE m.submission_id = s.id)))`
+
 const COURSES = `
   SELECT c.*, s.name_my AS stage_my, s.name_en AS stage_en, s.name_ko AS stage_ko,
          t.slug AS teacher_slug, t.name_my, t.name_en, t.name_ko, t.sample, ${ON_SALE} AS on_sale,
          (SELECT count(*)::int FROM lessons l WHERE l.course_slug = c.slug AND l.live) AS lessons,
-         (SELECT sum(l.minutes)::int FROM lessons l WHERE l.course_slug = c.slug AND l.live) AS minutes,
          (SELECT l.id FROM lessons l WHERE l.course_slug = c.slug AND l.live AND l.is_free AND ${HAS_VIDEO} ORDER BY l.position LIMIT 1) AS taster
   FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN stages s ON s.id = c.stage_id`
 
@@ -89,7 +92,6 @@ const showCourse = (row) => ({
   stageId: row.stage_id,
   teacher: { slug: row.teacher_slug, name: words(row, 'name') },
   lessons: row.lessons,
-  minutes: row.minutes,
   days: row.days,
   price: row.price_mmk,
   sample: Boolean(row.sample),
@@ -122,7 +124,7 @@ export function createCatalogue({ db, audit }) {
       db.query('SELECT * FROM stages WHERE teacher_id = $1 ORDER BY position, name_en', [teacher.id]),
       db.query(`${COURSES} WHERE c.teacher_id = $1 AND c.live ORDER BY c.position, c.slug`, [teacher.id]),
       db.query(
-        `SELECT l.id, l.title, l.title_my, l.title_ko, l.video_embed, l.sample_video
+        `SELECT l.id, l.title, l.title_my, l.title_ko, l.video_embed, l.sample_video, l.video_file_id IS NOT NULL AS has_file
          FROM lessons l JOIN courses c ON c.slug = l.course_slug JOIN stages s ON s.id = c.stage_id
          WHERE c.teacher_id = $1 AND c.live AND l.live AND l.is_free AND ${HAS_VIDEO}
          ORDER BY s.position, c.position, c.slug, l.position LIMIT 1`,
@@ -134,7 +136,7 @@ export function createCatalogue({ db, audit }) {
       teacher: { ...showTeacher(teacher), about: words(teacher, 'about') },
       stages: stages.map((row) => ({ id: row.id, name: words(row, 'name'), note: words(row, 'note') })),
       courses: courses.map(showCourse),
-      taster: taster ? { id: taster.id, title: lessonWords(taster), video_embed: taster.video_embed, sample_video: taster.sample_video } : null,
+      taster: taster ? { id: taster.id, title: lessonWords(taster), video_embed: taster.video_embed, sample_video: taster.sample_video, has_file: taster.has_file } : null,
       hidden: !teacher.live,
     }
   }
@@ -179,7 +181,8 @@ export function createCatalogue({ db, audit }) {
     ])
     return {
       course: { ...showCourse(course), audience: words(course, 'audience'), goals: words(course, 'goals'), lang: course.lang },
-      teacher: teacher ? showTeacher(teacher) : null,
+      // The photo of a teacher who is not on the site cannot be opened by visitors.
+      teacher: teacher ? showTeacher({ ...teacher, has_photo: teacher.has_photo && (teacher.live || isStaff(user)) }) : null,
       stages: stages.map((row) => ({ id: row.id, name: words(row, 'name') })),
       lessons: lessons.map((row) => ({
         id: row.id,
@@ -210,7 +213,7 @@ export function createCatalogue({ db, audit }) {
       db.query('SELECT * FROM stages ORDER BY position, name_en'),
       db.query('SELECT * FROM courses ORDER BY position, slug'),
       db.query(
-        `SELECT id, course_slug, submission_id, title, title_my, title_ko, position, is_free, live, minutes, video_embed, sample_video
+        `SELECT id, course_slug, submission_id, title, title_my, title_ko, position, is_free, live, minutes, video_embed, sample_video, ${REMOVABLE} AS removable
          FROM lessons ORDER BY position, published_at, id`,
       ),
       db.query(`SELECT id, display_name AS name, phone FROM users WHERE role = 'instructor' AND active ORDER BY display_name`),
@@ -330,6 +333,8 @@ export function createCatalogue({ db, audit }) {
 
   const removeStage = ({ user, params }) =>
     db.tx(async (tx) => {
+      // Locked, so nobody puts a course in it at this moment.
+      await tx.query('SELECT 1 FROM stages WHERE id = $1 FOR UPDATE', [params[0]])
       const [used] = await tx.query('SELECT 1 FROM courses WHERE stage_id = $1', [params[0]])
       if (used) throw new Problem(409, 'stage_used')
       await tx.query('DELETE FROM stages WHERE id = $1', [params[0]])
@@ -339,7 +344,7 @@ export function createCatalogue({ db, audit }) {
 
   /** The stage decides the teacher, so the two can never disagree. */
   async function courseFields(tx, body) {
-    const [stage] = await tx.query('SELECT id, teacher_id FROM stages WHERE id::text = $1', [need.text(body, 'stageId', 36)])
+    const [stage] = await tx.query('SELECT id, teacher_id FROM stages WHERE id::text = $1 FOR KEY SHARE', [need.text(body, 'stageId', 36)])
     if (!stage) throw new Problem(400, 'field_missing', { field: 'stageId' })
     return {
       stage_id: stage.id,
@@ -435,9 +440,10 @@ export function createCatalogue({ db, audit }) {
 
   const removeLesson = ({ user, params }) =>
     db.tx(async (tx) => {
-      const [removed] = await tx.query('DELETE FROM lessons WHERE id = $1 AND submission_id IS NULL RETURNING title', [params[0]])
+      const [removed] = await tx.query(`DELETE FROM lessons WHERE id = $1 AND ${REMOVABLE} RETURNING title, submission_id`, [params[0]])
       if (!removed) throw new Problem(409, 'lesson_made')
-      await audit(tx, user, 'lesson_removed', params[0], removed)
+      if (removed.submission_id) await tx.query('DELETE FROM submissions WHERE id = $1', [removed.submission_id])
+      await audit(tx, user, 'lesson_removed', params[0], { title: removed.title })
       return {}
     })
 
@@ -451,7 +457,7 @@ export function createCatalogue({ db, audit }) {
     ['GET', `/teachers/${slug}/photo`, anyone, teacherPhoto],
     ['GET', `/courses/${slug}`, anyone, coursePage],
 
-    ['GET', '/course-names', ['instructor', ...staff], courseNames],
+    ['GET', '/course-names', staff, courseNames],
     ['GET', '/manage', staff, manage],
     ['POST', '/manage/teachers', staff, addTeacher],
     ['POST', `/manage/teachers/${id}`, staff, saveTeacher],

@@ -85,7 +85,9 @@ function explain(error) {
   if (error instanceof Anthropic.APIConnectionError) return new Problem(503, 'ai_unreachable')
   if (error instanceof Anthropic.APIError) {
     console.error('AI request failed:', error.status, error.message)
-    return new Problem(502, error.status >= 500 ? 'ai_busy' : 'ai_failed')
+    // An error in the middle of an answer has a type but no status.
+    const passing = error.status >= 500 || ['overloaded_error', 'api_error'].includes(error.type)
+    return new Problem(502, passing ? 'ai_busy' : 'ai_failed')
   }
   // The SDK raises its base error when it finds no credentials at all.
   if (error instanceof Anthropic.AnthropicError) return new Problem(503, 'ai_not_connected')

@@ -88,7 +88,6 @@ export const EXAM_GUIDES = [
   },
 ]
 
-// No teacher has been confirmed yet, so no names or careers are shown.
 export const REFUND_RULES = [
   {
     when: L('ဝယ်ပြီး ၇ ရက်အတွင်း၊ သင်ခန်းစာ မကြည့်ရသေးရင်', 'Within 7 days, nothing watched', '7일 이내, 강의를 듣지 않은 경우'),

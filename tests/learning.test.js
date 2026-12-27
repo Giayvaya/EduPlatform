@@ -194,7 +194,7 @@ test('staff put a bought recording on a listed lesson, and its three titles stay
   const work = await ok(staff.post(`/manage/lessons/${id}/work`, { rightsConfirmed: true }))
   assert.deepEqual(await ok(staff.post(`/manage/lessons/${id}/work`)), work, 'asking again opens the same work')
   const { submission } = await ok(staff.get(`/submissions/${work.id}`))
-  assert.deepEqual([submission.instructor, submission.by_staff, submission.title], ['Daw Bought', true, 'One'])
+  assert.deepEqual([submission.instructor, submission.title], ['Daw Bought', 'One'])
   await ok(staff.post(`/submissions/${work.id}/move`, { to: 'in_production' }))
   await ok(staff.post(`/submissions/${work.id}`, { title: 'One', transcript: '' }))
   await app.db.query("UPDATE submissions SET status = 'ready' WHERE id = $1", [work.id])
@@ -202,8 +202,11 @@ test('staff put a bought recording on a listed lesson, and its three titles stay
   await ok(staff.post(`/submissions/${work.id}/move`, { to: 'published', position: 1, isFree: false }))
   const { lessons: listed } = await ok(app.visitor().get(`/courses/${slug}`))
   assert.deepEqual(listed.map((item) => [item.id, item.title.ko, item.ready]), [[id, '하나', true]])
+  await app.db.query('UPDATE lessons SET is_free = true WHERE id = $1', [id])
+  const { teacher: shown } = await ok(app.visitor().get(`/courses/${slug}`))
+  assert.equal((await ok(app.visitor().get(`/teachers/${shown.slug}`))).taster.has_file, true)
   const instructor = await app.member(admin, 'instructor')
-  assert.equal((await instructor.get(`/submissions/${work.id}`)).status, 404)
+  assert.equal((await instructor.get(`/submissions/${work.id}`)).status, 403)
 })
 
 test('samples can be removed after someone tried a test payment', async () => {

@@ -324,6 +324,21 @@ async function demoFlow() {
   await page.keyboard.press('Enter')
   await page.waitForFunction(() => document.querySelectorAll('.courses-page .catalog-card').length === 1)
 
+  // Back from a course finds the search again.
+  await page.click('.courses-page .catalog-card a[href^="#/courses/"]')
+  await page.waitForFunction(() => !document.querySelector('.courses-page .catalog-card'))
+  await page.goBack()
+  await page.waitForFunction(() => document.querySelector('.courses-page input')?.value === 'igcse' && document.querySelectorAll('.courses-page .catalog-card').length === 1)
+    .catch(() => faults.push('Back from a course forgets the search'))
+
+  // The menu reaches a part of the home page from any other page.
+  for (const id of ['categories', 'why-choose']) {
+    await open(page, 'help')
+    await page.click(`.navbar__links a[href="#${id}"]`)
+    await page.waitForFunction((part) => Math.abs((document.getElementById(part)?.getBoundingClientRect().top ?? 999)) < 120, {}, id)
+      .catch(() => faults.push(`the menu does not reach ${id}`))
+  }
+
   // The level check leads to a course of that list too.
   await open(page, 'level-test')
   while (await page.$('.options__unknown')) await page.click('.options__unknown')

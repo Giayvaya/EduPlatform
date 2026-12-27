@@ -52,7 +52,9 @@ export async function makeBook({ db, storage, printPdf }, slug, user = null, rec
   let old
   try {
     old = await db.tx(async (tx) => {
-      const [before] = await tx.query('SELECT file_id FROM course_books WHERE course_slug = $1 FOR UPDATE', [slug])
+      // The course, because the first time there is no book yet to lock.
+      await tx.query('SELECT 1 FROM courses WHERE slug = $1 FOR UPDATE', [slug])
+      const [before] = await tx.query('SELECT file_id FROM course_books WHERE course_slug = $1', [slug])
       await tx.query(
         `INSERT INTO course_books (course_slug, file_id, bytes, made_by, contents) VALUES ($1, $2, $3, $4, $5)
          ON CONFLICT (course_slug) DO UPDATE SET file_id = excluded.file_id, bytes = excluded.bytes, made_at = now(),
@@ -82,7 +84,7 @@ export function createBooks({ db, storage, printPdf, audit }) {
     if (!book) throw missing()
     if (!book.owned && !isStaff(user)) throw book.on_sale ? new Problem(403, 'course_needed', { course: params[0] }) : missing()
     const file = { area: AREA, id: book.id, bytes: book.bytes, mime: 'application/pdf', original_name: `${inOne(book, 'title', book.lang)}.pdf` }
-    sendFile(req, res, { file, storage, download: true })
+    await sendFile(req, res, { file, storage, download: true })
   }
 
   async function bookAgain({ user, params }) {
@@ -96,11 +98,11 @@ export function createBooks({ db, storage, printPdf, audit }) {
     const [chapters, [exam], [book]] = await Promise.all([
       chaptersOf(db, course, PARTS.book),
       db.query('SELECT content, minutes, pass_percent, live FROM exams WHERE course_slug = $1', [course.slug]),
-      db.query('SELECT made_at, bytes, contents FROM course_books WHERE course_slug = $1', [course.slug]),
+      db.query('SELECT made_at, contents FROM course_books WHERE course_slug = $1', [course.slug]),
     ])
     return {
       exam: exam ? { content: exam.content, minutes: exam.minutes, passPercent: exam.pass_percent, live: exam.live } : null,
-      book: book ? { madeAt: book.made_at, bytes: Number(book.bytes), old: book.contents !== contentsOf(course, chapters) } : null,
+      book: book ? { madeAt: book.made_at, old: book.contents !== contentsOf(course, chapters) } : null,
       canMakeBook: chapters.length > 0,
     }
   }

@@ -24,8 +24,9 @@ function keepWords(text) {
   return joined.get(text)
 }
 
-/** Puts values into a text: fill('{done} of {total}', { done: 1, total: 5 }). */
-export const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => values[name])
+/** Puts values into a text: fill('{done} of {total}', { done: 1, total: 5 }). '{count|day|days}' is "day" only for 1. */
+export const fill = (text, values) =>
+  text.replace(/\{(\w+)(?:\|(\w+)\|(\w+))?\}/g, (_, name, one, many) => (one ? (String(values[name]) === '1' ? one : many) : values[name]))
 
 /** The same for a whole text. The values may be texts too, and each language gets its own. */
 export const fillText = (text, values) =>
@@ -48,18 +49,20 @@ export function matches(query, ...texts) {
 const BURMESE_MONTHS = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'သြဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ']
 
 /** Date and time. Browsers do not format Burmese dates the way people write them. */
-export function formatDate(value, lang) {
+function formatDate(value, lang) {
   // Records saved by an earlier version hold a finished English text.
   if (!/^\d{4}-\d\d-\d\dT/.test(value)) return value
   const date = new Date(value)
+  // The year is told only when it is not this one.
+  const old = date.getFullYear() !== new Date().getFullYear()
   if (lang === 'my') {
     const hour = date.getHours()
     const part = hour < 4 ? 'ည' : hour < 12 ? 'မနက်' : hour < 16 ? 'နေ့လယ်' : hour < 19 ? 'ညနေ' : 'ည'
     const time = `${hour % 12 || 12}:${String(date.getMinutes()).padStart(2, '0')}`
-    return burmeseDigits(`${BURMESE_MONTHS[date.getMonth()]} ${date.getDate()} ရက်၊ ${part} ${time} နာရီ`)
+    return burmeseDigits(`${old ? `${date.getFullYear()} ခုနှစ် ` : ''}${BURMESE_MONTHS[date.getMonth()]} ${date.getDate()} ရက်၊ ${part} ${time} နာရီ`)
   }
   return new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-US', {
-    month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+    ...(old && { year: 'numeric' }), month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
   }).format(date)
 }
 

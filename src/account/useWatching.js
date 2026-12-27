@@ -4,6 +4,17 @@ import { load, save } from '../lib/storage'
 
 const EVERY = 15000 // How often the place is saved while playing.
 const DONE_AT = 0.9
+const SOON = 3000 // How soon a lost claim is tried again.
+
+/**
+ * What could not be sent earlier. `base` is the place the server had at that time:
+ * when it has another one now, the lesson went on on another device, and that place counts.
+ */
+function keptFor(key, base) {
+  const kept = load(key)
+  if (!kept || kept.seconds === undefined || (kept.base ?? 0) === base) return kept
+  return kept.done === undefined ? null : { done: kept.done }
+}
 
 /**
  * Keeps the place and the finished mark of one lesson on the server.
@@ -11,11 +22,11 @@ const DONE_AT = 0.9
  */
 export function useWatching({ lessonId, userId, saved, guarded }) {
   const key = `miristudy-place-${userId}-${lessonId}` // What could not be sent while the connection was lost.
-  const [first] = useState(() => ({ seconds: 0, done: false, ...saved, ...(userId && load(key)) }))
+  const [first] = useState(() => ({ seconds: 0, done: false, ...saved, ...(userId && keptFor(key, saved?.seconds ?? 0)) }))
   const [done, setDone] = useState(first.done)
   const [stopped, setStopped] = useState(false)
   const [error, setError] = useState(null)
-  const now = useRef({ seconds: first.seconds, sentAt: 0, changed: false, claimed: !guarded, finished: first.done })
+  const now = useRef({ seconds: first.seconds, base: saved?.seconds ?? 0, sentAt: 0, changed: false, claimed: !guarded, finished: first.done })
 
   const send = useCallback(
     async (values) => {
@@ -23,7 +34,8 @@ export function useWatching({ lessonId, userId, saved, guarded }) {
       const body = { seconds: now.current.seconds, ...values }
       Object.assign(now.current, { sentAt: Date.now(), changed: false })
       try {
-        await call(`/lessons/${lessonId}/progress`, body, { last: true })
+        const reply = await call(`/lessons/${lessonId}/progress`, body, { last: true })
+        now.current.base = reply.seconds
         save(key, null)
         setError(null)
       } catch (problem) {
@@ -31,7 +43,7 @@ export function useWatching({ lessonId, userId, saved, guarded }) {
           now.current.claimed = false
           setStopped(true)
         } else if (passing(problem)) {
-          save(key, { ...load(key), ...(body.seconds !== undefined && { seconds: body.seconds }), ...(body.done !== undefined && { done: body.done }) })
+          save(key, { ...load(key), ...(body.seconds !== undefined && { seconds: body.seconds, base: now.current.base }), ...(body.done !== undefined && { done: body.done }) })
         } else setError(problem)
       }
     },
@@ -45,7 +57,7 @@ export function useWatching({ lessonId, userId, saved, guarded }) {
 
   useEffect(() => {
     const resend = () => {
-      const kept = userId && load(key)
+      const kept = userId && keptFor(key, now.current.base)
       if (kept) send({ seconds: kept.seconds, done: kept.done })
     }
     queueMicrotask(resend)
@@ -69,6 +81,7 @@ export function useWatching({ lessonId, userId, saved, guarded }) {
       setError(null)
     } catch (problem) {
       if (!passing(problem)) setError(problem)
+      else now.current.sentAt = Date.now() - EVERY + SOON
     }
   }
 

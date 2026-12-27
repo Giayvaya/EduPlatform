@@ -47,7 +47,7 @@ test('staff build a teacher, a curriculum and a course, and visitors see them', 
 
   const list = await ok(visitor.get('/catalogue'))
   const shown = list.courses.find((item) => item.slug === slug)
-  assert.deepEqual([shown.lessons, shown.minutes, shown.days, shown.price], [2, 22, 120, null])
+  assert.deepEqual([shown.lessons, shown.days, shown.price], [2, 120, null])
   assert.equal(shown.teacher.slug, teacher.slug)
   assert.deepEqual(list.teachers.find((item) => item.slug === teacher.slug).name, { en: 'Daw Test', my: 'ဒေါ်စမ်း' })
 
@@ -86,8 +86,6 @@ test('a hidden teacher or course cannot be opened by its address, except by staf
     assert.equal((await ok(staff.get(`/courses/${slug}`))).hidden, true)
     assert.equal((await ok(student.get(`/courses/${slug}`))).owned, true)
     assert.equal((await student.get(`/lessons/${paid}`)).status, 200)
-    assert.equal((await ok(student.get(`/courses/${slug}/lessons`))).lessons.length, 2)
-    assert.equal((await ok(instructor.get(`/courses/${slug}/lessons`))).lessons.length, 0)
   }
   assert.equal((await visitor.get(`/teachers/${teacher.slug}`)).status, 404)
   assert.equal((await visitor.get(`/teachers/${teacher.slug}/photo`)).status, 404)
@@ -160,4 +158,19 @@ test('samples are marked, can be added twice, and leave nothing behind', async (
   const lessons = await count('lessons')
   assert.equal(await removeSamples(app.db), 3)
   assert.equal(await count('lessons'), lessons - 9)
+})
+
+test('a lesson on which work was started by mistake can be removed until something was made for it', async () => {
+  const { slug } = await newCourse()
+  const add = async () => {
+    const { id } = await ok(staff.post('/manage/lessons', { courseSlug: slug, title_en: 'Mistake', minutes: 10, position: 1 }))
+    return { id, work: (await ok(staff.post(`/manage/lessons/${id}/work`, { rightsConfirmed: true }))).id }
+  }
+  const [empty, used] = [await add(), await add()]
+  await ok(staff.post(`/submissions/${used.work}/move`, { to: 'in_production' }))
+  const { lessons } = await ok(staff.get('/manage'))
+  assert.deepEqual([empty, used].map(({ id }) => lessons.find((item) => item.id === id).removable), [true, false])
+  assert.equal((await staff.post(`/manage/lessons/${used.id}/remove`, {})).code, 'lesson_made')
+  await ok(staff.post(`/manage/lessons/${empty.id}/remove`, {}))
+  assert.equal((await staff.get(`/submissions/${empty.work}`)).status, 404)
 })

@@ -8,7 +8,6 @@ import HelpPage from '../pages/HelpPage'
 import LevelTestPage from '../pages/LevelTestPage'
 import './study.css'
 
-const AccountPages = lazy(() => import('../account'))
 const ACCOUNT_PAGES = ['login', 'register', 'join', 'apply', 'learn', 'sample-student', 'lesson', 'test', 'studio', 'staff', 'work']
 
 const TEXT = {
@@ -18,8 +17,27 @@ const TEXT = {
     'You can try the free lesson and the level check now, with no account.',
     '지금은 가입 없이 무료 강의와 수준 확인을 이용할 수 있습니다.',
   ),
+  failed: L('ဒီစာမျက်နှာကို ဖွင့်လို့မရပါဘူး', 'This page could not be opened', '페이지를 열 수 없습니다'),
+  failedBody: L('အင်တာနက်ကို စစ်ပြီး စာမျက်နှာကို ပြန်ဖွင့်ကြည့်ပါ။', 'Check your internet and load the page again.', '인터넷을 확인하고 페이지를 다시 불러오세요.'),
+  reload: L('ပြန်ဖွင့်ရန်', 'Reload', '새로고침'),
   free: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의'),
 }
+
+/** Shown when the account screens could not be fetched: no connection, or the site was updated meanwhile. */
+function LoadFailedPage() {
+  const { t } = useLang()
+  return (
+    <div className="wrap page narrow">
+      <h1>{t(TEXT.failed)}</h1>
+      <p className="lead">{t(TEXT.failedBody)}</p>
+      <button type="button" className="button" onClick={() => window.location.reload()}>
+        {t(TEXT.reload)}
+      </button>
+    </div>
+  )
+}
+
+const AccountPages = lazy(() => import('../account').catch(() => ({ default: LoadFailedPage })))
 
 /** Shown in place of the account screens while they are switched off. */
 function NotOpenPage() {

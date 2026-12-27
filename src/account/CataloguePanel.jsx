@@ -10,7 +10,6 @@ import { AnsweringPanel, CourseStudy } from './StudyPanels'
 import { courseTitle, lessonTitle } from './words'
 
 const TEXT = {
-  teachers: L('ဆရာများ', 'Teachers', '선생님'),
   none: L('ဆရာ မထည့်ရသေးပါဘူး။', 'No teachers yet.', '아직 선생님이 없습니다.'),
   add: L('ဆရာအသစ် ထည့်ရန်', 'Add a teacher', '선생님 추가'),
   details: L('ဆရာအချက်အလက်', 'Teacher details', '선생님 정보'),
@@ -146,14 +145,19 @@ export default function CataloguePanel() {
         const teacher = data.teachers.find((item) => item.id === (course?.teacher_id ?? query.get('teacher')))
         if (course) return <CourseEditor key={course.slug} course={course} teacher={teacher} data={data} reload={all.reload} />
         if (teacher) return <TeacherEditor key={teacher.id} teacher={teacher} data={data} reload={all.reload} />
-        return <TeacherList data={data} />
+        return <TeacherList data={data} reload={all.reload} />
       }}
     </Loaded>
   )
 }
 
-function TeacherList({ data }) {
+function TeacherList({ data, reload }) {
   const { t, n } = useLang()
+  const addTeacher = async (values) => {
+    const { id } = await call('/manage/teachers', values)
+    reload()
+    go(`?teacher=${id}`)
+  }
   return (
     <>
       {data.teachers.length === 0 ? (
@@ -179,7 +183,7 @@ function TeacherList({ data }) {
       )}
       <section className="panel">
         <h2>{t(TEXT.add)}</h2>
-        <TeacherForm submit={TEXT.add} position={data.teachers.length + 1} onSend={async (values) => go(`?teacher=${(await call('/manage/teachers', values)).id}`)} />
+        <TeacherForm submit={TEXT.add} position={data.teachers.length + 1} onSend={addTeacher} />
       </section>
     </>
   )
@@ -421,23 +425,21 @@ function CourseEditor({ course, teacher, data, reload }) {
                 {t(TEXT.work)}
               </a>
             ) : (
-              <>
-                <Form
-                  submit={TEXT.work}
-                  onSend={async (values) => {
-                    const { id } = await call(`/manage/lessons/${lesson.id}/work`, { rightsConfirmed: values.rights === 'on' })
-                    window.location.hash = `#/work/${id}`
-                  }}
-                >
-                  <p className="small">{t(TEXT.workHint)}</p>
-                  <label className="check">
-                    <input type="checkbox" name="rights" required />
-                    {t(TEXT.rights)}
-                  </label>
-                </Form>
-                <Action plain label={TEXT.removeLesson} onRun={() => call(`/manage/lessons/${lesson.id}/remove`, {}).then(reload)} />
-              </>
+              <Form
+                submit={TEXT.work}
+                onSend={async (values) => {
+                  const { id } = await call(`/manage/lessons/${lesson.id}/work`, { rightsConfirmed: values.rights === 'on' })
+                  window.location.hash = `#/work/${id}`
+                }}
+              >
+                <p className="small">{t(TEXT.workHint)}</p>
+                <label className="check">
+                  <input type="checkbox" name="rights" required />
+                  {t(TEXT.rights)}
+                </label>
+              </Form>
             )}
+            {lesson.removable && <Action plain label={TEXT.removeLesson} onRun={() => call(`/manage/lessons/${lesson.id}/remove`, {}).then(reload)} />}
           </details>
         ))}
         <details className="material">

@@ -61,9 +61,9 @@ function parseRouteFromHash() {
 
   if (/^#\/courses(\?|\/|$)/.test(hash)) {
     // #/courses, #/courses/<course>, #/courses/<course>/buy and #/courses/teacher/<teacher>
-    const [path, search = ''] = hash.split('?')
+    const [path] = hash.split('?')
     const [first, second] = path.split('/').slice(2).filter(Boolean).map(decode)
-    return first === 'teacher' && second ? { page: 'courses', teacher: second } : { page: 'courses', course: first, buying: second === 'buy', search }
+    return first === 'teacher' && second ? { page: 'courses', teacher: second } : { page: 'courses', course: first, buying: second === 'buy' }
   }
 
   if (/^#\/dashboard(\?|\/|$)/.test(hash)) {
@@ -88,7 +88,7 @@ function parseRouteFromHash() {
       .split('/')
       .filter(Boolean)
 
-    const quizId = decode(parts[0])
+    const quizId = parts[0] ? decode(parts[0]) : ''
     if (parts[1] === 'take') {
       return { page: 'quizzes', mode: 'take', quizId, attemptId: null }
     }
@@ -115,12 +115,14 @@ export default function App() {
   const [route, setRoute] = useState(parseRouteFromHash)
   const { t } = useLang()
   const { signedOut, user } = useSession()
+  const [section, setSection] = useState(null) // The part of the home page that was asked for: { id }.
 
   // Keep route state synced with browser back/forward navigation
   useEffect(() => {
     const handleHashChange = () => {
       const next = parseRouteFromHash()
       setRoute(next)
+      if (next.page !== 'home') setSection(null)
       // The feature pages move the view themselves (see src/study).
       if (window.location.hash.startsWith('#/') && next.page !== 'study') {
         window.scrollTo({ top: 0, behavior: 'instant' })
@@ -149,18 +151,9 @@ export default function App() {
       window.location.hash = targetHash
     }
     setRoute({ page })
-
-    if (page === 'home' && sectionId) {
-      // Wait for HomePage to render before scrolling to the section
-      setTimeout(() => {
-        const targetElement = document.getElementById(sectionId)
-        if (targetElement) {
-          targetElement.scrollIntoView()
-        }
-      }, 40)
-    } else {
-      window.scrollTo({ top: 0 })
-    }
+    // The home page moves to the section itself, because its courses arrive later.
+    setSection(sectionId && { id: sectionId })
+    if (!sectionId) window.scrollTo({ top: 0 })
   }
 
   const handleOpenClassroom = (courseId, lessonId = null) => {
@@ -185,17 +178,21 @@ export default function App() {
     }
 
     if (window.location.hash.endsWith('/take')) {
+      // Leaving goes back to the page before, when that is where the quiz was opened.
+      if (mode === 'instructions' && window.history.state?.opened) return window.history.back()
       // Going back later must not start the quiz again.
       window.location.replace(targetHash)
     } else if (window.location.hash !== targetHash) {
+      const opened = mode === 'take' && targetHash === `${window.location.hash}/take`
       window.location.hash = targetHash
+      if (opened) window.history.replaceState({ opened }, '')
     }
     setRoute({ page: 'quizzes', mode, quizId, attemptId })
     window.scrollTo({ top: 0 })
   }
 
   const pages = {
-    home: () => <HomePage />,
+    home: () => <HomePage section={section} />,
     courses: () =>
       route.teacher ? (
         <TeacherPage key={route.teacher} slug={encodeURIComponent(route.teacher)} />
@@ -206,7 +203,7 @@ export default function App() {
       ) : route.course ? (
         <CoursePage key={route.course} slug={encodeURIComponent(route.course)} />
       ) : (
-        <CoursesPage key={route.search ?? ''} search={route.search ?? ''} />
+        <CoursesPage />
       ),
     dashboard: () => <DashboardPage />,
     classroom: () => (

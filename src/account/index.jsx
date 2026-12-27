@@ -19,7 +19,7 @@ const PAGES = {
   'sample-student': { page: SampleStudentPage },
   studio: { page: StudioPage, roles: ['instructor'] },
   staff: { page: StaffPage, roles: ['staff', 'admin'] },
-  work: { page: WorkPage, roles: ['instructor', 'staff', 'admin'] },
+  work: { page: WorkPage, roles: ['staff', 'admin'] },
 }
 
 /** Every account screen. Visitors download this file only when they open one. */

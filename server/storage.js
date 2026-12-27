@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { copyFile, mkdir, open, rm, stat } from 'node:fs/promises'
+import { copyFile, mkdir, open, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -10,7 +10,7 @@ const AREAS = ['raw-video', 'published-video', 'materials']
 const ID = /^[0-9a-f-]{36}$/
 
 /** Recognises a file by its first bytes, because a name or header can say anything. */
-export function sniff(head) {
+function sniff(head) {
   if (head.subarray(4, 8).toString('latin1') === 'ftyp') return 'video/mp4'
   if (head.subarray(0, 4).equals(Buffer.from([0x1a, 0x45, 0xdf, 0xa3]))) return 'video/webm'
   if (head.subarray(0, 5).toString('latin1') === '%PDF-') return 'application/pdf'
@@ -57,10 +57,14 @@ export function openDiskStorage(root) {
       const copyId = randomUUID()
       const target = locate(toArea, copyId)
       await mkdir(path.dirname(target), { recursive: true })
-      await copyFile(locate(fromArea, id), target)
-      return copyId
+      try {
+        await copyFile(locate(fromArea, id), target)
+        return copyId
+      } catch (error) {
+        await rm(target, { force: true })
+        throw error
+      }
     },
-    size: async (area, id) => (await stat(locate(area, id))).size,
     read: (area, id, range) => createReadStream(locate(area, id), range),
     remove: (area, id) => rm(locate(area, id), { force: true }),
   }

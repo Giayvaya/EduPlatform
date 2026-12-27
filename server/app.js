@@ -27,6 +27,7 @@ const INVITE_DAYS = 7
 const MAX_DEVICES = 2
 // From one address in 15 minutes. A whole class may share one connection.
 const MAX_REGISTRATIONS = 40
+const MAX_APPLICATIONS = 40
 // Sign-ins that are still being checked count as wrong ones, so this is far above one class.
 const MAX_LOGINS = 120
 const MAX_LOGINS_PER_PHONE = 5
@@ -109,7 +110,7 @@ export async function createApp(deps) {
   async function login({ req, res, body }) {
     const phone = normalisePhone(body.phone)
     const password = typeof body.password === 'string' ? body.password.slice(0, 200) : ''
-    const phoneKey = keyed(secret, phone ?? String(body.phone).slice(0, 40))
+    const phoneKey = keyed(secret, phone ?? (typeof body.phone === 'string' ? body.phone.slice(0, 40) : ''))
     const addressKey = keyed(secret, addressOf(req))
     // The attempt is written first, so many guesses sent at once are all counted.
     const [{ id }] = await db.query(
@@ -147,32 +148,37 @@ export async function createApp(deps) {
     return {}
   }
 
+  /** Written before the answer, so nobody can test a long list of numbers. Returns the id of the attempt. */
+  async function countAttempt(req, kind, phone, max) {
+    const addressKey = keyed(secret, addressOf(req))
+    const [{ id }] = await db.query(
+      'INSERT INTO login_attempts (kind, phone_key, address_key, succeeded) VALUES ($1, $2, $3, false) RETURNING id',
+      [kind, keyed(secret, phone), addressKey],
+    )
+    const [{ count }] = await db.query(
+      `SELECT count(*)::int AS count FROM login_attempts
+       WHERE kind = $1 AND address_key = $2 AND created_at > now() - interval '15 minutes'`,
+      [kind, addressKey],
+    )
+    if (count > max) {
+      await db.query('DELETE FROM login_attempts WHERE id = $1', [id])
+      throw new Problem(429, 'too_many_attempts')
+    }
+    return id
+  }
+
   /** A student makes an account alone. Everyone else needs a link from staff. */
   async function register({ req, res, body }) {
     if (!registering) throw new Problem(403, 'registration_closed')
     const name = need.text(body, 'name', 80)
     const phone = normalisePhone(body.phone)
     if (!phone) throw new Problem(400, 'phone_wrong')
-    const password = String(body.password ?? '')
+    const password = typeof body.password === 'string' ? body.password : ''
     const problem = passwordProblem(password, phone)
     if (problem) throw new Problem(400, problem)
     if (body.acceptTerms !== true) throw new Problem(400, 'terms_needed')
 
-    // Written before the answer, so nobody can test a long list of numbers here.
-    const addressKey = keyed(secret, addressOf(req))
-    const [{ id }] = await db.query(
-      `INSERT INTO login_attempts (kind, phone_key, address_key, succeeded) VALUES ('register', $1, $2, false) RETURNING id`,
-      [keyed(secret, phone), addressKey],
-    )
-    const [{ count }] = await db.query(
-      `SELECT count(*)::int AS count FROM login_attempts
-       WHERE kind = 'register' AND address_key = $1 AND created_at > now() - interval '15 minutes'`,
-      [addressKey],
-    )
-    if (count > MAX_REGISTRATIONS) {
-      await db.query('DELETE FROM login_attempts WHERE id = $1', [id])
-      throw new Problem(429, 'too_many_attempts')
-    }
+    const id = await countAttempt(req, 'register', phone, MAX_REGISTRATIONS)
     // Otherwise a stranger could take the number of someone staff have just invited.
     const [invited] = await db.query(
       `SELECT 1 FROM invites WHERE phone = $1 AND purpose = 'join' AND used_at IS NULL AND expires_at > now()`,
@@ -250,7 +256,7 @@ export async function createApp(deps) {
 
   async function acceptInvite({ params, body, res }) {
     const waiting = await openInvite(db, params[0])
-    const password = String(body.password ?? '')
+    const password = typeof body.password === 'string' ? body.password : ''
     const problem = passwordProblem(password, waiting.phone)
     if (problem) throw new Problem(400, problem)
     const teacher = waiting.purpose === 'join' && waiting.role === 'instructor'
@@ -307,12 +313,13 @@ export async function createApp(deps) {
   /** The newest accounts, or with `text` those whose name or phone number has it. */
   const people = ({ body }) => {
     const text = body ? need.text(body, 'text', 80) : ''
-    const typed = text.replace(/[၀-၉]/g, (digit) => digit.charCodeAt(0) - 0x1040).replace(/\D/g, '')
+    // A name can hold a number too ("Kyaw 7"), and that is not a part of a phone number.
+    const typed = /\p{L}/u.test(text) ? '' : text.replace(/[၀-၉]/g, (digit) => digit.charCodeAt(0) - 0x1040).replace(/\D/g, '')
     // 09 123 and +95 9 123 are the same number, and a part of a number can begin with 0 as well.
     const numbers = [typed, typed.replace(/^0+/, ''), (normalisePhone(text) ?? '').slice(1)].filter(Boolean)
     return db
       .query(
-        `SELECT u.id, u.display_name AS name, u.phone, u.role, u.active, u.phone_confirmed, u.last_login_at, u.can_see_materials AS materials,
+        `SELECT u.id, u.display_name AS name, u.phone, u.role, u.active, u.phone_confirmed, u.can_see_materials AS materials,
                 coalesce(json_agg(json_build_object('slug', e.course_slug, 'endsAt', e.ends_at) ORDER BY e.starts_at)
                   FILTER (WHERE e.course_slug IS NOT NULL), '[]') AS courses
          FROM users u LEFT JOIN enrollments e ON e.user_id = u.id
@@ -411,7 +418,7 @@ export async function createApp(deps) {
 
   // ---------------------------------------------------------- recruitment
 
-  async function apply({ user, body }) {
+  async function apply({ user, req, body }) {
     if (!recruiting && !isStaff(user)) throw new Problem(403, 'recruiting_closed')
     const phone = normalisePhone(body.phone)
     if (!phone) throw new Problem(400, 'phone_wrong')
@@ -422,6 +429,7 @@ export async function createApp(deps) {
       need.text(body, 'experience', 4000),
       need.link(body, 'sampleUrl'),
     ]
+    if (!isStaff(user)) await countAttempt(req, 'apply', phone, MAX_APPLICATIONS)
     const [open] = await db.query(`SELECT 1 FROM applications WHERE phone = $1 AND status IN ('new', 'reviewing')`, [phone])
     // The same answer as a new application, so nobody can test who has applied.
     if (open) return {}
@@ -458,83 +466,65 @@ export async function createApp(deps) {
 
   // ----------------------------------------------------------- production
 
-  /** The submission, if this user may see it. */
-  async function visibleSubmission(user, id) {
+  async function findSubmission(id) {
     const [submission] = await db.query(
-      `SELECT s.*, coalesce(u.display_name, t.name_en, '') AS instructor, s.instructor_id IS NULL AS by_staff, c.exam, c.lang AS course_lang, c.title_my, c.title_en, c.title_ko
-       FROM submissions s JOIN courses c ON c.slug = s.course_slug
-       LEFT JOIN users u ON u.id = s.instructor_id LEFT JOIN teachers t ON t.id = c.teacher_id
+      `SELECT s.*, coalesce(t.name_en, '') AS instructor, c.lang AS course_lang, c.title_my, c.title_en, c.title_ko
+       FROM submissions s JOIN courses c ON c.slug = s.course_slug LEFT JOIN teachers t ON t.id = c.teacher_id
        WHERE s.id = $1`,
       [id],
     )
-    if (!submission || !(isStaff(user) || submission.instructor_id === user.id)) throw missing()
+    if (!submission) throw missing()
     return submission
   }
 
-  const submissions = async ({ user }) => ({
+  const submissions = async () => ({
     submissions: await db.query(
-      `SELECT s.id, s.title, s.course_slug, s.status, s.updated_at, coalesce(u.display_name, t.name_en, '') AS instructor,
+      `SELECT s.id, s.title, s.course_slug, s.status, coalesce(t.name_en, '') AS instructor,
               (SELECT count(DISTINCT kind)::int FROM materials m WHERE m.submission_id = s.id AND m.status = 'approved') AS approved
-       FROM submissions s JOIN courses c ON c.slug = s.course_slug
-       LEFT JOIN users u ON u.id = s.instructor_id LEFT JOIN teachers t ON t.id = c.teacher_id
-       WHERE $1 OR s.instructor_id = $2 ORDER BY s.updated_at DESC LIMIT 500`,
-      [isStaff(user), user.id],
+       FROM submissions s JOIN courses c ON c.slug = s.course_slug LEFT JOIN teachers t ON t.id = c.teacher_id
+       ORDER BY s.updated_at DESC LIMIT 500`,
     ),
   })
 
-  async function showSubmission({ user, params }) {
-    const submission = await visibleSubmission(user, params[0])
-    const [files, materials, runs, history, lessons] = await Promise.all([
-      db.query('SELECT id, area, original_name, mime, bytes, created_at FROM files WHERE submission_id = $1 ORDER BY created_at DESC', [submission.id]),
+  async function showSubmission({ params }) {
+    const submission = await findSubmission(params[0])
+    const [files, materials, runs, [lesson]] = await Promise.all([
+      db.query('SELECT id, area FROM files WHERE submission_id = $1 ORDER BY created_at DESC', [submission.id]),
       db.query(
-        `SELECT DISTINCT ON (kind) id, kind, version, lang, status, source, content, warnings, pdf_file_id, created_at
+        `SELECT DISTINCT ON (kind) id, kind, version, lang, status, source, content, warnings, pdf_file_id
          FROM materials WHERE submission_id = $1 ORDER BY kind, version DESC`,
         [submission.id],
       ),
-      isStaff(user)
-        ? db.query(
-            // A run this old was cut off by a crash. `generate` closes it on the next try.
-            `SELECT DISTINCT ON (kind) kind, started_at,
-                    CASE WHEN stale THEN 'failed' ELSE status END AS status,
-                    CASE WHEN stale THEN 'ai_interrupted' ELSE error_code END AS error_code
-             FROM (SELECT *, status = 'running' AND started_at < now() - interval '20 minutes' AS stale FROM ai_runs) runs
-             WHERE submission_id = $1 ORDER BY kind, started_at DESC`,
-            [submission.id],
-          )
-        : [],
       db.query(
-        `SELECT a.action, a.created_at, u.display_name AS actor FROM audit_log a LEFT JOIN users u ON u.id = a.actor_id
-         WHERE a.target = $1 ORDER BY a.id DESC LIMIT 30`,
+        // A run this old was cut off by a crash. `generate` closes it on the next try.
+        `SELECT DISTINCT ON (kind) kind,
+                CASE WHEN stale THEN 'failed' ELSE status END AS status,
+                CASE WHEN stale THEN 'ai_interrupted' ELSE error_code END AS error_code
+         FROM (SELECT *, status = 'running' AND started_at < now() - interval '20 minutes' AS stale FROM ai_runs) runs
+         WHERE submission_id = $1 ORDER BY kind, started_at DESC`,
         [submission.id],
       ),
       db.query('SELECT id, is_free, live, position, video_embed FROM lessons WHERE submission_id = $1', [submission.id]),
     ])
-    return { submission, files, materials, runs, history, lesson: lessons[0] ?? null }
+    return { submission, files, materials, runs, lesson: lesson ?? null }
   }
 
-  async function reviseSubmission({ user, params, body }) {
-    const submission = await visibleSubmission(user, params[0])
-    const byStaff = submission.by_staff && isStaff(user)
-    if (!byStaff && submission.instructor_id !== user.id) throw new Problem(403, 'not_allowed')
-    // Staff add the transcript of a bought recording whenever they have it.
-    const allowed = byStaff ? ['submitted', 'changes_requested', 'in_production'] : ['submitted', 'changes_requested']
-    if (!allowed.includes(submission.status)) throw new Problem(409, 'status_changed')
+  async function reviseSubmission({ params, body }) {
+    const submission = await findSubmission(params[0])
     const [saved] = await db.query(
       `UPDATE submissions SET title = $2, transcript = $3, video_link = $4, updated_at = now()
-       WHERE id = $1 AND status = ANY($5) RETURNING id`,
-      [submission.id, need.text(body, 'title', 160), need.text(body, 'transcript', 200000, { optional: byStaff }), need.link(body, 'videoLink'), allowed],
+       WHERE id = $1 AND status IN ('submitted', 'in_production') RETURNING id`,
+      [submission.id, need.text(body, 'title', 160), need.text(body, 'transcript', 200000, { optional: true }), need.link(body, 'videoLink')],
     )
-    // Staff may have started production between the check and the save.
+    // Somebody may have moved the lesson on while this page was open.
     if (!saved) throw new Problem(409, 'status_changed')
     return {}
   }
 
   async function uploadVideo({ user, params, req }) {
-    const submission = await visibleSubmission(user, params[0])
-    const allowed = isStaff(user)
-      ? ['submitted', 'changes_requested', 'in_production', 'ready', 'unpublished']
-      : ['submitted', 'changes_requested']
-    if (!allowed.includes(submission.status)) throw new Problem(409, 'status_changed')
+    const submission = await findSubmission(params[0])
+    // Not while it is on the site: what students watch would no longer be this recording.
+    if (submission.status === 'published') throw new Problem(409, 'status_changed')
     // Refused before reading. Stopping half-way would cut the connection and lose this message.
     if (Number(req.headers['content-length']) > MAX_VIDEO_BYTES) throw new Problem(413, 'file_large')
     let name = 'video'
@@ -551,7 +541,7 @@ export async function createApp(deps) {
       db.tx(async (tx) => {
         // An upload can take an hour. The lesson may have moved on meanwhile.
         const [now] = await tx.query('SELECT status FROM submissions WHERE id = $1 FOR UPDATE', [submission.id])
-        if (!allowed.includes(now.status)) throw new Problem(409, 'status_changed')
+        if (now.status === 'published') throw new Problem(409, 'status_changed')
         await insertFile(tx, user, 'raw-video', submission.id, name, saved)
         await audit(tx, user, 'video_uploaded', submission.id)
       }),
@@ -579,7 +569,7 @@ export async function createApp(deps) {
   async function generate({ user, params, body }) {
     const kind = params[1]
     const lang = need.oneOf(body, 'lang', LANGS)
-    const submission = await visibleSubmission(user, params[0])
+    const submission = await findSubmission(params[0])
     if (submission.status !== 'in_production') throw new Problem(409, 'status_changed')
     if (submission.transcript.length < 200) throw new Problem(400, 'transcript_short')
 
@@ -639,7 +629,7 @@ export async function createApp(deps) {
   async function writeMaterial({ user, params, body }) {
     const kind = params[1]
     const lang = need.oneOf(body, 'lang', LANGS)
-    const submission = await visibleSubmission(user, params[0])
+    const submission = await findSubmission(params[0])
     const problems = contentProblems(kind, body.content)
     if (problems.length) throw new Problem(400, 'content_wrong', { problems: problems.slice(0, 10) })
     const warnings = evidenceWarnings(kind, body.content, submission.transcript)
@@ -697,31 +687,31 @@ export async function createApp(deps) {
   }
 
   async function move({ user, params, body }) {
-    const submission = await visibleSubmission(user, params[0])
+    const submission = await findSubmission(params[0])
     const to = String(body.to)
-    const own = submission.instructor_id === user.id && submission.status === 'changes_requested' && to === 'submitted'
-    if (!own && !isStaff(user)) throw new Problem(403, 'not_allowed')
     if (!canMove(submission.status, to)) throw new Problem(409, 'move_refused')
-    const note = to === 'changes_requested' ? need.text(body, 'note', 2000) : ''
 
     let copy = null
     if (to === 'published') copy = await prepareVideo(submission, body)
 
+    let replaced = []
     const change = async (tx) => {
       const [moved] = await tx.query(
-        `UPDATE submissions SET status = $3, staff_note = $4, updated_at = now() WHERE id = $1 AND status = $2 RETURNING id`,
-        [submission.id, submission.status, to, note],
+        `UPDATE submissions SET status = $3, updated_at = now() WHERE id = $1 AND status = $2 RETURNING id`,
+        [submission.id, submission.status, to],
       )
       if (!moved) throw new Problem(409, 'status_changed')
       if (to === 'ready') await requireAllApproved(tx, submission.id)
-      if (to === 'published') await publish(tx, user, submission, body, copy)
+      if (to === 'published') replaced = await publish(tx, user, submission, body, copy)
       if (to === 'unpublished') {
         await tx.query('UPDATE lessons SET live = false WHERE submission_id = $1', [submission.id])
       }
       await audit(tx, user, `moved_to_${to}`, submission.id)
       return {}
     }
-    return copy?.isNew ? keepFile('published-video', copy.file.id, () => db.tx(change)) : db.tx(change)
+    const moved = await (copy?.isNew ? keepFile('published-video', copy.file.id, () => db.tx(change)) : db.tx(change))
+    for (const { id: old } of replaced) await storage.remove('published-video', old).catch((problem) => console.error('Could not remove a file:', problem))
+    return moved
   }
 
   async function requireAllApproved(tx, submissionId) {
@@ -757,6 +747,7 @@ export async function createApp(deps) {
     return { file: { ...raw, id: await storage.copy('raw-video', raw.id, 'published-video') }, isNew: true }
   }
 
+  /** Returns the copies that are no longer used. The recording itself stays, so nothing is lost. */
   async function publish(tx, user, submission, body, video) {
     if (video.isNew) {
       await insertFile(tx, user, 'published-video', submission.id, video.file.original_name, video.file)
@@ -771,14 +762,16 @@ export async function createApp(deps) {
          sample_video = NULL, live = true, published_at = now(), published_by = excluded.published_by`,
       [submission.id, submission.course_slug, submission.title, position, body.isFree === true, video.file?.id ?? null, video.embed ?? null, user.id],
     )
+    return tx.query(`DELETE FROM files WHERE submission_id = $1 AND area = 'published-video' AND id IS DISTINCT FROM $2 RETURNING id`, [
+      submission.id,
+      video.file?.id ?? null,
+    ])
   }
 
-  /** Production files: staff, or the instructor who owns the lesson. */
-  async function productionFile({ user, params, req, res }) {
+  async function productionFile({ params, req, res }) {
     const [file] = await db.query('SELECT * FROM files WHERE id = $1', [params[0]])
     if (!file) throw missing()
-    await visibleSubmission(user, file.submission_id)
-    sendFile(req, res, { file, storage })
+    await sendFile(req, res, { file, storage })
   }
 
   // ------------------------------------------------------------ published
@@ -787,15 +780,14 @@ export async function createApp(deps) {
   async function openLesson(user, id) {
     const [lesson] = await db.query(
       `SELECT l.*, c.title_my AS course_my, c.title_en AS course_en, c.title_ko AS course_ko, ${ON_SALE} AS on_sale,
-              ${HAS_COURSE('l.course_slug', '$2')} AS enrolled,
-              s.instructor_id
+              ${HAS_COURSE('l.course_slug', '$2')} AS enrolled
        FROM lessons l JOIN courses c ON c.slug = l.course_slug
-       LEFT JOIN teachers t ON t.id = c.teacher_id LEFT JOIN submissions s ON s.id = l.submission_id
+       LEFT JOIN teachers t ON t.id = c.teacher_id
        WHERE l.id = $1 AND l.live`,
       [id, user?.id ?? null],
     )
     if (!lesson) throw missing()
-    const allowed = (lesson.is_free && lesson.on_sale) || lesson.enrolled || isStaff(user) || lesson.instructor_id === user?.id
+    const allowed = (lesson.is_free && lesson.on_sale) || lesson.enrolled || isStaff(user)
     // The course page is public, so this tells nothing new, and it says what to do.
     if (!allowed) throw lesson.on_sale ? new Problem(403, 'course_needed', { course: lesson.course_slug }) : missing()
     return lesson
@@ -807,19 +799,6 @@ export async function createApp(deps) {
        WHERE m.submission_id = $1 AND ${OPEN_MATERIAL} ORDER BY m.kind, m.version DESC`,
       [submissionId],
     )
-
-  async function courseLessons({ user, params }) {
-    return {
-      lessons: await db.query(
-        // Only for people who have the course. Everyone else reads the course page.
-        `SELECT l.id, l.title, l.title_my, l.title_ko FROM lessons l
-         WHERE l.course_slug = $1 AND l.live
-           AND ($2 OR ${HAS_COURSE('l.course_slug', '$3')})
-         ORDER BY l.position, l.published_at, l.id`,
-        [params[0], isStaff(user), user.id],
-      ),
-    }
-  }
 
   async function showLesson({ user, params }) {
     const lesson = await openLesson(user, params[0])
@@ -839,8 +818,6 @@ export async function createApp(deps) {
         sample_video: lesson.sample_video,
         has_file: Boolean(lesson.video_file_id),
         is_free: lesson.is_free,
-        minutes: lesson.minutes,
-        book_page: lesson.book_page,
         owned: lesson.enrolled,
       },
       ...(await learning.around(user, lesson)),
@@ -858,7 +835,7 @@ export async function createApp(deps) {
     const lesson = await openLesson(user, params[0])
     const [file] = await db.query('SELECT * FROM files WHERE id = $1', [lesson.video_file_id])
     if (!file) throw missing()
-    sendFile(req, res, { file, storage })
+    await sendFile(req, res, { file, storage })
   }
 
   async function lessonPdf({ user, params, req, res }) {
@@ -867,7 +844,7 @@ export async function createApp(deps) {
     const material = (await openMaterials(lesson.submission_id)).find((item) => item.kind === params[1] && item.kind !== 'quiz')
     const [file] = await db.query('SELECT * FROM files WHERE id = $1', [material?.pdf_file_id ?? null])
     if (!file) throw missing()
-    sendFile(req, res, { file, storage, download: true })
+    await sendFile(req, res, { file, storage, download: true })
   }
 
   async function answerQuiz({ user, params, body }) {
@@ -897,7 +874,6 @@ export async function createApp(deps) {
 
   const anyone = null
   const signedIn = ['student', 'instructor', 'staff', 'admin']
-  const makers = ['instructor', 'staff', 'admin']
   const id = '([0-9a-f-]{36})'
   const kind = `(${KINDS.join('|')})`
 
@@ -927,18 +903,17 @@ export async function createApp(deps) {
     ['GET', '/applications', STAFF, applications],
     ['POST', `/applications/${id}/review`, STAFF, reviewApplication],
 
-    ['GET', '/submissions', makers, submissions],
-    ['GET', `/submissions/${id}`, makers, showSubmission],
-    ['POST', `/submissions/${id}`, makers, reviseSubmission],
-    ['PUT', `/submissions/${id}/video`, makers, uploadVideo],
-    ['POST', `/submissions/${id}/move`, makers, move],
+    ['GET', '/submissions', STAFF, submissions],
+    ['GET', `/submissions/${id}`, STAFF, showSubmission],
+    ['POST', `/submissions/${id}`, STAFF, reviseSubmission],
+    ['PUT', `/submissions/${id}/video`, STAFF, uploadVideo],
+    ['POST', `/submissions/${id}/move`, STAFF, move],
     ['POST', `/submissions/${id}/materials/${kind}`, STAFF, writeMaterial],
     ['POST', `/submissions/${id}/materials/${kind}/generate`, STAFF, generate],
     ['POST', `/materials/${id}/review`, STAFF, reviewMaterial],
     ['POST', `/materials/${id}/pdf`, STAFF, makePdf],
-    ['GET', `/files/${id}`, makers, productionFile],
+    ['GET', `/files/${id}`, STAFF, productionFile],
 
-    ['GET', '/courses/([a-z0-9-]{1,80})/lessons', signedIn, courseLessons],
     ['GET', `/lessons/${id}`, anyone, showLesson],
     ['GET', `/lessons/${id}/video`, anyone, lessonVideo],
     ['GET', `/lessons/${id}/pdf/${kind}`, anyone, lessonPdf],

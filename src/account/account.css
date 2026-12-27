@@ -210,6 +210,10 @@
     background: var(--tint);
   }
 
+  .panel + .form {
+    margin-top: 24px;
+  }
+
   .panel > p + :is(.form, .actions, details) {
     margin-top: 14px;
   }
@@ -269,7 +273,7 @@
     font-size: 0.88rem;
   }
 
-  .status--changes_requested,
+  .status--off,
   .status--rejected {
     background: #fbdfe3;
     color: #8c1d33;

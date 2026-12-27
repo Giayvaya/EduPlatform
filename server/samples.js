@@ -121,9 +121,9 @@ export async function removeSamples(db) {
     await tx.query(`DELETE FROM lessons WHERE course_slug IN (${mine})`)
     await tx.query(`DELETE FROM enrollments WHERE course_slug IN (${mine})`)
     await tx.query(`DELETE FROM purchases WHERE method = 'test' AND course_slug IN (${mine})`)
-    // Only what this file made: no teacher account behind it and no uploaded file.
+    // Only what this file made: no uploaded file.
     await tx.query(
-      `DELETE FROM submissions s WHERE s.instructor_id IS NULL AND s.course_slug IN (${mine})
+      `DELETE FROM submissions s WHERE s.course_slug IN (${mine})
          AND NOT EXISTS (SELECT 1 FROM files f WHERE f.submission_id = s.id)`,
     )
     await tx.query(`UPDATE invites SET course_slug = NULL WHERE course_slug IN (${mine})`)

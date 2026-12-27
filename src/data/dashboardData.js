@@ -18,7 +18,7 @@ export const DASHBOARD_STORAGE_KEYS = {
   QUESTIONS: 'eduplatform_demo_questions_v1',
 }
 
-export const DEMO_STUDENT = { id: 'demo-student-kyle', firstName: 'Kyle' }
+export const DEMO_STUDENT = { firstName: 'Kyle' }
 
 // The other categories are written the same way in every language.
 export const CATEGORY_NAMES = { Korean: L('ကိုရီးယားဘာသာ', 'Korean', '한국어') }
@@ -30,7 +30,6 @@ export const ENROLLED_COURSES = [
     title: L('ကိုရီးယားစာ အခြေခံ - ဟန်ဂူးလ်နှင့် နေ့စဉ်သုံး သဒ္ဒါ', 'Korean Foundations: Hangul & Everyday Grammar', '한국어 기초: 한글과 일상 문법'),
     category: 'Korean',
     instructor: 'Min-Ji Park',
-    thumbnailTheme: 'powder',
     lastAccessed: L('ယနေ့', 'Today', '오늘'),
     summary: L(
       'ဟန်ဂူးလ် ဖတ်နည်း၊ အသံထွက်စည်းမျဉ်းနဲ့ နေ့စဉ်သုံး ယဉ်ကျေးတဲ့ သဒ္ဒါကို အခြေခံကစပြီး လေ့လာပါမယ်။',
@@ -51,7 +50,6 @@ export const ENROLLED_COURSES = [
     title: L('IELTS Academic Reading နှင့် Writing - Band 7.0+ နည်းဗျူဟာ', 'IELTS Academic Reading & Writing: Band 7.0+ Strategy', 'IELTS Academic 읽기와 쓰기: Band 7.0+ 전략'),
     category: 'IELTS',
     instructor: 'James Thornton',
-    thumbnailTheme: 'lavender',
     lastAccessed: L('မနေ့က', 'Yesterday', '어제'),
     summary: L(
       'Reading မေးခွန်းပုံစံတွေ၊ Task 1 ဒေတာအစီရင်ခံစာနဲ့ Task 2 စာစီစာကုံးကို လေ့ကျင့်ပါမယ်။',
@@ -72,7 +70,6 @@ export const ENROLLED_COURSES = [
     title: L('GED သင်္ချာ - အက္ခရာသင်္ချာနှင့် ပုစ္ဆာဖြေရှင်းခြင်း', 'GED Mathematical Reasoning: Algebra & Problem Solving', 'GED 수학: 대수와 문제 해결'),
     category: 'GED/IGCSE',
     instructor: 'Daniel Morales',
-    thumbnailTheme: 'sage',
     lastAccessed: L('လွန်ခဲ့တဲ့ ၂ ရက်က', '2 days ago', '2일 전'),
     summary: L(
       'အက္ခရာသင်္ချာ ကိန်းတန်း၊ မျဉ်းဖြောင့်ဂရပ်ဖ်၊ မညီမျှခြင်းနဲ့ စာသားပုစ္ဆာတွေကို လေ့ကျင့်ပါမယ်။',
@@ -92,7 +89,6 @@ export const ENROLLED_COURSES = [
     title: L('IGCSE သိပ္ပံ - ဇီဝ၊ ဓာတုနှင့် ရူပဗေဒ', 'IGCSE Coordinated Sciences: Biology, Chemistry & Physics', 'IGCSE 통합 과학: 생물, 화학, 물리'),
     category: 'GED/IGCSE',
     instructor: 'Dr. Nadia Rahman',
-    thumbnailTheme: 'peach',
     lastAccessed: L('လွန်ခဲ့တဲ့ ၃ ရက်က', '3 days ago', '3일 전'),
     summary: L(
       'IGCSE သိပ္ပံရဲ့ အဓိကသဘောတရား၊ စမ်းသပ်မှုပုံစံနဲ့ စာမေးပွဲ ဖြေဆိုနည်းကို ပြန်လေ့လာပါမယ်။',
@@ -109,25 +105,23 @@ export const ENROLLED_COURSES = [
 ]
 
 export const WEEKLY_STUDY_HOURS = [
-  { id: 'mon', short: L('လာ', 'Mon', '월'), day: L('တနင်္လာ', 'Mon', '월'), hours: 2.5, focus: L('ကိုရီးယားစာနှင့် IELTS', 'Korean & IELTS', '한국어와 IELTS') },
-  { id: 'tue', short: L('ဂါ', 'Tue', '화'), day: L('အင်္ဂါ', 'Tue', '화'), hours: 1.8, focus: L('GED သင်္ချာ', 'GED Math', 'GED 수학') },
-  { id: 'wed', short: L('ဟူး', 'Wed', '수'), day: L('ဗုဒ္ဓဟူး', 'Wed', '수'), hours: 3.2, focus: L('IELTS အရေး', 'IELTS Writing', 'IELTS 쓰기') },
-  { id: 'thu', short: L('တေး', 'Thu', '목'), day: L('ကြာသပတေး', 'Thu', '목'), hours: 2.0, focus: L('IGCSE သိပ္ပံ', 'IGCSE Sciences', 'IGCSE 과학') },
-  { id: 'fri', short: L('ကြာ', 'Fri', '금'), day: L('သောကြာ', 'Fri', '금'), hours: 2.8, focus: L('ကိုရီးယားသဒ္ဒါ', 'Korean Grammar', '한국어 문법') },
-  { id: 'sat', short: L('နေ', 'Sat', '토'), day: L('စနေ', 'Sat', '토'), hours: 3.5, focus: L('လေ့ကျင့်ခန်း ပြန်လည်သုံးသပ်ခြင်း', 'Practice Review', '연습 문제 복습') },
-  { id: 'sun', short: L('နွေ', 'Sun', '일'), day: L('တနင်္ဂနွေ', 'Sun', '일'), hours: 1.7, focus: L('အပတ်စဉ် ပြန်လှန်လေ့လာခြင်း', 'Weekly Recap', '한 주 정리') },
+  { id: 'mon', short: L('လာ', 'Mon', '월'), hours: 2.5, focus: L('ကိုရီးယားစာနှင့် IELTS', 'Korean & IELTS', '한국어와 IELTS') },
+  { id: 'tue', short: L('ဂါ', 'Tue', '화'), hours: 1.8, focus: L('GED သင်္ချာ', 'GED Math', 'GED 수학') },
+  { id: 'wed', short: L('ဟူး', 'Wed', '수'), hours: 3.2, focus: L('IELTS အရေး', 'IELTS Writing', 'IELTS 쓰기') },
+  { id: 'thu', short: L('တေး', 'Thu', '목'), hours: 2.0, focus: L('IGCSE သိပ္ပံ', 'IGCSE Sciences', 'IGCSE 과학') },
+  { id: 'fri', short: L('ကြာ', 'Fri', '금'), hours: 2.8, focus: L('ကိုရီးယားသဒ္ဒါ', 'Korean Grammar', '한국어 문법') },
+  { id: 'sat', short: L('နေ', 'Sat', '토'), hours: 3.5, focus: L('လေ့ကျင့်ခန်း ပြန်လည်သုံးသပ်ခြင်း', 'Practice Review', '연습 문제 복습') },
+  { id: 'sun', short: L('နွေ', 'Sun', '일'), hours: 1.7, focus: L('အပတ်စဉ် ပြန်လှန်လေ့လာခြင်း', 'Weekly Recap', '한 주 정리') },
 ]
 
 export const WEEKLY_GOAL_HOURS = 15
 
 export const UPCOMING_SCHEDULE = [
-  { id: 'sched-1', subject: L('ကိုရီးယားစာ - ဝိဘတ် လေ့ကျင့်ခန်း (은/는, 이/가)', 'Korean Foundations: Particle Practice (은/는, 이/가)', '한국어 기초: 조사 연습 (은/는, 이/가)'), category: 'Korean', date: L('ယနေ့', 'Today', '오늘'), time: '16:00 – 16:45', defaultCompleted: false },
-  { id: 'sched-2', subject: L('IELTS Writing Task 2 - အချိန်ကန့်သတ် စာစီစာကုံး အကြမ်း', 'IELTS Writing Task 2: Timed Essay Outline', 'IELTS Writing Task 2: 시간 안에 개요 쓰기'), category: 'IELTS', date: L('မနက်ဖြန်', 'Tomorrow', '내일'), time: '10:30 – 11:30', defaultCompleted: false },
-  { id: 'sched-3', subject: L('GED သင်္ချာ - မျဉ်းဖြောင့်ဂရပ်ဖ်နှင့် မျဉ်းစောင်းမှု', 'GED Math: Linear Graphs & Slope Review', 'GED 수학: 일차 그래프와 기울기 복습'), category: 'GED/IGCSE', date: L('နောက် ၂ ရက်', 'In 2 days', '2일 뒤'), time: '14:00 – 15:00', defaultCompleted: false },
-  { id: 'sched-4', subject: L('IGCSE သိပ္ပံ - အက်တမ်တည်ဆောက်ပုံ အနှစ်ချုပ်', 'IGCSE Sciences: Atomic Structure Summary Notes', 'IGCSE 과학: 원자 구조 요약 노트'), category: 'GED/IGCSE', date: L('နောက် ၃ ရက်', 'In 3 days', '3일 뒤'), time: '11:00 – 12:00', defaultCompleted: false },
+  { id: 'sched-1', subject: L('ကိုရီးယားစာ - ဝိဘတ် လေ့ကျင့်ခန်း (은/는, 이/가)', 'Korean Foundations: Particle Practice (은/는, 이/가)', '한국어 기초: 조사 연습 (은/는, 이/가)'), date: L('ယနေ့', 'Today', '오늘'), time: '16:00 – 16:45', defaultCompleted: false },
+  { id: 'sched-2', subject: L('IELTS Writing Task 2 - အချိန်ကန့်သတ် စာစီစာကုံး အကြမ်း', 'IELTS Writing Task 2: Timed Essay Outline', 'IELTS Writing Task 2: 시간 안에 개요 쓰기'), date: L('မနက်ဖြန်', 'Tomorrow', '내일'), time: '10:30 – 11:30', defaultCompleted: false },
+  { id: 'sched-3', subject: L('GED သင်္ချာ - မျဉ်းဖြောင့်ဂရပ်ဖ်နှင့် မျဉ်းစောင်းမှု', 'GED Math: Linear Graphs & Slope Review', 'GED 수학: 일차 그래프와 기울기 복습'), date: L('နောက် ၂ ရက်', 'In 2 days', '2일 뒤'), time: '14:00 – 15:00', defaultCompleted: false },
+  { id: 'sched-4', subject: L('IGCSE သိပ္ပံ - အက်တမ်တည်ဆောက်ပုံ အနှစ်ချုပ်', 'IGCSE Sciences: Atomic Structure Summary Notes', 'IGCSE 과학: 원자 구조 요약 노트'), date: L('နောက် ၃ ရက်', 'In 3 days', '3일 뒤'), time: '11:00 – 12:00', defaultCompleted: false },
 ]
-
-export const DEMO_ACHIEVEMENTS_COUNT = 6
 
 /** Invented questions. `asked` and `answered` say how many hours ago. Without a `name` it is the demo student's own. */
 export const DEMO_QUESTIONS = [

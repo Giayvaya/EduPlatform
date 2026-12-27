@@ -27,7 +27,7 @@
 
 예시 데이터의 진도, 노트, 퀴즈 기록은 방문자의 브라우저에만 저장됩니다.
 
-`main`에 올리면 GitHub Pages가 자동으로 다시 배포됩니다. Vercel은 `vercel deploy`로 따로 배포합니다.
+작업은 `main` 브랜치에서만 합니다. `main`에 올리면 GitHub Pages가 자동으로 다시 배포됩니다. Vercel은 `vercel deploy`로 따로 배포합니다.
 
 ## 내 컴퓨터에서 실행
 
@@ -63,7 +63,7 @@ npm run samples -- remove
 - **학생**은 이름, 전화번호, 비밀번호로 직접 가입합니다. 구매한 강좌가 학생 화면에 나타납니다. 결제를 연결하기 전에는 직원만 강좌를 줄 수 있습니다.
 - **강사와 직원**은 직원이 보낸 일회용 링크로만 가입합니다. 학생으로 먼저 가입한 사람도 링크를 열면 강사나 직원으로 바뀝니다.
 - 전화번호를 문자로 확인하지 않습니다. 직접 가입한 사람은 직원 화면에 "전화번호 미확인"으로 표시됩니다.
-- 비밀번호를 잊으면 직원이 재설정 링크를 만들어 보냅니다.
+- 비밀번호를 잊으면 직원이 재설정 링크를 만들어 보냅니다. 관리자가 잊었으면 `npm run admin -- "전화번호" "이름"`을 다시 실행해 재설정 링크를 만듭니다.
 - `REGISTRATION_OPEN=0`으로 회원가입만 닫을 수 있습니다.
 
 공개 사이트에서 켜려면 `DATABASE_URL`, `APP_SECRET`, `VITE_ACCOUNTS=1`을 설정하고 다시 배포해야 합니다.
@@ -127,7 +127,7 @@ npm test
 npm run test:browser
 ```
 
-`test:browser`는 `npm run dev`를 켜고 `npm run api`를 끈 상태에서 실행합니다.
+`test:browser`는 `npm run dev`를 켜고 `npm run api`를 끈 상태에서 실행합니다. `ERR_NO_BUFFER_SPACE`로 멈추면 뒤에 부분 이름을 붙여 나눠서 실행합니다: `node tests/browser.js http://localhost:5173 <사진 폴더> public,dashboard,demo` (나머지: `student`, `account`, `register`, `buying`, `closed`).
 
 `TEST_DRIVER=pg`를 설정하고 `npm test`를 실행하면 공개 사이트와 같은 PostgreSQL 드라이버로 테스트합니다. 시간이 더 걸립니다.
 
@@ -154,5 +154,4 @@ npm run test:browser
 - 데이터베이스 백업과 복구를 시험합니다.
 - 시험 정보를 공식 사이트와 다시 비교하고 `CHECKED_ON` 날짜를 바꿉니다.
 - 예시 선생님과 강좌를 지웁니다(`npm run samples -- remove`).
-- 홈의 학생 수, 평점, 강사 이름은 지어낸 예시입니다. 실제 기록으로 바꾸거나 지웁니다.
 - `index.html`의 `noindex` 줄을 지웁니다.

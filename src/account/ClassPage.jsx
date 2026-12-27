@@ -54,7 +54,7 @@ export function LessonPage({ route }) {
   return (
     <div className="wrap page">
       {!(ready && lesson.data) && <h1>{t(TEXT.lesson)}</h1>}
-      {ready && <Loaded from={lesson}>{(data) => <Lesson key={data.lesson.id} {...data} user={user} part={route.query.get('part')} />}</Loaded>}
+      {ready && <Loaded from={lesson}>{(data) => <Lesson key={data.lesson.id} {...data} user={user} part={route.query.get('part')} onFail={lesson.reload} />}</Loaded>}
       {course && (
         <div className="actions">
           {!user && (
@@ -71,7 +71,7 @@ export function LessonPage({ route }) {
   )
 }
 
-function Lesson({ lesson, materials, best, lessons, progress, note, mark, member, book, exam, user, part }) {
+function Lesson({ lesson, materials, best, lessons, progress, note, mark, member, book, exam, user, part, onFail }) {
   const { t, n } = useLang()
   const watching = useWatching({
     lessonId: lesson.id,
@@ -94,7 +94,8 @@ function Lesson({ lesson, materials, best, lessons, progress, note, mark, member
           {t(courseTitle(lesson.course))}
         </a>
         <h1>{t(lessonTitle(lesson))}</h1>
-        <LessonPlayer lesson={lesson} mark={mark} {...watching.player} />
+        {/* When the video stops working, asking for the lesson again tells why: signed out, or no longer open. */}
+        <LessonPlayer lesson={lesson} mark={mark} onFail={onFail} {...watching.player} />
         <ErrorNote error={watching.error} />
         <div className="class__bar">
           {before && (
@@ -280,13 +281,13 @@ function Files({ lesson, pdfs, book }) {
       <h2>{t(TEXT.files)}</h2>
       <div className="actions">
         {book && (
-          <a className="button" href={`/api/courses/${lesson.course_slug}/book`}>
+          <a className="button" href={`/api/courses/${lesson.course_slug}/book`} target="_blank" rel="noreferrer">
             <Icon name="book" size={18} />
             {t(TEXT.book)}
           </a>
         )}
         {pdfs.map((item) => (
-          <a key={item.kind} className="button button--quiet" href={`/api/lessons/${lesson.id}/pdf/${item.kind}`}>
+          <a key={item.kind} className="button button--quiet" href={`/api/lessons/${lesson.id}/pdf/${item.kind}`} target="_blank" rel="noreferrer">
             <Icon name="page" size={18} />
             {t(PDF_NAMES[item.kind])}
           </a>
@@ -299,12 +300,14 @@ function Files({ lesson, pdfs, book }) {
 const NOTE_AFTER = 1200 // Saves when the person stops typing for this long.
 
 /**
- * A note is kept in this browser until the server has it. `base` is what the server had when it was written:
+ * A note is kept in this browser until the server has it. `base` is what the server had when it was written,
+ * and `sent` a text that was on its way:
  * when another device changed the note meanwhile, both texts stay. The server cuts the spaces around a note.
  */
 const newest = (kept, saved) => {
   if (!kept || kept.text.trim() === saved) return saved
-  return kept.base.trim() === saved || !saved ? kept.text : `${saved}\n\n${kept.text}`
+  const own = [kept.base, kept.sent].some((text) => text?.trim() === saved)
+  return own || !saved ? kept.text : `${saved}\n\n${kept.text}`
 }
 
 function Notes({ lessonId, userId, saved }) {
@@ -315,21 +318,28 @@ function Notes({ lessonId, userId, saved }) {
   const [state, setState] = useState({ word: null, error: null })
   const waiting = useRef({ timer: null, body: first === saved ? null : first, base: saved })
 
+  // One request after another, so an older text can never arrive last.
   const post = useRef(async () => {
-    const { timer, body: text } = waiting.current
-    if (text === null) return
-    clearTimeout(timer)
-    Object.assign(waiting.current, { timer: null, body: null })
-    try {
-      await call(`/lessons/${lessonId}/note`, { text }, { last: true })
-      waiting.current.base = text
-      save(key, waiting.current.body === null ? null : { text: waiting.current.body, base: text })
-      if (waiting.current.body === null) setState({ word: TEXT.saved, error: null })
-    } catch (error) {
-      // Kept, so the next key or leaving the page tries again.
-      waiting.current.body ??= text
-      setState({ word: null, error })
+    const line = waiting.current
+    clearTimeout(line.timer)
+    if (line.busy) return
+    line.busy = true
+    while (line.body !== null) {
+      const text = line.body
+      Object.assign(line, { body: null, sent: text })
+      try {
+        await call(`/lessons/${lessonId}/note`, { text }, { last: true })
+        line.base = text
+        save(key, line.body === null ? null : { text: line.body, base: text })
+        if (line.body === null) setState({ word: TEXT.saved, error: null })
+      } catch (error) {
+        // Kept, so the next key or leaving the page tries again.
+        line.body ??= text
+        setState({ word: null, error })
+        break
+      }
     }
+    line.busy = false
   })
 
   useEffect(() => {
@@ -349,7 +359,7 @@ function Notes({ lessonId, userId, saved }) {
     const text = event.target.value
     setBody(text)
     setState({ word: TEXT.saving, error: null })
-    save(key, { text, base: waiting.current.base })
+    save(key, { text, base: waiting.current.base, sent: waiting.current.sent })
     clearTimeout(waiting.current.timer)
     Object.assign(waiting.current, { body: text, timer: setTimeout(() => post.current(), NOTE_AFTER) })
   }

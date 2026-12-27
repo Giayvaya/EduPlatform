@@ -137,36 +137,11 @@ export function IconByName({ name, size = 22 }) {
   }
 
   switch (name) {
-    case 'code':
-      return (
-        <svg {...commonProps}>
-          <path d="M8 9L4 12L8 15" />
-          <path d="M16 9L20 12L16 15" />
-          <path d="M14 6L10 18" />
-        </svg>
-      )
-    case 'chart':
-      return (
-        <svg {...commonProps}>
-          <path d="M4 19H20" />
-          <path d="M7 16V11" />
-          <path d="M12 16V7" />
-          <path d="M17 16V13" />
-        </svg>
-      )
     case 'compass':
       return (
         <svg {...commonProps}>
           <circle cx="12" cy="12" r="9" />
           <path d="M15.5 8.5L13.5 13.5L8.5 15.5L10.5 10.5L15.5 8.5Z" />
-        </svg>
-      )
-    case 'briefcase':
-      return (
-        <svg {...commonProps}>
-          <rect x="3" y="7" width="18" height="13" rx="2" />
-          <path d="M8 7V5C8 4.4 8.4 4 9 4H15C15.6 4 16 4.4 16 5V7" />
-          <path d="M3 12H21" />
         </svg>
       )
     case 'book':
@@ -183,13 +158,6 @@ export function IconByName({ name, size = 22 }) {
           <path d="M3 14L12 19L21 14" />
         </svg>
       )
-    case 'award':
-      return (
-        <svg {...commonProps}>
-          <circle cx="12" cy="9" r="5" />
-          <path d="M9 13.5L8 21L12 19L16 21L15 13.5" />
-        </svg>
-      )
     case 'users':
       return (
         <svg {...commonProps}>
@@ -204,13 +172,6 @@ export function IconByName({ name, size = 22 }) {
         <svg {...commonProps}>
           <circle cx="12" cy="12" r="9" />
           <path d="M12 7V12L15.5 14" />
-        </svg>
-      )
-    case 'shield':
-      return (
-        <svg {...commonProps}>
-          <path d="M12 3L5 6V11.5C5 16.1 8 19.8 12 21C16 19.8 19 16.1 19 11.5V6L12 3Z" />
-          <path d="M9 12L11 14L15.5 9.5" />
         </svg>
       )
     default:

@@ -47,7 +47,8 @@ export const keyed = (secret, value) => createHmac('sha256', secret).update(valu
 
 /** "09 123 456 789", "959…", "+959…" and "+95 09…" are one account. Returns null if it is not a phone number. */
 export function normalisePhone(input) {
-  const text = String(input ?? '')
+  if (typeof input !== 'string') return null
+  const text = input
     .replace(/[၀-၉]/g, (digit) => String('၀၁၂၃၄၅၆၇၈၉'.indexOf(digit)))
     .replace(/[\s().-]/g, '')
   let phone = text

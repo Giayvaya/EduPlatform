@@ -8,7 +8,7 @@ import MaterialEditor from './MaterialEditor'
 const TEXT = {
   exam: L('သင်တန်းစာမေးပွဲ', 'Course test', '강좌 시험'),
   noExam: L('စာမေးပွဲ မထည့်ရသေးပါဘူး။', 'This course has no test yet.', '아직 시험이 없습니다.'),
-  questions: L('မေးခွန်း {count} ခု', '{count} questions', '문제 {count}개'),
+  questions: L('မေးခွန်း {count} ခု', '{count} {count|question|questions}', '문제 {count}개'),
   pass: L('အောင်မှတ် {count}%', 'pass at {count}%', '합격 {count}%'),
   live: L('ဖော်ပြထားပါတယ်', 'On the site', '공개 중'),
   hidden: L('ဖျောက်ထားပါတယ်', 'Hidden', '숨김'),
@@ -17,6 +17,7 @@ const TEXT = {
   see: L('ကျောင်းသားမြင်ရတဲ့အတိုင်း ကြည့်ရန်', 'See it as a student', '학생 화면으로 보기'),
   minutes: L('အချိန် (မိနစ်)', 'Time (minutes)', '시험 시간 (분)'),
   passPercent: L('အောင်မှတ် (%)', 'To pass (%)', '합격 기준 (%)'),
+  upTo: L('၁ ကနေ {count} အထိ', 'From 1 to {count}', '1부터 {count}까지'),
   show: L('ဝဘ်ဆိုက်မှာ ဖော်ပြရန်', 'Show on the site', '사이트에 공개'),
   save: L('စာမေးပွဲ သိမ်းရန်', 'Save the test', '시험 저장'),
   saved: L('သိမ်းပြီးပါပြီ', 'Saved', '저장됨'),
@@ -64,7 +65,7 @@ function ExamPanel({ slug, exam, reload }) {
   const [form, setForm] = useState(() => ({ minutes: exam?.minutes ?? 20, passPercent: exam?.passPercent ?? 60, live: exam?.live ?? false }))
   const [saved, setSaved] = useState(false)
   const number = (name, label, max) => (
-    <Field label={label}>
+    <Field label={label} hint={fill(t(TEXT.upTo), { count: n(max) })}>
       <input
         type="number"
         inputMode="numeric"
@@ -139,7 +140,7 @@ function BookPanel({ slug, book, canMake, reload }) {
       <div className="actions">
         {canMake && <Action label={book ? TEXT.makeAgain : TEXT.make} onRun={() => call(`/manage/courses/${slug}/book`, {}).then(reload)} />}
         {book && (
-          <a className="button button--quiet" href={`/api/courses/${slug}/book`}>
+          <a className="button button--quiet" href={`/api/courses/${slug}/book`} target="_blank" rel="noreferrer">
             {t(TEXT.open)}
           </a>
         )}
@@ -151,6 +152,7 @@ function BookPanel({ slug, book, canMake, reload }) {
 /** Which account belongs to this teacher, and whether it may answer students. */
 export function AnsweringPanel({ teacher, accounts, reload }) {
   const { t } = useLang()
+  const [may, setMay] = useState(teacher.can_answer)
   return (
     <section className="panel">
       <h2>{t(TEXT.answering)}</h2>
@@ -160,7 +162,8 @@ export function AnsweringPanel({ teacher, accounts, reload }) {
         onSend={({ userId, canAnswer }) => call(`/manage/teachers/${teacher.id}/answering`, { userId, canAnswer: canAnswer === 'on' }).then(reload)}
       >
         <Field label={TEXT.account}>
-          <select name="userId" defaultValue={teacher.user_id ?? ''}>
+          {/* Only an account can answer, so one must be chosen first. */}
+          <select name="userId" defaultValue={teacher.user_id ?? ''} required={may}>
             <option value="">{t(TEXT.noAccount)}</option>
             {accounts.map((account) => (
               <option key={account.id} value={account.id}>
@@ -170,7 +173,7 @@ export function AnsweringPanel({ teacher, accounts, reload }) {
           </select>
         </Field>
         <label className="check">
-          <input type="checkbox" name="canAnswer" defaultChecked={teacher.can_answer} />
+          <input type="checkbox" name="canAnswer" checked={may} onChange={(event) => setMay(event.target.checked)} />
           {t(TEXT.mayAnswer)}
         </label>
       </Form>

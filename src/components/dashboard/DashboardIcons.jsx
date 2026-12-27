@@ -12,17 +12,6 @@ const baseIconProps = (size) => ({
   'aria-hidden': true,
 })
 
-export function DashboardIcon({ size = 19 }) {
-  return (
-    <svg {...baseIconProps(size)}>
-      <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
-      <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
-      <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
-      <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
-    </svg>
-  )
-}
-
 export function BookOpenIcon({ size = 19 }) {
   return (
     <svg {...baseIconProps(size)}>
@@ -63,15 +52,6 @@ export function SettingsIcon({ size = 19 }) {
   )
 }
 
-export function HomeReturnIcon({ size = 19 }) {
-  return (
-    <svg {...baseIconProps(size)}>
-      <path d="M19 12H5" />
-      <path d="M11 6L5 12L11 18" />
-    </svg>
-  )
-}
-
 export function CheckCircleIcon({ size = 19 }) {
   return (
     <svg {...baseIconProps(size)}>
@@ -86,18 +66,6 @@ export function ClockMetricIcon({ size = 19 }) {
     <svg {...baseIconProps(size)}>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7V12L15.2 14" />
-    </svg>
-  )
-}
-
-export function TrophyIcon({ size = 19 }) {
-  return (
-    <svg {...baseIconProps(size)}>
-      <path d="M8 4H16V10C16 12.2 14.2 14 12 14C9.8 14 8 12.2 8 10V4Z" />
-      <path d="M8 6H5V8.5C5 10 6.1 11 7.6 11H8" />
-      <path d="M16 6H19V8.5C19 10 17.9 11 16.4 11H16" />
-      <path d="M12 14V18" />
-      <path d="M8.5 20H15.5" />
     </svg>
   )
 }

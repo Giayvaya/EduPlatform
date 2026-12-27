@@ -262,6 +262,7 @@ export default function ClassroomPage({
 
             {/* Right Column: Course Progress & Expandable Curriculum Sidebar */}
             <CurriculumSidebar
+              key={course.id}
               chapters={course.chapters}
               activeLessonId={activeLesson.id}
               completedLessonIds={completedLessonIds}

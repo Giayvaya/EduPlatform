@@ -60,11 +60,14 @@ const TEXT = {
 export default function TestPage({ route }) {
   const { t } = useLang()
   const page = useApi(`/courses/${route.id}/exam`)
+  // Kept here: the marked paper stays readable when the course closed during the test.
+  const [paper, setPaper] = useState(null)
   const course = page.error?.course
   return (
     <div className="wrap page test">
-      {!page.data && <h1>{t(TEXT.test)}</h1>}
-      <Loaded from={page}>{(data) => <Test {...data} reload={page.reload} />}</Loaded>
+      {!page.data && (paper ? <Marked paper={paper} /> : <h1>{t(TEXT.test)}</h1>)}
+      <Loaded from={page}>{(data) => <Test {...data} paper={paper} setPaper={setPaper} reload={page.reload} />}</Loaded>
+      {!page.data && paper && <Explained paper={paper} />}
       {course && (
         <div className="actions">
           <a className="button" href={`#/courses/${course}`}>
@@ -78,10 +81,9 @@ export default function TestPage({ route }) {
 
 const LATE = 17 // The server closes a test 15 seconds after its end.
 
-function Test({ course, exam, open, results, reload }) {
+function Test({ course, exam, open, results, paper, setPaper, reload }) {
   const { t } = useLang()
   const [attempt, setAttempt] = useState(null)
-  const [paper, setPaper] = useState(null)
   const starting = useAction(async () => {
     const next = await call(`/courses/${course.slug}/exam`, {})
     setPaper(null)
@@ -111,15 +113,20 @@ function Test({ course, exam, open, results, reload }) {
       <Results results={results} />
       <ErrorNote error={starting.error} />
       <button type="button" className="button" disabled={starting.busy} onClick={() => starting.run()}>
-        {t(starting.busy ? TEXT.wait : open ? TEXT.resume : results.count > 0 || paper ? TEXT.again : TEXT.start)}
+        {t(starting.busy ? TEXT.wait : open && !paper ? TEXT.resume : results.count > 0 || paper ? TEXT.again : TEXT.start)}
       </button>
-      {paper && (
-        <section>
-          <h2>{t(TEXT.explained)}</h2>
-          <QuestionList questions={paper.questions} answers={paper.questions.map((item) => item.chosen)} marks={paper.questions} />
-        </section>
-      )}
+      {paper && <Explained paper={paper} />}
     </>
+  )
+}
+
+function Explained({ paper }) {
+  const { t } = useLang()
+  return (
+    <section>
+      <h2>{t(TEXT.explained)}</h2>
+      <QuestionList questions={paper.questions} answers={paper.questions.map((item) => item.chosen)} marks={paper.questions} />
+    </section>
   )
 }
 

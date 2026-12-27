@@ -1,3 +1,4 @@
+import { once } from 'node:events'
 import { Problem } from './problem.js'
 
 const JSON_LIMIT = 1024 * 1024
@@ -18,6 +19,8 @@ export async function readJson(req) {
     throw new Problem(400, 'bad_request')
   }
   if (ready !== undefined) return JSON.parse(JSON.stringify(asObject(ready)), storableJson)
+  // Refused before reading. Stopping half-way would cut the connection and lose this message.
+  if (Number(req.headers['content-length']) > JSON_LIMIT) throw new Problem(413, 'text_long')
   const chunks = []
   let size = 0
   for await (const chunk of req) {
@@ -62,7 +65,7 @@ export function sendJson(res, status, body) {
 }
 
 /** Sends a stored file, whole or in part, so playback can resume where it stopped. */
-export function sendFile(req, res, { file, storage, download }) {
+export async function sendFile(req, res, { file, storage, download }) {
   const size = Number(file.bytes)
   const headers = {
     'Content-Type': file.mime,
@@ -84,11 +87,21 @@ export function sendFile(req, res, { file, storage, download }) {
     headers['Content-Range'] = `bytes ${start}-${end}/${size}`
   }
   headers['Content-Length'] = range ? range.end - range.start + 1 : size
-  res.writeHead(range ? 206 : 200, headers)
-  if (req.method === 'HEAD') return res.end()
   const stream = storage.read(file.area, file.id, range)
+  try {
+    await once(stream, 'open')
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+    console.error('A stored file is missing:', file.area, file.id)
+    throw new Problem(404, 'not_found')
+  }
   stream.on('error', () => res.destroy())
   res.on('close', () => stream.destroy())
+  res.writeHead(range ? 206 : 200, headers)
+  if (req.method === 'HEAD' || res.destroyed) {
+    stream.destroy()
+    return res.end()
+  }
   stream.pipe(res)
 }
 
