@@ -374,12 +374,21 @@ export function getQuizById(quizId) {
   return DEMO_QUIZZES.find((q) => q.id === quizId) || null
 }
 
+/** A saved attempt that every page can show. Damaged ones are left out. */
+const isAttempt = (item) =>
+  typeof item?.id === 'string' &&
+  typeof item.quizId === 'string' &&
+  [item.score, item.totalMarks, item.percentage, item.correctCount, item.incorrectCount, item.timeTakenSeconds].every(Number.isFinite) &&
+  !Number.isNaN(Date.parse(item.completedAt)) &&
+  Boolean(item.answers) &&
+  typeof item.answers === 'object'
+
 export function loadQuizAttempts() {
   try {
     const raw = window.localStorage.getItem(QUIZ_STORAGE_KEYS.ATTEMPTS)
     if (!raw) return INITIAL_DEMO_ATTEMPTS
     const parsed = JSON.parse(raw)
-    return Array.isArray(parsed) ? parsed : INITIAL_DEMO_ATTEMPTS
+    return Array.isArray(parsed) ? parsed.filter(isAttempt) : INITIAL_DEMO_ATTEMPTS
   } catch {
     return INITIAL_DEMO_ATTEMPTS
   }
@@ -409,8 +418,23 @@ export function loadQuizDraft(quizId) {
   }
 }
 
-/** True while an unfinished quiz still has time left. */
-export const hasOpenQuizDraft = (quizId) => (loadQuizDraft(quizId)?.endsAt ?? 0) > Date.now()
+/**
+ * True while an unfinished quiz can go on. One with a single attempt stays open after its time as well:
+ * opening it hands in the saved answers, so it cannot be started a second time.
+ */
+export const hasOpenQuizDraft = (quiz) => {
+  const draft = loadQuizDraft(quiz.id)
+  return Boolean(draft) && (!quiz.allowRetake || draft.endsAt > Date.now())
+}
+
+/** Forgets every unfinished quiz. */
+export function clearQuizDrafts() {
+  try {
+    window.localStorage.removeItem(QUIZ_STORAGE_KEYS.DRAFTS)
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 export function saveQuizDraft(quizId, draft) {
   try {

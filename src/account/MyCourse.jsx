@@ -3,6 +3,7 @@ import { BookOpenIcon, NotesIcon, QuestionIcon, QuizIcon } from '../components/d
 import { SHARED, categoryName, timeLeft } from '../data/catalogue'
 import { L, fill, useLang } from '../lib/lang'
 import Icon from '../study/Icons'
+import { CourseQuestions } from './Questions'
 import { PDF_NAMES } from './words'
 
 const TEXT = {
@@ -35,30 +36,30 @@ const TEXT = {
   ),
   questions: L('ကိုယ့်မေးခွန်းများ', 'My questions', '내 질문'),
   noQuestions: L(
-    'မေးထားတာ မရှိသေးပါဘူး။ သင်ခန်းစာစာမျက်နှာက “မေးခွန်းနဲ့ အဖြေ” မှာ မေးလို့ရပါတယ်။',
-    'You have not asked anything yet. Ask under “Questions” on a lesson page.',
-    '아직 질문이 없습니다. 강의 화면의 ‘질문’에서 물어볼 수 있습니다.',
+    'ဒီသင်တန်းမှာ မေးခဲ့တာ မရှိပါဘူး။',
+    'You did not ask anything in this course.',
+    '이 강좌에서 올린 질문이 없습니다.',
   ),
   toLesson: L('သင်ခန်းစာ ကြည့်ရန်', 'Go to the lesson', '강의 들으러 가기'),
-  fresh: L('အဖြေအသစ်', 'New answer', '새 답변'),
   answered: L('ဖြေပြီးပါပြီ', 'Answered', '답변 완료'),
   waiting: L('အဖြေ စောင့်နေပါတယ်', 'Waiting for an answer', '답변 기다리는 중'),
 }
 
 const clock = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 
-/** Inside one course: its lessons, quizzes and test, files, notes and questions. */
-export default function MyCourse({ course, data, part, person }) {
+/** Inside one course: its lessons, quizzes and test, files, notes and Q&A. `reload` asks for the student's data again. */
+export default function MyCourse({ course, data, part, person, reload }) {
   const { t, n } = useLang()
   const mine = (rows) => rows.filter((row) => row.slug === course.slug)
   const questions = data.questions.filter((row) => row.lesson.slug === course.slug)
+  const fresh = questions.filter((row) => row.fresh).map((row) => row.id)
   const toLesson = (tab) => course.next && { href: `#/lesson/${course.next.id}?part=${tab}`, label: TEXT.toLesson }
   const views = {
     lessons: () => <Lessons course={course} />,
     quizzes: () => <Quizzes course={course} tests={mine(data.tests)} scores={mine(data.quizzes)} />,
     files: () => <Files course={course} />,
     notes: () => <Notes notes={mine(data.notes)} action={toLesson('notes')} />,
-    questions: () => <Questions questions={questions} action={toLesson('questions')} />,
+    questions: () => (course.active ? <CourseQuestions key={course.slug} course={course} fresh={fresh} onRead={reload} /> : <Questions questions={questions} />),
   }
   return (
     <CourseRoom
@@ -69,7 +70,7 @@ export default function MyCourse({ course, data, part, person }) {
       intro={[t(categoryName(course.exam)), t(course.teacher), course.active ? timeLeft(course.endsAt, { t, n }) : t(SHARED.ended)].filter(Boolean).join(' · ')}
       progress={{ done: course.done, total: course.lessons }}
       person={person}
-      fresh={questions.filter((row) => row.fresh).length}
+      fresh={fresh.length}
       views={views}
     />
   )
@@ -214,19 +215,19 @@ function Notes({ notes, action }) {
   )
 }
 
-function Questions({ questions, action }) {
+/** After the period has ended only the student's own questions are listed. */
+function Questions({ questions }) {
   const { t, date } = useLang()
-  const state = (row) => (row.fresh ? [TEXT.fresh, 'new'] : row.answers > 0 ? [TEXT.answered, 'good'] : [TEXT.waiting, 'open'])
+  const state = (row) => (row.answers > 0 ? [TEXT.answered, 'good'] : [TEXT.waiting, 'open'])
   return (
-    <RoomPanel title={TEXT.questions} empty={questions.length === 0 && TEXT.noQuestions} icon={QuestionIcon} action={action}>
+    <RoomPanel title={TEXT.questions} empty={questions.length === 0 && TEXT.noQuestions} icon={QuestionIcon}>
       <ul>
         {questions.map((row) => (
           <RoomRow
             key={row.id}
             mark={<QuestionIcon />}
-            look={row.fresh ? 'next' : row.answers > 0 && 'done'}
+            look={row.answers > 0 && 'done'}
             title={row.text}
-            href={row.lesson.open && `#/lesson/${row.lesson.id}?part=questions`}
             facts={[t(row.lesson.title), date(row.at)]}
             state={t(state(row)[0])}
             tone={state(row)[1]}

@@ -15,6 +15,7 @@ import { L } from '../lib/lang.js'
 export const DASHBOARD_STORAGE_KEYS = {
   COMPLETED_LESSONS: 'eduplatform_demo_completed_lessons_v1',
   COMPLETED_SESSIONS: 'eduplatform_demo_completed_sessions_v1',
+  QUESTIONS: 'eduplatform_demo_questions_v1',
 }
 
 export const DEMO_STUDENT = { id: 'demo-student-kyle', firstName: 'Kyle' }
@@ -127,6 +128,86 @@ export const UPCOMING_SCHEDULE = [
 ]
 
 export const DEMO_ACHIEVEMENTS_COUNT = 6
+
+/** Invented questions. `asked` and `answered` say how many hours ago. Without a `name` it is the demo student's own. */
+export const DEMO_QUESTIONS = [
+  {
+    id: 'question-kor-1',
+    courseId: 'enrolled-kor-101',
+    lessonId: 'kor-101-l4',
+    asked: 30,
+    text: L('ကိုယ့်ကိုယ်ကို မိတ်ဆက်တဲ့အခါ ဘာလို့ 제가 လို့ မပြောဘဲ 저는 လို့ ပြောတာလဲ။', 'When I introduce myself, why is it 저는 and not 제가?', '자기소개할 때 왜 제가가 아니라 저는이라고 하나요?'),
+    answered: 6,
+    answer: L(
+      'မိတ်ဆက်တာက “ကျွန်တော့်အကြောင်း” ကို ပြောတာမို့ အကြောင်းအရာကို ပြတဲ့ 는 ကို သုံးပါတယ်။ “ဘယ်သူလဲ” လို့ မေးတာကို ဖြေရင်တော့ 제가 လို့ ပြောပါတယ်။',
+      'An introduction is about you as the topic, so it takes 는. Use 제가 when you answer the question “Who?”.',
+      '자기소개는 ‘나’를 주제로 말하는 것이라 는을 씁니다. ‘누가?’라는 질문에 답할 때는 제가라고 합니다.',
+    ),
+  },
+  {
+    id: 'question-kor-2',
+    courseId: 'enrolled-kor-101',
+    lessonId: 'kor-101-l1',
+    name: 'Su Su',
+    asked: 52,
+    text: L('ㅐ နဲ့ ㅔ ရဲ့ အသံက တူတူပဲလား။', 'Do ㅐ and ㅔ sound the same?', 'ㅐ와 ㅔ는 소리가 같나요?'),
+    answered: 47,
+    answer: L(
+      'အခုခေတ် စကားပြောမှာ အသံက တော်တော်တူပါတယ်။ စာလုံးပေါင်းကိုတော့ စကားလုံးအလိုက် မှတ်ထားပါ။',
+      'In everyday speech today they sound almost the same. Learn the spelling together with each word.',
+      '요즘 일상 대화에서는 거의 같게 들립니다. 맞춤법은 단어와 함께 외우세요.',
+    ),
+  },
+  {
+    id: 'question-ielts-1',
+    courseId: 'enrolled-ielts-201',
+    lessonId: 'ielts-201-l2',
+    name: 'Min Thu',
+    asked: 28,
+    text: L('False နဲ့ Not Given ကို ဘယ်လို ခွဲရမလဲ။', 'How do I tell False from Not Given?', 'False와 Not Given은 어떻게 구별하나요?'),
+    answered: 20,
+    answer: L(
+      'စာပိုဒ်က ဆန့်ကျင်ဘက် ပြောထားရင် False ပါ။ စာပိုဒ်ထဲမှာ အဲဒီအချက်ကို လုံးဝ မပြောထားရင် Not Given ပါ။',
+      'It is False when the passage says the opposite. It is Not Given when the passage does not say it at all.',
+      '지문이 반대로 말하면 False, 지문에 그 내용이 아예 없으면 Not Given입니다.',
+    ),
+  },
+  {
+    id: 'question-ielts-2',
+    courseId: 'enrolled-ielts-201',
+    lessonId: 'ielts-201-l4',
+    asked: 5,
+    text: L('Task 2 မှာ စာလုံးရေ ၂၅၀ ထက် ပိုရေးရင် အမှတ်လျော့မလား။', 'Do I lose marks in Task 2 for writing more than 250 words?', 'Task 2에서 250단어보다 많이 쓰면 감점되나요?'),
+  },
+  {
+    id: 'question-ged-1',
+    courseId: 'enrolled-ged-101',
+    lessonId: 'ged-101-l3',
+    name: 'Hla Hla',
+    asked: 40,
+    text: L('မျဉ်းစောင်းမှု (slope) က အနုတ်ဖြစ်ရင် ဂရပ်ဖ်က ဘယ်လိုပုံ ဖြစ်မလဲ။', 'What does the graph look like when the slope is negative?', '기울기가 음수이면 그래프는 어떤 모양인가요?'),
+    answered: 33,
+    answer: L(
+      'ဘယ်ကနေ ညာကို သွားတဲ့အခါ မျဉ်းက အောက်ကို ဆင်းသွားပါတယ်။',
+      'The line goes down as you move from left to right.',
+      '왼쪽에서 오른쪽으로 갈수록 선이 내려갑니다.',
+    ),
+  },
+  {
+    id: 'question-igcse-1',
+    courseId: 'enrolled-igcse-201',
+    lessonId: 'igcse-201-l1',
+    name: 'Aung Aung',
+    asked: 70,
+    text: L('diffusion နဲ့ osmosis က ဘာကွာလဲ။', 'What is the difference between diffusion and osmosis?', '확산과 삼투는 어떻게 다른가요?'),
+    answered: 60,
+    answer: L(
+      'osmosis က ရေပဲ ဖြတ်လို့ရတဲ့ အမြှေးပါးကနေ ရေ ရွေ့တာပါ။ diffusion ကတော့ ဘယ်အမှုန်မဆို များတဲ့ဘက်ကနေ နည်းတဲ့ဘက်ကို ပျံ့သွားတာပါ။',
+      'Osmosis is water moving through a partially permeable membrane. Diffusion is any particles spreading from where there are more to where there are fewer.',
+      '삼투는 물이 선택적 투과성 막을 지나 이동하는 것이고, 확산은 입자가 많은 곳에서 적은 곳으로 퍼지는 것입니다.',
+    ),
+  },
+]
 
 export const DEMO_STUDY_NOTES = [
   {

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Icon from '../study/Icons'
-import { useAction } from '../lib/account'
+import { refreshSession, useAction, useSession } from '../lib/account'
 import { errorText } from '../lib/errors'
 import { L, useLang } from '../lib/lang'
 
@@ -15,6 +15,7 @@ const TEXT = {
   ),
   loading: L('ဖွင့်နေပါတယ်…', 'Loading…', '불러오는 중…'),
   copy: L('လင့်ခ်ကူးရန်', 'Copy link', '링크 복사'),
+  login: L('အကောင့်ဝင်ရန်', 'Sign in', '로그인'),
   copied: L('ကူးပြီးပါပြီ', 'Copied', '복사됨'),
   link: L(
     'ဒီလင့်ခ်ကို သက်ဆိုင်သူဆီပဲ Telegram ဒါမှမဟုတ် Viber နဲ့ ပို့ပါ။ တစ်ကြိမ်ပဲ သုံးလို့ရပြီး ၇ ရက်ကြာရင် သက်တမ်းကုန်ပါမယ်။',
@@ -25,11 +26,19 @@ const TEXT = {
 
 export function ErrorNote({ error }) {
   const { t } = useLang()
-  return error ? (
-    <p className="error-note" role="alert">
-      {t(errorText(error))}
-    </p>
-  ) : null
+  const { user } = useSession()
+  if (!error) return null
+  return (
+    <div className="error-note" role="alert">
+      <p>{t(errorText(error))}</p>
+      {/* The sign-in ended while the page was open. The page stays until the person has copied what they typed. */}
+      {error.code === 'login_needed' && user && (
+        <button type="button" className="button button--quiet" onClick={() => refreshSession()}>
+          {t(TEXT.login)}
+        </button>
+      )}
+    </div>
+  )
 }
 
 /** Shows loading and errors, then the content. */
@@ -44,10 +53,15 @@ export function Loaded({ from, children }) {
   )
 }
 
-/** A form that calls `onSend(values)` and shows progress and errors. When `closed` it can only be looked at. */
-export function Form({ onSend, submit, children, className = '', closed = false }) {
+/** A form that calls `onSend(values)` and shows progress and errors. When `closed` it can only be looked at. `beside`: another button next to the main one. */
+export function Form({ onSend, submit, children, className = '', closed = false, beside }) {
   const { t } = useLang()
   const { busy, error, run } = useAction(onSend)
+  const send = (
+    <button className="button" disabled={busy || closed}>
+      {t(busy ? TEXT.wait : submit)}
+    </button>
+  )
   return (
     <form
       className={`form ${className}`}
@@ -59,9 +73,14 @@ export function Form({ onSend, submit, children, className = '', closed = false 
       {closed && <p className="error-note">{t(TEXT.closed)}</p>}
       {children}
       <ErrorNote error={error} />
-      <button className="button" disabled={busy || closed}>
-        {t(busy ? TEXT.wait : submit)}
-      </button>
+      {beside ? (
+        <div className="actions">
+          {send}
+          {beside}
+        </div>
+      ) : (
+        send
+      )}
     </form>
   )
 }

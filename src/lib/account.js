@@ -6,17 +6,22 @@ export const ACCOUNTS = import.meta.env.VITE_ACCOUNTS === '1'
 async function read(response) {
   const data = await response.json().catch(() => null)
   if (response.ok && data) return data
-  throw Object.assign(new Error('request failed'), data?.error ?? { code: 'not_open' })
+  // A static copy of the site has no server at all; a broken server answers with a 5xx page.
+  throw Object.assign(new Error('request failed'), data?.error ?? { code: response.status >= 500 ? 'server_error' : 'not_open' })
 }
 
-/** Calls the server. A failure is an Error with the server's `code`. */
-export async function call(url, body) {
+/** Failures that can pass by themselves, so trying again later makes sense. */
+export const passing = (error) => ['offline', 'server_error'].includes(error.code)
+
+/** Calls the server. A failure is an Error with the server's `code`. `last`: also finishes while the page is being closed. */
+export async function call(url, body, { last = false } = {}) {
   let response
   try {
     response = await fetch(`/api${url}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
+      keepalive: last,
     })
   } catch {
     throw Object.assign(new Error('offline'), { code: 'offline' })
@@ -49,25 +54,31 @@ export function upload(url, file, onProgress) {
 
 /**
  * Loads one address. `reload` fetches it again and keeps the old data meanwhile,
- * and also when the connection fails, so nothing typed on the page is lost.
+ * and also when the connection or the server fails, so nothing typed on the page is lost.
+ * Nothing is loaded while `url` is null. `who`: the person the answer is for; it is asked again for another one.
  */
-export function useApi(url) {
-  const [state, setState] = useState({ url: null, data: null, error: null })
+export function useApi(url, who = '') {
+  const key = `${who} ${url}`
+  const [state, setState] = useState({ key: null, data: null, error: null })
   const [turn, setTurn] = useState(0)
   useEffect(() => {
+    if (url === null) return
     let current = true
     call(url).then(
-      (data) => current && setState({ url, data, error: null }),
-      (error) =>
-        current &&
-        setState((old) => ({ url, data: old.url === url && error.code === 'offline' ? old.data : null, error })),
+      (data) => current && setState({ key, data, error: null }),
+      (error) => {
+        if (!current) return
+        setState((old) => ({ key, data: old.key === key && passing(error) ? old.data : null, error }))
+        // Perhaps signed out meanwhile, on another device or by time. The page then offers to sign in.
+        if (['login_needed', 'course_needed'].includes(error.code) && session.user) refreshSession()
+      },
     )
     return () => {
       current = false
     }
-  }, [url, turn])
+  }, [url, key, turn])
   const reload = useCallback(() => setTurn((value) => value + 1), [])
-  const fresh = state.url === url
+  const fresh = state.key === key
   return { data: fresh ? state.data : null, error: fresh ? state.error : null, reload }
 }
 

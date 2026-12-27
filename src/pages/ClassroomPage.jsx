@@ -10,6 +10,7 @@ import {
   CLASSROOM_STORAGE_KEYS,
   getClassroomCourseById,
   getFlatLessons,
+  loadLessonNotes,
 } from '../data/classroomData'
 import { ENROLLED_COURSES } from '../data/dashboardData'
 import Fill from '../components/Fill'
@@ -52,17 +53,6 @@ function loadStoredArray(key, fallback) {
   }
 }
 
-function loadStoredNotes() {
-  try {
-    const raw = window.localStorage.getItem(CLASSROOM_STORAGE_KEYS.LESSON_NOTES)
-    if (!raw) return {}
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? parsed : {}
-  } catch {
-    return {}
-  }
-}
-
 export default function ClassroomPage({
   courseId,
   lessonId,
@@ -81,7 +71,7 @@ export default function ClassroomPage({
     ),
   )
 
-  const [notesByKey, setNotesByKey] = useState(loadStoredNotes)
+  const [notesByKey, setNotesByKey] = useState(loadLessonNotes)
 
   // Persist completed lessons (deduplicated) in localStorage
   useEffect(() => {

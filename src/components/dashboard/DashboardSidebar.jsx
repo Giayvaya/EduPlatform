@@ -27,9 +27,14 @@ export default function DashboardSidebar({ active, name = DEMO_STUDENT.firstName
 
   // On a phone the row can be wider than the screen. Keep the open item in view.
   useEffect(() => {
-    const row = list.current
-    const item = row.querySelector('[aria-current]')
-    if (item) row.scrollLeft = item.offsetLeft - row.offsetLeft - 16
+    const show = () => {
+      const row = list.current
+      const item = row?.querySelector('[aria-current]')
+      if (item) row.scrollLeft = item.offsetLeft - row.offsetLeft - 16
+    }
+    show()
+    // The names are wider once their font has arrived.
+    document.fonts?.ready.then(show)
   }, [active, lang])
 
   return (

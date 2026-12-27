@@ -23,7 +23,7 @@ const WIDTHS = [320, 360, 768, 1101, 1280]
 const STUDY = ['plans', 'plans?exam=ielts', 'course/korean-basics', 'course/ged-math', 'teachers', 'free', 'level-test', 'exams', 'exams/ged', 'help', 'course/unknown']
 const DEMO = ['', 'courses', 'courses/teacher/sample-teacher-a', 'courses/sample-first-korean', 'courses/sample-first-korean/buy', 'classroom/enrolled-kor-101', 'quizzes', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take']
 const ROOM = 'dashboard/course/enrolled-ielts-201'
-const DASHBOARD = ['dashboard', 'dashboard/schedule', 'dashboard/settings', ROOM, `${ROOM}/quizzes`, `${ROOM}/files`, `${ROOM}/notes`]
+const DASHBOARD = ['dashboard', 'dashboard/schedule', 'dashboard/settings', ROOM, `${ROOM}/quizzes`, `${ROOM}/files`, `${ROOM}/notes`, `${ROOM}/questions`]
 
 mkdirSync(OUT, { recursive: true })
 const faults = []
@@ -38,6 +38,12 @@ async function visitor(lang) {
   const context = await browser.createBrowserContext()
   const page = await context.newPage()
   page.setDefaultTimeout(15000)
+  page.loading = new Set()
+  page.on('request', (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) page.loading.clear()
+    page.loading.add(request)
+  })
+  for (const kind of ['requestfinished', 'requestfailed']) page.on(kind, (request) => page.loading.delete(request))
   page.on('pageerror', (error) => faults.push(`script error: ${error.message}`))
   const refused = /status of (401|403|409)/ // Logged by Chrome; `refusals` marks a window where they are part of the test.
   page.on('console', (message) => message.type() === 'error' && !(page.refusals && refused.test(message.text())) && faults.push(`console: ${message.text()} ${page.url()}`))
@@ -46,6 +52,7 @@ async function visitor(lang) {
     if (url.protocol.startsWith('http') && url.host !== new URL(SITE).host) faults.push(`external request: ${url.host}`)
   })
   await page.evaluateOnNewDocument((value) => localStorage.setItem('eduplatform-lang', value), lang)
+  await page.emulateMediaFeatures([{ name: 'prefers-reduced-motion', value: 'reduce' }]) // A page that glides moves its buttons away from a click.
   await page.setViewport({ width: 1280, height: 900 })
   await page.goto(SITE, { waitUntil: 'networkidle0' })
   await page.waitForSelector('h1')
@@ -58,9 +65,19 @@ const settle = (page) =>
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
   })
 
+/** Waits until nothing has been loading for a moment. Videos and the tab icon do not count: Chrome never says that a reload has cut them off. */
+async function rest(page, route) {
+  const end = Date.now() + 15000
+  for (let since = Date.now(); Date.now() - since < 120; await new Promise((done) => setTimeout(done, 20))) {
+    const open = [...page.loading].filter((request) => !['media', 'other'].includes(request.resourceType()))
+    if (open.length > 0) since = Date.now()
+    if (Date.now() > end) throw new Error(`still loading at ${route}: ${open.map((request) => request.url())}`)
+  }
+}
+
 async function open(page, route) {
   await page.evaluate((hash) => (window.location.hash = hash), `#/${route}`)
-  await page.waitForNetworkIdle({ idleTime: 120 })
+  await rest(page, route)
   await page.waitForSelector('h1')
   await settle(page)
 }
@@ -87,6 +104,17 @@ async function inspect(page, lang, name) {
       }
       for (const item of document.querySelectorAll(':is(.study, .dashboard, .navbar) :is(h1,h2,h3,button,a,strong,dt,dd,span)')) {
         if (item.children.length === 0 && item.scrollWidth > item.clientWidth + 2 && getComputedStyle(item).display !== 'inline' && !item.closest('[aria-hidden]') && !item.classList.contains('sr-only')) problems.push(`text cut: ${item.textContent.slice(0, 30)}`)
+      }
+      // The text of a button must stand out from its background.
+      const light = (colour) => {
+        const [r, g, b] = colour.match(/[\d.]+/g).map((value) => (value / 255 <= 0.03928 ? value / 255 / 12.92 : ((value / 255 + 0.055) / 1.055) ** 2.4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+      }
+      for (const item of document.querySelectorAll('button, a.btn, a.button')) {
+        const { color, backgroundColor } = getComputedStyle(item)
+        if (item.disabled || !item.textContent.trim() || !item.checkVisibility() || !backgroundColor.startsWith('rgb(') || !color.startsWith('rgb(')) continue
+        const [low, high] = [light(color), light(backgroundColor)].sort((a, b) => a - b)
+        if ((high + 0.05) / (low + 0.05) < 4.5) problems.push(`button hard to read: ${item.textContent.slice(0, 30)}`)
       }
       return problems
     }, lang)
@@ -145,6 +173,36 @@ async function dashboard(lang) {
     const hash = await page.evaluate(() => window.location.hash)
     expect(hash.split('/').slice(4).join('/') === end.slice(1), `part ${number} of the course has the address ${hash}`)
   }
+
+  // A question stays after a reload, can be found under "mine", and can be deleted.
+  await part(5, '.qna')
+  const count = () => page.$$eval('.qna', (items) => items.length)
+  const samples = await count()
+  await page.type('.qna-form textarea', '   ')
+  await page.click('.qna-form .btn')
+  expect((await count()) === samples, 'an empty question was posted')
+  await page.type('.qna-form textarea', 'Question <b>1</b>')
+  await part(4, '.dashboard__panel li')
+  await part(5, '.qna')
+  expect((await page.$eval('.qna-form textarea', (item) => item.value)) === 'Question <b>1</b>', 'the text was lost after looking at another part')
+  await page.click('.qna-form .btn')
+  await page.waitForFunction((before) => document.querySelectorAll('.qna').length === before + 1, {}, samples)
+  await page.reload({ waitUntil: 'networkidle0' })
+  await page.waitForSelector('.qna')
+  expect((await page.$eval('.qna .qna__text', (item) => item.textContent)) === 'Question <b>1</b>', 'the question was lost after a reload')
+  await page.click('.qna__filters button:nth-child(2)')
+  expect((await count()) < samples + 1 && (await count()) >= 1, 'the filter for the own questions does nothing')
+  await page.click('.qna .btn-secondary')
+  await page.click('.qna__filters button:nth-child(1)')
+  await page.waitForFunction((before) => document.querySelectorAll('.qna').length === before, {}, samples)
+  await page.type('.qna-form textarea', 'Question 2')
+  await page.click('.qna-form .btn')
+  await page.waitForFunction(() => document.querySelector('.qna-form [role=status]').textContent)
+  expect((await page.$eval('.qna-form textarea', (item) => item.value)) === '', 'the sent question is still in the form')
+  await page.click('.qna .btn-secondary')
+  await page.waitForFunction((before) => document.querySelectorAll('.qna').length === before, {}, samples)
+  expect(await page.evaluate(() => !document.querySelector('.qna-form [role=status]').textContent && document.activeElement.matches('.qna__head h2')), 'after deleting, the old message or no focus is left')
+
   await page.click('.dashboard__back')
   await page.waitForSelector('.my-card')
 
@@ -168,6 +226,10 @@ async function demoFlow() {
   const page = await visitor('en')
   await page.setViewport({ width: 390, height: 780 })
   await page.click('.navbar__menu-toggle')
+  await page.waitForSelector('.navbar__mobile-drawer')
+  await page.keyboard.press('Escape')
+  await gone(page, '.navbar__mobile-drawer')
+  await page.click('.navbar__menu-toggle')
   await page.click('.navbar__mobile-links a[href="#/dashboard"]')
   await gone(page, '.navbar__mobile-drawer')
   await page.waitForSelector('.dashboard h1')
@@ -183,6 +245,10 @@ async function demoFlow() {
   await page.waitForSelector('.classroom-main')
   await page.waitForFunction(() => document.querySelector('.classroom-main video')?.duration > 1)
   await clickText(page, /mark.*(complete|done)/i)
+  await page.type('#lesson-note-input', 'from the classroom')
+  await clickText(page, /^save note$/i)
+  await open(page, `${ROOM}/notes`)
+  if (!(await page.$$eval('.dashboard__own', (items) => items.some((item) => item.textContent === 'from the classroom')))) faults.push('a note from the classroom is missing on the dashboard')
   await open(page, ROOM)
   if ((await done()) !== before + 1) faults.push('a lesson finished in the classroom is missing on the dashboard')
 
@@ -219,10 +285,25 @@ async function demoFlow() {
   await page.goBack()
   await page.waitForSelector('h1')
   if (await page.$('.quiz-taking')) faults.push('going back from the result starts the quiz again')
+  await page.goBack()
+  await page.waitForSelector('h1')
+  if (await page.$('.quiz-taking')) faults.push('going back twice from the result starts the quiz again')
 
   // When the time is over the answers are handed in.
   await open(page, 'quizzes/quiz-kor-101-hangul/take')
   await sleep(600)
+  await page.waitForFunction(() => window.location.hash.includes('/result/'))
+
+  // The arrow keys choose an option. A test with one attempt is handed in when its time ran out, also while nobody was there.
+  await open(page, 'quizzes/quiz-igcse-201-sciences')
+  await clickText(page, /^start quiz$/i)
+  await page.waitForSelector('.quiz-option')
+  await page.focus('.quiz-option')
+  await page.keyboard.press('ArrowDown')
+  await page.waitForSelector('.quiz-option:nth-child(2)[aria-checked=true]:focus')
+  await clickText(page, /^exit$/i)
+  await sleep(600)
+  await clickText(page, /^continue quiz$/i)
   await page.waitForFunction(() => window.location.hash.includes('/result/'))
 
   await courseFlow(page)
@@ -234,6 +315,16 @@ async function demoFlow() {
     await page.$eval(`.hero__topic-chip:nth-child(${topic})`, (item) => item.click())
     await settle(page)
     if (!(await page.$('#courses .course-card'))) faults.push(`popular topic ${topic} finds nothing`)
+  }
+
+  // Damaged values in this browser do not break a page.
+  await page.evaluate(() => {
+    for (const [key, value] of [['quiz_attempts_v1', '[null, {"id": "x", "completedAt": "?"}]'], ['questions_v1', '[null, {"id": "x", "text": "x", "at": "?"}]'], ['lesson_notes_v1', '{"enrolled-kor-101::kor-101-l1": "abc"}']]) localStorage.setItem(`eduplatform_demo_${key}`, value)
+  })
+  for (const route of ['quizzes', `${ROOM}/questions`, `${ROOM}/quizzes`, 'classroom/enrolled-kor-101/kor-101-l1']) {
+    await page.evaluate((hash) => (window.location.hash = hash), `#/${route}`)
+    await page.reload({ waitUntil: 'networkidle0' })
+    await page.waitForSelector('h1')
   }
 
   // Old and broken addresses still open a page.
@@ -585,6 +676,41 @@ async function buyFlow(lang) {
   const again = await play(page)
   expect(again.time > 3, `the lesson started again from the beginning (${again.time})`)
 
+  // A note written without a connection is kept, and sent as soon as there is one.
+  await page.$eval('.class video', (video) => video.pause())
+  await page.click('#tab-notes')
+  await page.evaluate(() => {
+    window.realFetch = window.fetch
+    window.fetch = () => Promise.reject(new TypeError('offline'))
+  })
+  await page.focus('#lesson-note')
+  await page.keyboard.down('Control')
+  await page.keyboard.press('End')
+  await page.keyboard.up('Control')
+  await page.type('#lesson-note', ' offline')
+  const words = await page.$eval('#lesson-note', (item) => item.value)
+  await open(page, 'help')
+  await page.evaluate(() => (window.fetch = window.realFetch))
+  await open(page, lesson)
+  await page.waitForSelector('#lesson-note')
+  expect((await page.$eval('#lesson-note', (item) => item.value)) === words, 'a note written without a connection was lost')
+  await page.waitForFunction(() => !Object.keys(localStorage).some((key) => key.startsWith('miristudy-note')))
+  await page.reload({ waitUntil: 'networkidle0' })
+  await page.waitForSelector('#lesson-note')
+  expect((await page.$eval('#lesson-note', (item) => item.value)) === words, 'a note written without a connection was not sent')
+
+  // Loaded again after a failure, the recording goes on from the same place.
+  await play(page, 4)
+  const loaded = await page.$eval('.class video', async (video) => {
+    video.pause()
+    const at = video.currentTime
+    video.load()
+    await new Promise((done) => video.addEventListener('seeked', done, { once: true }))
+    return [at, video.currentTime]
+  })
+  expect(Math.abs(loaded[0] - loaded[1]) < 1, `a video loaded again starts at ${loaded[1]} and not at ${loaded[0]}`)
+  await play(page)
+
   await page.$eval('.class video', (video) => {
     video.loop = true // Still playing when the other device starts.
     video.currentTime = video.duration * 0.92
@@ -643,6 +769,13 @@ async function buyFlow(lang) {
   await open(third, lesson)
   await third.waitForSelector(`main a.button[href="#/courses/${slug}"]`)
   await inspect(third, lang, 'lesson after the end')
+  // Signed out on the server while the page is open: it offers to sign in.
+  await app.db.query("DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE phone LIKE '%' || $1)", [phone.slice(-8)])
+  await open(third, `courses/${slug}`)
+  await open(third, lesson)
+  await third.waitForSelector('main a.button[href^="#/login"]')
+  await third.click('main a.button[href^="#/login"]')
+  await third.waitForSelector('main [name=password]')
   await Promise.all([second, third].map((window) => window.close()))
 }
 
@@ -847,6 +980,15 @@ async function accountPages() {
     }
   }
   await shot(staff, 'account-ko', 1280)
+  await staff.setViewport({ width: 1280, height: 900 })
+  await open(staff, 'staff/people')
+  await staff.waitForSelector('.rows li')
+  await staff.type('input[type=search]', 'nobody has this name')
+  await staff.keyboard.press('Enter')
+  await staff.waitForFunction(() => !document.querySelector('.rows li'))
+  await staff.$eval('input[type=search]', (item) => (item.value = ''))
+  await staff.keyboard.press('Enter')
+  await staff.waitForSelector('.rows li')
   await open(staff, work)
   await shot(staff, 'work-ko', 1280)
   await gone(staff, '.error-note')
@@ -908,8 +1050,31 @@ async function studyFlow({ staff, teacher, student }) {
   await student.waitForSelector('.dash-sidebar__fresh')
   await student.click(`.dash-sidebar a[href="#/learn/course/${COURSE}/questions"]`)
   await student.waitForSelector(`.dash-sidebar a[href="#/learn/course/${COURSE}/questions"][aria-current]`)
-  await student.waitForSelector('.room-row__state--new')
-  await student.click('.room-row__text a')
+  await student.waitForSelector('.qna .room-row__state--new')
+  await student.waitForSelector('.qna__answer')
+  await gone(student, '.dash-sidebar__fresh')
+  // A second question from here, changed and deleted again.
+  await student.type('.qna-form textarea', 'မေးခွန်း ၂')
+  await student.click('.qna-form .btn')
+  await student.waitForFunction(() => document.querySelectorAll('.qna__own').length === 2)
+  await inspect(student, 'my', 'course questions')
+  await shot(student, 'course-questions', 1280)
+  await shot(student, 'course-questions-phone', 390)
+  await student.setViewport({ width: 1280, height: 900 })
+  await press(student, 'ပြင်ရန်', '.qna')
+  await press(student, 'မပြင်တော့ဘူး', '.qna')
+  await press(student, 'ပြင်ရန်', '.qna')
+  await student.waitForFunction(() => document.activeElement.matches('.qna .form textarea')) // The cursor is behind the text.
+  await student.keyboard.type('!')
+  await inspect(student, 'my', 'question being changed')
+  await shot(student, 'question-edit', 1280)
+  await student.setViewport({ width: 1280, height: 900 })
+  await press(student, 'သိမ်းရန်', '.qna')
+  await student.waitForFunction(() => [...document.querySelectorAll('.qna__text')].some((item) => item.textContent.endsWith('!')))
+  await press(student, 'ဖျက်ရန်', '.qna')
+  await press(student, 'ဖျက်ရန်', '.qna [role=alert]')
+  await student.waitForFunction(() => document.querySelectorAll('.qna__own').length === 1)
+  await student.click('.qna__lesson a')
   await student.waitForSelector('#part-questions:not([hidden]) .question__answer')
   await inspect(student, 'my', 'lesson questions')
   await shot(student, 'lesson-questions', 1280)
@@ -1048,6 +1213,11 @@ try {
   ])
 } catch (error) {
   faults.push(`stopped: ${error.stack}`)
+  // What every open window showed at that moment.
+  for (const [index, page] of (await browser.pages()).entries()) {
+    await page.screenshot({ path: path.join(OUT, `stopped-${index}.png`) }).catch(() => {})
+    faults.push(`window ${index} was at ${page.url()}`)
+  }
 } finally {
   await browser.close()
   await app.close()

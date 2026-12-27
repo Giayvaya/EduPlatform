@@ -1,25 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { call } from '../lib/account'
+import { call, passing } from '../lib/account'
+import { load, save } from '../lib/storage'
 
 const EVERY = 15000 // How often the place is saved while playing.
 const DONE_AT = 0.9
-
-/** What could not be sent while the connection was lost. */
-const read = (key) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? {}
-  } catch {
-    return {}
-  }
-}
 
 /**
  * Keeps the place and the finished mark of one lesson on the server.
  * `guarded`: a paid lesson of a student, which plays on one device at a time.
  */
 export function useWatching({ lessonId, userId, saved, guarded }) {
-  const key = `miristudy-place-${userId}-${lessonId}`
-  const [first] = useState(() => ({ seconds: 0, done: false, ...saved, ...(userId && read(key)) }))
+  const key = `miristudy-place-${userId}-${lessonId}` // What could not be sent while the connection was lost.
+  const [first] = useState(() => ({ seconds: 0, done: false, ...saved, ...(userId && load(key)) }))
   const [done, setDone] = useState(first.done)
   const [stopped, setStopped] = useState(false)
   const [error, setError] = useState(null)
@@ -31,15 +23,15 @@ export function useWatching({ lessonId, userId, saved, guarded }) {
       const body = { seconds: now.current.seconds, ...values }
       Object.assign(now.current, { sentAt: Date.now(), changed: false })
       try {
-        await call(`/lessons/${lessonId}/progress`, body)
-        localStorage.removeItem(key)
+        await call(`/lessons/${lessonId}/progress`, body, { last: true })
+        save(key, null)
         setError(null)
       } catch (problem) {
         if (problem.code === 'playing_elsewhere') {
           now.current.claimed = false
           setStopped(true)
-        } else if (problem.code === 'offline') {
-          localStorage.setItem(key, JSON.stringify({ ...read(key), ...(body.seconds !== undefined && { seconds: body.seconds }), ...(body.done !== undefined && { done: body.done }) }))
+        } else if (passing(problem)) {
+          save(key, { ...load(key), ...(body.seconds !== undefined && { seconds: body.seconds }), ...(body.done !== undefined && { done: body.done }) })
         } else setError(problem)
       }
     },
@@ -52,13 +44,16 @@ export function useWatching({ lessonId, userId, saved, guarded }) {
   }, [send])
 
   useEffect(() => {
-    if (userId && localStorage.getItem(key)) {
-      const { seconds, done: finished } = read(key)
-      queueMicrotask(() => send({ seconds, done: finished }))
+    const resend = () => {
+      const kept = userId && load(key)
+      if (kept) send({ seconds: kept.seconds, done: kept.done })
     }
+    queueMicrotask(resend)
+    window.addEventListener('online', resend)
     const onHide = () => document.visibilityState === 'hidden' && flush()
     document.addEventListener('visibilitychange', onHide)
     return () => {
+      window.removeEventListener('online', resend)
       document.removeEventListener('visibilitychange', onHide)
       flush()
     }
@@ -73,7 +68,7 @@ export function useWatching({ lessonId, userId, saved, guarded }) {
       setStopped(false)
       setError(null)
     } catch (problem) {
-      if (problem.code !== 'offline') setError(problem)
+      if (!passing(problem)) setError(problem)
     }
   }
 

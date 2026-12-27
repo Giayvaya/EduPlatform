@@ -75,12 +75,32 @@ test('sign-in: the sixth guess is refused, even with the right password', async 
 test('sign-in: many numbers tried from one address are refused', async () => {
   app.setAddress('10.9.9.9')
   const replies = await Promise.all(
-    Array.from({ length: 34 }, () => app.visitor().post('/login', { phone: makePhone(), password: 'x' })),
+    Array.from({ length: 124 }, () => app.visitor().post('/login', { phone: makePhone(), password: 'x' })),
   )
   app.setAddress('10.0.0.1')
   assert.ok(replies.filter((reply) => reply.status === 429).length >= 4)
   const refused = await app.visitor().post('/login', { phone: admin.phone, password: admin.password })
   assert.equal(refused.status, 200, 'other addresses are not affected')
+})
+
+test('a whole class can sign in at the same moment from one address', async () => {
+  const people = await Promise.all(Array.from({ length: 8 }, () => app.member(admin, 'student', { courseSlug: 'korean-basics' })))
+  app.setAddress('10.8.8.8')
+  // Every sign-in counts as a wrong one until its password is checked.
+  const replies = await Promise.all(Array.from({ length: 40 }, (_, i) => app.visitor().post('/login', { phone: people[i % 8].phone, password: people[i % 8].password })))
+  app.setAddress('10.0.0.1')
+  assert.deepEqual([...new Set(replies.map((reply) => reply.status))], [200])
+})
+
+test('staff find an account by a part of its name or number, also an old one', async () => {
+  const person = await app.member(admin, 'student', { courseSlug: 'korean-basics' })
+  const find = async (text) => (await admin.post('/people/search', { text })).data.people.map((item) => item.phone)
+  const [{ phone }] = await app.db.query('SELECT phone FROM users WHERE phone = $1', [person.phone])
+  const local = `0${phone.slice(3)}`
+  for (const text of [phone, local, local.slice(2), local.replace(/\d/g, (digit) => '၀၁၂၃၄၅၆၇၈၉'[digit])]) assert.ok((await find(text)).includes(phone), text)
+  assert.ok((await find('TEST STUD')).includes(phone))
+  assert.deepEqual(await find('no such person'), [])
+  assert.equal((await person.post('/people/search', { text: 'Test' })).status, 403)
 })
 
 test('an invite works once, also when used twice at the same moment', async () => {

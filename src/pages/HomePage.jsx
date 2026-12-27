@@ -32,7 +32,7 @@ export default function HomePage() {
   const scrollToCourses = () => {
     const coursesSection = document.getElementById('courses')
     if (coursesSection) {
-      coursesSection.scrollIntoView({ behavior: 'smooth' })
+      coursesSection.scrollIntoView()
     }
   }
 

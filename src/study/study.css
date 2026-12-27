@@ -83,7 +83,8 @@
     list-style: none;
   }
 
-  button,
+  /* The shared .btn brings its own colour and size. */
+  button:where(:not(.btn)),
   select {
     font: inherit;
     color: inherit;

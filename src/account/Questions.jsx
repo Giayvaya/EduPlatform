@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import QuestionBoard from '../components/dashboard/QuestionBoard'
 import { call, useApi, useSession } from '../lib/account'
 import { L, useLang } from '../lib/lang'
 import { Action, Field, Form, Loaded } from './Form'
@@ -22,6 +23,7 @@ const TEXT = {
   remove: L('ဖျက်ရန်', 'Delete', '지우기'),
   sure: L('ဒီမေးခွန်းကို ဖျက်မလား။', 'Delete this question?', '이 질문을 지울까요?'),
   keep: L('မဖျက်တော့ဘူး', 'Keep it', '그대로 두기'),
+  stop: L('မပြင်တော့ဘူး', 'Cancel', '고치지 않기'),
   hidden: L('ဖျောက်ထားပါတယ်', 'Hidden', '숨김'),
   hiddenFor: L('MiriStudy က ဖျောက်ထားလို့ တခြားသူတွေ မမြင်ရပါဘူး။', 'MiriStudy has hidden this, so nobody else can see it.', 'MiriStudy가 숨겨서 다른 사람에게는 보이지 않습니다.'),
   hide: L('ဖျောက်ရန်', 'Hide', '숨기기'),
@@ -32,6 +34,19 @@ const TEXT = {
 }
 const COMPANY = 'MiriStudy'
 const MAX = 2000
+
+/** Clears a sent form, unless more was typed while it was on the way. */
+const empty = (form, { text }) => {
+  const same = new FormData(form).get('text') === text
+  if (same) form.reset()
+  return same
+}
+
+/** Puts the cursor behind the text of a field that has just been opened. */
+const toEnd = (field) => {
+  field?.focus()
+  field?.setSelectionRange(field.value.length, field.value.length)
+}
 
 /** The questions of one lesson, for the people who take the course. */
 export function LessonQuestions({ lessonId }) {
@@ -46,7 +61,7 @@ export function LessonQuestions({ lessonId }) {
         submit={TEXT.ask}
         onSend={async (values, form) => {
           await call(`/lessons/${lessonId}/questions`, values)
-          form.reset()
+          empty(form, values)
           list.reload()
         }}
       >
@@ -73,6 +88,46 @@ export function LessonQuestions({ lessonId }) {
   )
 }
 
+/** The Q&A of a whole course, inside the student's dashboard. `fresh` are the questions with an answer not read yet; `onRead` says that they are read now. */
+export function CourseQuestions({ course, fresh, onRead }) {
+  const { user } = useSession()
+  const list = useApi(`/courses/${course.slug}/questions`)
+  // The marks stay on this page until it is left, although the menu already counts them as read.
+  const [marked] = useState(fresh)
+  const read = Boolean(list.data) && fresh.length > 0
+  useEffect(() => {
+    if (read) onRead()
+  }, [read, onRead])
+  return (
+    <Loaded from={list}>
+      {({ questions }) => {
+        const open = new Set(course.list.filter((lesson) => lesson.open).map((lesson) => lesson.id))
+        const items = questions
+          .map((item) => ({
+            ...item,
+            fresh: marked.includes(item.id) && item.answers.length > 0,
+            lesson: { title: item.lesson.title, href: open.has(item.lesson.id) && `#/lesson/${item.lesson.id}?part=questions` },
+          }))
+          .sort((a, b) => b.fresh - a.fresh)
+        return (
+          <QuestionBoard
+            lessons={course.list}
+            first={course.next?.id}
+            draft={`${user.id}-${course.slug}`}
+            items={items}
+            hint={TEXT.hint}
+            onAsk={async (lesson, text) => {
+              await call(`/lessons/${lesson}/questions`, { text })
+              list.reload()
+            }}
+            own={(item) => item.answers.length === 0 && <Own item={item} reload={list.reload} />}
+          />
+        )
+      }}
+    </Loaded>
+  )
+}
+
 /** Every question that this person may answer. Those who wait longest come first. */
 export function QuestionDesk() {
   const { t } = useLang()
@@ -94,8 +149,7 @@ export function QuestionDesk() {
                     submit={TEXT.send}
                     onSend={async (values, form) => {
                       await call(`/questions/${item.id}/answer`, values)
-                      form.reset()
-                      form.closest('details').open = false
+                      if (empty(form, values)) form.closest('details').open = false
                       list.reload()
                     }}
                   >
@@ -161,17 +215,30 @@ function Own({ item, reload }) {
   const { t } = useLang()
   const [doing, setDoing] = useState(null)
   const close = () => setDoing(null)
+  // Somebody may have answered meanwhile. Then the list is shown again, with the answer.
+  const change = async (path, values) => {
+    try {
+      await call(`/questions/${item.id}${path}`, values)
+    } catch (error) {
+      if (error.code !== 'question_answered') throw error
+    }
+    reload()
+  }
   if (doing === 'edit') {
     return (
       <Form
         submit={TEXT.save}
         onSend={async (values) => {
-          await call(`/questions/${item.id}`, values)
+          await change('', values)
           close()
-          reload()
         }}
+        beside={
+          <button type="button" className="button button--quiet" onClick={close}>
+            {t(TEXT.stop)}
+          </button>
+        }
       >
-        <textarea name="text" rows={4} required maxLength={MAX} defaultValue={item.text} aria-label={t(TEXT.mine)} />
+        <textarea ref={toEnd} name="text" rows={4} required maxLength={MAX} defaultValue={item.text} aria-label={t(TEXT.mine)} />
       </Form>
     )
   }
@@ -180,7 +247,7 @@ function Own({ item, reload }) {
       <div role="alert">
         <p>{t(TEXT.sure)}</p>
         <div className="actions">
-          <Action label={TEXT.remove} onRun={() => call(`/questions/${item.id}/remove`, {}).then(reload)} />
+          <Action label={TEXT.remove} onRun={() => change('/remove', {})} />
           <button type="button" className="button button--quiet" onClick={close}>
             {t(TEXT.keep)}
           </button>

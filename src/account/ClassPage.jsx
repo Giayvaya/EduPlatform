@@ -5,6 +5,7 @@ import { SHARED } from '../data/catalogue'
 import Icon from '../study/Icons'
 import { call, useAction, useApi, useSession } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
+import { load, save } from '../lib/storage'
 import { ErrorNote, Loaded } from './Form'
 import QuestionList from './QuestionList'
 import { LessonQuestions } from './Questions'
@@ -28,7 +29,7 @@ const TEXT = {
   terms: L('ဝေါဟာရများ', 'Terms', '용어'),
   files: L('ဒေါင်းလုဒ်', 'Downloads', '내려받기'),
   book: L('သင်တန်းစာအုပ် PDF', 'Course textbook PDF', '강좌 교재 PDF'),
-  questions: L('မေးခွန်းနဲ့ အဖြေ', 'Questions', '질문'),
+  questions: L('မေးခွန်းနဲ့ အဖြေ', 'Q&A', 'Q&A'),
   test: L('သင်တန်းစာမေးပွဲ', 'Course test', '강좌 시험'),
   noMaterials: L('ဒီသင်ခန်းစာအတွက် စာရွက်စာတမ်း မရှိသေးပါဘူး။', 'This lesson has no materials yet.', '이 강의에는 아직 자료가 없습니다.'),
   notes: L('ကိုယ့်မှတ်စု', 'My notes', '내 노트'),
@@ -40,13 +41,15 @@ const TEXT = {
   check: L('အဖြေစစ်ရန်', 'Check answers', '채점하기'),
   score: L('ရမှတ်', 'Score', '점수'),
   retry: L('ထပ်ဖြေရန်', 'Try again', '다시 풀기'),
+  login: L('အကောင့်ဝင်ရန်', 'Sign in', '로그인'),
 }
 
 /** The classroom: the recording, its quiz, materials and questions, the notes and the other lessons. */
 export function LessonPage({ route }) {
   const { t } = useLang()
   const { ready, user } = useSession()
-  const lesson = useApi(`/lessons/${route.id}`)
+  // Signing in or out changes what is open, so the lesson is loaded for the person.
+  const lesson = useApi(ready ? `/lessons/${route.id}` : null, user?.id)
   const course = lesson.error?.course
   return (
     <div className="wrap page">
@@ -54,7 +57,12 @@ export function LessonPage({ route }) {
       {ready && <Loaded from={lesson}>{(data) => <Lesson key={data.lesson.id} {...data} user={user} part={route.query.get('part')} />}</Loaded>}
       {course && (
         <div className="actions">
-          <a className="button" href={`#/courses/${course}`}>
+          {!user && (
+            <a className="button" href={`#/login?next=${encodeURIComponent(window.location.hash)}`}>
+              {t(TEXT.login)}
+            </a>
+          )}
+          <a className={user ? 'button' : 'button button--quiet'} href={`#/courses/${course}`}>
             {t(TEXT.toCourse)}
           </a>
         </div>
@@ -179,7 +187,7 @@ function Parts({ lesson, materials, best, note, user, member, book, part }) {
     (book || pdfs.length > 0) && { id: 'files', name: TEXT.files, body: <Files lesson={lesson} pdfs={pdfs} book={book} /> },
     // Loaded when it is opened, because reading the answers marks them as seen.
     member && { id: 'questions', name: TEXT.questions, later: true, body: <LessonQuestions lessonId={lesson.id} /> },
-    user && { id: 'notes', name: TEXT.notes, body: <Notes lessonId={lesson.id} saved={note} /> },
+    user && { id: 'notes', name: TEXT.notes, body: <Notes lessonId={lesson.id} userId={user.id} saved={note} /> },
   ].filter(Boolean)
   const [chosen, setChosen] = useState(() => (tabs.find((tab) => tab.id === part) ?? tabs[0])?.id)
   const [opened, setOpened] = useState([chosen])
@@ -290,19 +298,32 @@ function Files({ lesson, pdfs, book }) {
 
 const NOTE_AFTER = 1200 // Saves when the person stops typing for this long.
 
-function Notes({ lessonId, saved }) {
-  const { t } = useLang()
-  const [body, setBody] = useState(saved)
-  const [state, setState] = useState({ word: null, error: null })
-  const waiting = useRef({ timer: null, body: null })
+/**
+ * A note is kept in this browser until the server has it. `base` is what the server had when it was written:
+ * when another device changed the note meanwhile, both texts stay. The server cuts the spaces around a note.
+ */
+const newest = (kept, saved) => {
+  if (!kept || kept.text.trim() === saved) return saved
+  return kept.base.trim() === saved || !saved ? kept.text : `${saved}\n\n${kept.text}`
+}
 
-  const save = useRef(async () => {
+function Notes({ lessonId, userId, saved }) {
+  const { t } = useLang()
+  const key = `miristudy-note-${userId}-${lessonId}`
+  const [first] = useState(() => newest(load(key), saved))
+  const [body, setBody] = useState(first)
+  const [state, setState] = useState({ word: null, error: null })
+  const waiting = useRef({ timer: null, body: first === saved ? null : first, base: saved })
+
+  const post = useRef(async () => {
     const { timer, body: text } = waiting.current
     if (text === null) return
     clearTimeout(timer)
-    waiting.current = { timer: null, body: null }
+    Object.assign(waiting.current, { timer: null, body: null })
     try {
-      await call(`/lessons/${lessonId}/note`, { text })
+      await call(`/lessons/${lessonId}/note`, { text }, { last: true })
+      waiting.current.base = text
+      save(key, waiting.current.body === null ? null : { text: waiting.current.body, base: text })
       if (waiting.current.body === null) setState({ word: TEXT.saved, error: null })
     } catch (error) {
       // Kept, so the next key or leaving the page tries again.
@@ -312,10 +333,13 @@ function Notes({ lessonId, saved }) {
   })
 
   useEffect(() => {
-    const send = save.current
+    const send = post.current
+    send() // What was left from the last visit.
+    window.addEventListener('online', send)
     const onHide = () => document.visibilityState === 'hidden' && send()
     document.addEventListener('visibilitychange', onHide)
     return () => {
+      window.removeEventListener('online', send)
       document.removeEventListener('visibilitychange', onHide)
       send()
     }
@@ -325,8 +349,9 @@ function Notes({ lessonId, saved }) {
     const text = event.target.value
     setBody(text)
     setState({ word: TEXT.saving, error: null })
+    save(key, { text, base: waiting.current.base })
     clearTimeout(waiting.current.timer)
-    waiting.current = { body: text, timer: setTimeout(() => save.current(), NOTE_AFTER) }
+    Object.assign(waiting.current, { body: text, timer: setTimeout(() => post.current(), NOTE_AFTER) })
   }
 
   return (

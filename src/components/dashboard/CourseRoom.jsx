@@ -12,6 +12,7 @@ const TEXT = {
   lessons: L('သင်ခန်းစာစာရင်း', 'Lessons', '강의 목록'),
   done: L('သင်ခန်းစာ {total} ခုထဲက {done} ခု ပြီးပါပြီ', '{done} of {total} lessons done', '강의 {total}개 중 {done}개 완료'),
   finished: L('ပြီးပါပြီ', 'Finished', '완료'),
+  noLessons: L('သင်ခန်းစာတွေကို ပြင်ဆင်နေပါတယ်။', 'The lessons are being prepared.', '강의를 준비하고 있습니다.'),
 }
 
 /** What is inside every course. */
@@ -20,7 +21,7 @@ const PARTS = {
   quizzes: { icon: QuizIcon, label: L('ဉာဏ်စမ်းနဲ့ စာမေးပွဲ', 'Quizzes and tests', '퀴즈와 시험') },
   files: { icon: BookOpenIcon, label: L('စာအုပ်နဲ့ စာရွက်များ', 'Textbook and files', '교재와 자료') },
   notes: { icon: NotesIcon, label: L('မှတ်စုများ', 'Notes', '노트') },
-  questions: { icon: QuestionIcon, label: L('မေးခွန်းများ', 'Questions', '질문') },
+  questions: { icon: QuestionIcon, label: L('မေးခွန်းနဲ့ အဖြေ', 'Q&A', 'Q&A') },
 }
 
 /**
@@ -85,7 +86,7 @@ export function RoomLessons({ next, lessons, children }) {
         </a>
       )}
       {children}
-      <RoomPanel title={TEXT.lessons}>
+      <RoomPanel title={TEXT.lessons} empty={lessons.length === 0 && TEXT.noLessons} icon={VideoIcon}>
         <ol>
           {lessons.map((lesson, index) => (
             <RoomRow

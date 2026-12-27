@@ -1,6 +1,6 @@
-import { ErrorNote, Loaded } from '../account/Form'
+import { ErrorNote } from '../account/Form'
 import TeacherPhoto from '../components/TeacherPhoto'
-import { SHARED, priceOf, timeLeft, waitingTitle } from '../data/catalogue'
+import { SHARED, priceOf, timeLeft, waitingError, waitingTitle } from '../data/catalogue'
 import { call, useAction, useApi, useSession } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
 import Icon from '../study/Icons'
@@ -46,7 +46,7 @@ export default function BuyPage({ slug }) {
         ) : (
           <>
             <h1>{t(waitingTitle(page.error))}</h1>
-            {page.error && page.error.code !== 'not_found' && <Loaded from={page} />}
+            <ErrorNote error={waitingError(page.error)} />
           </>
         )}
       </div>

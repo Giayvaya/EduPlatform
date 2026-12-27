@@ -162,6 +162,42 @@ test('a question: the course sees it with a name and no phone, and it is new unt
   assert.ok(!(await ok(reader.get(url))).questions.some((item) => item.id === extra.id))
 })
 
+test('the Q&A of a course: every lesson in one list, and reading it marks the answers as seen', async () => {
+  const url = `/courses/${COURSE}/questions`
+  const [asker, reader] = await Promise.all([student(COURSE), student(COURSE)])
+  assert.equal((await app.visitor().get(url)).status, 401)
+  assert.equal((await outsider.get(url)).code, 'course_needed')
+  assert.equal((await outsider.get('/courses/no-such-course/questions')).status, 404)
+  await app.db.query('UPDATE courses SET live = false WHERE slug = $1', [COURSE])
+  assert.equal((await outsider.get(url)).status, 404, 'a course that is not on sale is not told to others')
+  assert.equal((await outsider.get(`/courses/${COURSE}/book`)).status, 404)
+  assert.equal((await asker.get(url)).status, 200)
+  await app.db.query('UPDATE courses SET live = true WHERE slug = $1', [COURSE])
+  const first = await ok(asker.post(`/lessons/${lessons[0]}/questions`, { text: 'About the first' }))
+  const second = await ok(asker.post(`/lessons/${lessons[1]}/questions`, { text: 'About the second' }))
+  await ok(staff.post(`/questions/${first.id}/answer`, { text: 'Here' }))
+  const { lessons: [other] } = await ok(app.visitor().get(`/courses/${OTHER}`))
+  const elsewhere = await ok(outsider.post(`/lessons/${other.id}/questions`, { text: 'Other course' }))
+  const isFresh = async () => (await ok(asker.get('/learn'))).questions.find((item) => item.id === first.id).fresh
+
+  const raw = await reader.get(url)
+  const list = (await ok(raw)).questions
+  const find = (id) => list.find((item) => item.id === id)
+  assert.deepEqual([find(first.id).lesson.id, find(second.id).lesson.id, find(elsewhere.id)], [lessons[0], lessons[1], undefined])
+  assert.deepEqual([find(first.id).mine, find(first.id).answers.length], [false, 1])
+  assert.ok(!raw.raw.toString().includes(asker.phone.slice(3)))
+  assert.equal(await isFresh(), true, 'another reader does not count')
+  const own = (await ok(asker.get(url))).questions
+  assert.deepEqual(own.slice(0, 2).map((item) => item.id), [second.id, first.id], 'the own questions come first')
+  assert.equal(await isFresh(), false)
+
+  await ok(staff.post(`/questions/${second.id}/hide`, { hidden: true }))
+  const sees = async (person) => (await ok(person.get(url))).questions.some((item) => item.id === second.id)
+  assert.deepEqual([await sees(reader), await sees(asker), await sees(staff)], [false, true, true])
+  await app.db.query('UPDATE enrollments SET ends_at = $2 WHERE user_id = $1', [await idOf(reader), new Date(Date.now() - 1000)])
+  assert.equal((await reader.get(url)).code, 'course_needed')
+})
+
 test('a teacher answers only with the permission, and only in the own courses', async () => {
   const teacher = await app.member(admin, 'instructor')
   const [own, other] = await Promise.all([
@@ -237,7 +273,10 @@ test('staff are told when the textbook is no longer what would be printed now', 
      SELECT $1, 'handout', 1, lang, source, content, 'approved', now() - interval '1 day' FROM materials WHERE kind = 'handout' LIMIT 1`,
     work,
   )
-  assert.equal(await study(), true, 'a new chapter')
+  const materials = async () => (await ok(buyer.get(`/lessons/${lessons[1]}`))).materials.length
+  assert.deepEqual([await study(), await materials()], [false, 0], 'approved, but the work on the lesson is not published')
+  await set("UPDATE submissions SET status = 'published' WHERE id = $1", work)
+  assert.deepEqual([await study(), await materials()], [true, 1], 'a new chapter')
   await print()
   assert.equal(await study(), false)
   await set('UPDATE lessons SET position = 9 WHERE id = $1', lessons[0])

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ACCOUNTS, homeOf, useSession } from '../lib/account'
 import { L, LANGUAGES, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
@@ -51,7 +51,26 @@ export default function Navbar({ route, onNavigate }) {
   const { hash } = useRoute()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  const toggle = useRef(null)
+
   const closeMenus = () => setMobileMenuOpen(false)
+
+  // Going back or opening another page closes the menu, and so does Escape.
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const close = () => setMobileMenuOpen(false)
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      close()
+      toggle.current.focus()
+    }
+    window.addEventListener('hashchange', close)
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('hashchange', close)
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [mobileMenuOpen])
 
   const follow = (event, link) => {
     closeMenus()
@@ -116,6 +135,7 @@ export default function Navbar({ route, onNavigate }) {
         </div>
 
         <button
+          ref={toggle}
           type="button"
           className="navbar__menu-toggle"
           onClick={() => setMobileMenuOpen((prev) => !prev)}

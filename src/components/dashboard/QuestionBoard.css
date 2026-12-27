@@ -1,0 +1,128 @@
+/* The Q&A of a course. The demo is outside .study and the student's page inside it; both look the same. */
+.qna__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+
+.dashboard .dashboard__content .qna__head h2 {
+  margin: 0;
+}
+
+.qna__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Names and titles can be one long word without spaces. */
+.qna {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  overflow-wrap: anywhere;
+  padding: 18px 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.qna__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.qna__meta strong {
+  min-width: 0;
+  color: var(--color-navy);
+  font-size: 0.9375rem;
+}
+
+.qna__own {
+  padding: 1px 10px;
+  border-radius: 99px;
+  background-color: var(--color-soft-blue);
+  color: var(--color-navy);
+}
+
+.qna__text {
+  color: var(--color-navy);
+  white-space: pre-line;
+}
+
+.qna__lesson {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.qna__lesson a {
+  display: inline-block;
+  padding-block: 10px;
+  color: var(--color-teal-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.qna__answer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--color-teal);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background-color: var(--color-teal-soft);
+}
+
+.room-row__state--hidden {
+  background-color: #fbdfe3;
+  color: #8c1d33;
+}
+
+.qna-form {
+  display: grid;
+  gap: 8px;
+}
+
+.qna-form label {
+  color: var(--color-navy);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.dashboard :is(.qna-form select, .qna-form textarea, .qna textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+  border: 1px solid #8a97a8;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-white);
+  color: var(--color-navy);
+  font: inherit;
+}
+
+.dashboard :is(.qna-form, .qna) textarea {
+  min-height: 104px;
+  margin-bottom: 0;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.qna-form .btn:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.qna-form__end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 8px;
+}

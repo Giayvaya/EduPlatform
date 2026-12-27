@@ -37,7 +37,7 @@ export default function QuizInstructionsView({
   const { t, n } = useLang()
   const totalMarks = getQuizTotalMarks(quiz)
   const latestAttempt = previousAttempts[0] || null
-  const startLabel = hasOpenQuizDraft(quiz.id)
+  const startLabel = hasOpenQuizDraft(quiz)
     ? TEXT.resume
     : previousAttempts.length > 0
       ? TEXT.again

@@ -137,11 +137,11 @@ export default function App() {
       setTimeout(() => {
         const targetElement = document.getElementById(sectionId)
         if (targetElement) {
-          targetElement.scrollIntoView({ behavior: 'smooth' })
+          targetElement.scrollIntoView()
         }
       }, 40)
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+      window.scrollTo({ top: 0 })
     }
   }
 
@@ -155,7 +155,7 @@ export default function App() {
       window.location.hash = targetHash
     }
     setRoute({ page: 'classroom', courseId, lessonId })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0 })
   }
 
   const handleNavigateQuizzes = (mode = 'dashboard', quizId = null, attemptId = null) => {
@@ -168,14 +168,14 @@ export default function App() {
       targetHash = `#/quizzes/${encodeURIComponent(quizId)}/result/${encodeURIComponent(attemptId)}`
     }
 
-    if (mode === 'result' && window.location.hash.endsWith('/take')) {
-      // Going back from the result must not start the quiz again.
+    if (window.location.hash.endsWith('/take')) {
+      // Going back later must not start the quiz again.
       window.location.replace(targetHash)
     } else if (window.location.hash !== targetHash) {
       window.location.hash = targetHash
     }
     setRoute({ page: 'quizzes', mode, quizId, attemptId })
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0 })
   }
 
   const pages = {

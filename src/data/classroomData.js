@@ -249,6 +249,26 @@ function buildChaptersForCatalogCourse(course, category) {
 }
 
 // Lookup helper that resolves either an Enrolled Dashboard course or a Catalog course
+const isNote = (note) => typeof note?.id === 'string' && typeof note.content === 'string' && !Number.isNaN(Date.parse(note.updatedAt))
+
+/** The visitor's notes in this browser, as { 'course::lesson': [note] }. Damaged ones are left out. */
+export function loadLessonNotes() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(CLASSROOM_STORAGE_KEYS.LESSON_NOTES)) ?? {}
+    return Object.fromEntries(Object.entries(saved).filter(([, notes]) => Array.isArray(notes)).map(([key, notes]) => [key, notes.filter(isNote)]))
+  } catch {
+    return {}
+  }
+}
+
+export function clearLessonNotes() {
+  try {
+    window.localStorage.removeItem(CLASSROOM_STORAGE_KEYS.LESSON_NOTES)
+  } catch {
+    // Ignore storage errors in restricted browsing modes
+  }
+}
+
 export function getClassroomCourseById(courseId) {
   const enrolled = ENROLLED_COURSES.find((item) => item.id === courseId)
   const course = enrolled ?? DEMO_COURSES.find((item) => item.id === courseId)

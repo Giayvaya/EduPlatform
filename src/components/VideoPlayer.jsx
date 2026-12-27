@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { L, fill, useLang } from '../lib/lang'
+import { load, save } from '../lib/storage'
 import Icon from '../study/Icons'
 import './VideoPlayer.css'
 
@@ -27,7 +28,7 @@ const JUMP = 10
 const PLACES = [[6, 10], [58, 22], [30, 72], [64, 62], [8, 46]]
 
 const savedSpeed = () => {
-  const speed = Number(localStorage.getItem(SPEED_KEY))
+  const speed = load(SPEED_KEY)
   return SPEEDS.includes(speed) ? speed : 1
 }
 
@@ -56,6 +57,7 @@ export default function VideoPlayer({ src, poster, preload, mark, startAt = 0, s
   const { t, n } = useLang()
   const box = useRef(null)
   const video = useRef(null)
+  const last = useRef(startAt) // The place to go on from when the video is loaded again.
   const [playing, setPlaying] = useState(false)
   const [time, setTime] = useState(startAt)
   const [length, setLength] = useState(0)
@@ -79,7 +81,7 @@ export default function VideoPlayer({ src, poster, preload, mark, startAt = 0, s
   const jump = (seconds) => seek(video.current.currentTime + seconds)
   const changeSpeed = (value) => {
     setSpeed(value)
-    localStorage.setItem(SPEED_KEY, value)
+    save(SPEED_KEY, value)
     video.current.playbackRate = value
   }
   const full = () => {
@@ -115,7 +117,7 @@ export default function VideoPlayer({ src, poster, preload, mark, startAt = 0, s
             setFailed(false)
             item.playbackRate = speed
             // Someone who had reached the end starts from the beginning.
-            if (startAt && item.currentTime === 0 && startAt < item.duration - 5) item.currentTime = startAt
+            if (item.currentTime === 0 && last.current > 0 && last.current < item.duration - 5) item.currentTime = last.current
           }}
           onPlay={() => {
             setPlaying(true)
@@ -125,7 +127,13 @@ export default function VideoPlayer({ src, poster, preload, mark, startAt = 0, s
             setPlaying(false)
             onPause?.()
           }}
+          onSeeking={({ currentTarget: item }) => {
+            // Kept at once: on a slow connection the loading can fail before the new place is reached.
+            if (item.readyState > 0) last.current = item.currentTime
+          }}
           onTimeUpdate={({ currentTarget: item }) => {
+            if (item.readyState === 0) return // Loading again puts the time to 0 for a moment.
+            last.current = item.currentTime
             setTime(item.currentTime)
             if (!item.paused) onTick?.(item.currentTime, item.duration)
           }}

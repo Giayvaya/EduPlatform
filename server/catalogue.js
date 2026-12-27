@@ -44,9 +44,18 @@ export const HAS_VIDEO = '(l.video_file_id IS NOT NULL OR l.video_embed IS NOT N
 /** On the site for everyone. Used with the names c (courses) and t (teachers). */
 export const ON_SALE = '(c.live AND coalesce(t.live, false))'
 
-/** The course has an approved handout or workbook, so a textbook can be made. */
-export const HAS_BOOK_PARTS = `EXISTS (SELECT 1 FROM lessons l JOIN materials m ON m.submission_id = l.submission_id
-  WHERE l.course_slug = c.slug AND l.live AND m.status = 'approved' AND m.kind IN ('handout', 'workbook'))`
+/**
+ * A material that people may see: approved, and the work on its lesson is published.
+ * A lesson can be on the site before that, so `l.live` alone is not enough. Used with the name m (materials).
+ */
+export const OPEN_MATERIAL = `(m.status = 'approved' AND EXISTS (SELECT 1 FROM submissions w WHERE w.id = m.submission_id AND w.status = 'published'))`
+
+/** The course has an open material of one of these kinds. */
+export const HAS_MATERIAL = (...kinds) => `EXISTS (SELECT 1 FROM lessons l JOIN materials m ON m.submission_id = l.submission_id
+  WHERE l.course_slug = c.slug AND l.live AND ${OPEN_MATERIAL} AND m.kind IN (${kinds.map((kind) => `'${kind}'`).join(', ')}))`
+
+/** So a textbook can be made. */
+export const HAS_BOOK_PARTS = HAS_MATERIAL('handout', 'workbook')
 
 /** This person bought the course and the period has not ended. The arguments are SQL. */
 export const HAS_COURSE = (course, user) =>

@@ -32,9 +32,9 @@ const TABS = {
     label: TEXT.mine,
     title: L('ကိုယ့်ဒက်ရှ်ဘုတ်', 'My Dashboard', '내 대시보드'),
     intro: L(
-      'သင်တန်းတစ်ခုကို ရွေးပြီး သင်ခန်းစာ၊ ဉာဏ်စမ်းနဲ့ မှတ်စုတွေကို ကြည့်ပါ။',
-      'Choose a course to open its lessons, quizzes and notes.',
-      '강좌를 누르면 그 강좌의 강의, 퀴즈, 노트가 열립니다.',
+      'သင်တန်းတစ်ခုကို ရွေးပြီး သင်ခန်းစာ၊ ဉာဏ်စမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို ကြည့်ပါ။',
+      'Choose a course to open its lessons, quizzes, notes and Q&A.',
+      '강좌를 누르면 그 강좌의 강의, 퀴즈, 노트, Q&A가 열립니다.',
     ),
     view: Courses,
   },
@@ -57,7 +57,7 @@ export function LearnPage({ route }) {
   const person = { name: user.name, role: TEXT.student }
   const [slug, part] = route.rest
   const course = route.id === 'course' && list.data?.courses.find((item) => item.slug === slug)
-  if (course) return <MyCourse course={course} data={list.data} part={part} person={person} />
+  if (course) return <MyCourse course={course} data={list.data} part={part} person={person} reload={list.reload} />
   const waiting = !list.data && !list.error
   if (waiting && route.id === 'course') return <RoomLoading base="#/learn" id={slug} part={part} person={person} label={t(TEXT.opening)} />
   const tab = Object.hasOwn(TABS, route.id ?? '') ? route.id : 'courses'

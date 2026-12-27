@@ -42,6 +42,9 @@ const TEXT = {
   name: L('အမည်', 'Name', '이름'),
   phone: L('ဖုန်းနံပါတ်', 'Phone number', '전화번호'),
   makeLink: L('လင့်ခ် ပြုလုပ်ရန်', 'Make the link', '링크 만들기'),
+  search: L('ရှာရန်', 'Search', '찾기'),
+  searchBy: L('နာမည် ဒါမှမဟုတ် ဖုန်းနံပါတ်', 'Name or phone number', '이름 또는 전화번호'),
+  nobody: L('ဒီနာမည် ဒါမှမဟုတ် ဖုန်းနံပါတ်နဲ့ အကောင့် မတွေ့ပါဘူး။', 'No account has this name or number.', '이 이름이나 번호의 계정이 없습니다.'),
   reset: L('စကားဝှက် ပြန်သတ်မှတ်ရန်', 'Reset password', '비밀번호 재설정'),
   disable: L('ပိတ်ရန်', 'Disable', '사용 중지'),
   enable: L('ပြန်ဖွင့်ရန်', 'Enable', '다시 사용'),
@@ -194,6 +197,7 @@ function People() {
   const { courses, nameOf } = useCourseNames()
   const { user } = useSession()
   const list = useApi('/people')
+  const [found, setFound] = useState(null) // { text, people } after a search
   const [token, setToken] = useState(null)
   const [role, setRole] = useState('student')
   const roles = user.role === 'admin' ? ['student', 'instructor', 'staff'] : ['student', 'instructor']
@@ -202,7 +206,9 @@ function People() {
     const reply = await call(url, body)
     if (reply.token) setToken(reply.token)
     list.reload()
+    if (found) await search(found.text)
   }
+  const search = async (text) => setFound(text.trim() ? { text, ...(await call('/people/search', { text })) } : null)
   return (
     <>
       <section className="panel">
@@ -238,10 +244,18 @@ function People() {
         </Form>
         {token && <InviteLink key={token} token={token} />}
       </section>
+      <Form className="form--inline" submit={TEXT.search} onSend={({ text }) => search(text)}>
+        <input type="search" name="text" maxLength={80} autoComplete="off" aria-label={t(TEXT.searchBy)} placeholder={t(TEXT.searchBy)} />
+      </Form>
+      {found?.people.length === 0 && (
+        <p className="empty" role="status">
+          {t(TEXT.nobody)}
+        </p>
+      )}
       <Loaded from={list}>
         {({ people }) => (
           <ul className="rows rows--plain">
-            {people.map((person) => (
+            {(found?.people ?? people).map((person) => (
               <li key={person.id}>
                 <div>
                   <strong>{person.name}</strong> <span className="status">{t(ROLES[person.role])}</span>{' '}

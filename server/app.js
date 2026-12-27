@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream'
 import { createBooks } from './books.js'
-import { HAS_COURSE, ON_SALE, createCatalogue } from './catalogue.js'
+import { HAS_COURSE, ON_SALE, OPEN_MATERIAL, createCatalogue } from './catalogue.js'
 import { contentProblems, evidenceWarnings, forStudent } from './content.js'
 import { createExams } from './exams.js'
 import { need, readCookie, readJson, requireSameOrigin, sendFile, sendJson, storable } from './http.js'
@@ -27,6 +27,9 @@ const INVITE_DAYS = 7
 const MAX_DEVICES = 2
 // From one address in 15 minutes. A whole class may share one connection.
 const MAX_REGISTRATIONS = 40
+// Sign-ins that are still being checked count as wrong ones, so this is far above one class.
+const MAX_LOGINS = 120
+const MAX_LOGINS_PER_PHONE = 5
 const MAX_VIDEO_BYTES = 4 * 1024 ** 3
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
@@ -121,7 +124,7 @@ export async function createApp(deps) {
          AND (phone_key = $1 OR address_key = $2)`,
       [phoneKey, addressKey],
     )
-    if (count.phone > 5 || count.address > 30) {
+    if (count.phone > MAX_LOGINS_PER_PHONE || count.address > MAX_LOGINS) {
       // Not counted, or a stranger could keep someone locked out for ever.
       await db.query('DELETE FROM login_attempts WHERE id = $1', [id])
       throw new Problem(429, 'too_many_attempts')
@@ -301,16 +304,24 @@ export async function createApp(deps) {
 
   // --------------------------------------------------------------- people
 
-  const people = () =>
-    db
+  /** The newest accounts, or with `text` those whose name or phone number has it. */
+  const people = ({ body }) => {
+    const text = body ? need.text(body, 'text', 80) : ''
+    const typed = text.replace(/[၀-၉]/g, (digit) => digit.charCodeAt(0) - 0x1040).replace(/\D/g, '')
+    // 09 123 and +95 9 123 are the same number, and a part of a number can begin with 0 as well.
+    const numbers = [typed, typed.replace(/^0+/, ''), (normalisePhone(text) ?? '').slice(1)].filter(Boolean)
+    return db
       .query(
         `SELECT u.id, u.display_name AS name, u.phone, u.role, u.active, u.phone_confirmed, u.last_login_at, u.can_see_materials AS materials,
                 coalesce(json_agg(json_build_object('slug', e.course_slug, 'endsAt', e.ends_at) ORDER BY e.starts_at)
                   FILTER (WHERE e.course_slug IS NOT NULL), '[]') AS courses
          FROM users u LEFT JOIN enrollments e ON e.user_id = u.id
+         WHERE strpos(lower(u.display_name), lower($1)) > 0 OR EXISTS (SELECT 1 FROM unnest($2::text[]) AS part WHERE strpos(u.phone, part) > 0)
          GROUP BY u.id ORDER BY u.created_at DESC LIMIT 500`,
+        [text, numbers],
       )
       .then((list) => ({ people: list }))
+  }
 
   /** The student account this number already has, when it may become another role. */
   async function studentWith(tx, phone, role) {
@@ -790,10 +801,10 @@ export async function createApp(deps) {
     return lesson
   }
 
-  const approvedMaterials = (submissionId) =>
+  const openMaterials = (submissionId) =>
     db.query(
-      `SELECT DISTINCT ON (kind) id, kind, lang, content, pdf_file_id FROM materials
-       WHERE submission_id = $1 AND status = 'approved' ORDER BY kind, version DESC`,
+      `SELECT DISTINCT ON (m.kind) m.id, m.kind, m.lang, m.content, m.pdf_file_id FROM materials m
+       WHERE m.submission_id = $1 AND ${OPEN_MATERIAL} ORDER BY m.kind, m.version DESC`,
       [submissionId],
     )
 
@@ -812,7 +823,7 @@ export async function createApp(deps) {
 
   async function showLesson({ user, params }) {
     const lesson = await openLesson(user, params[0])
-    const materials = await approvedMaterials(lesson.submission_id)
+    const materials = await openMaterials(lesson.submission_id)
     const [best] = user
       ? await db.query('SELECT score, total FROM quiz_attempts WHERE user_id = $1 AND lesson_id = $2 ORDER BY score::real / total DESC LIMIT 1', [user.id, lesson.id])
       : []
@@ -853,7 +864,7 @@ export async function createApp(deps) {
   async function lessonPdf({ user, params, req, res }) {
     const lesson = await openLesson(user, params[0])
     // The quiz PDF contains the answers, so only staff can open it, from the lesson's work page.
-    const material = (await approvedMaterials(lesson.submission_id)).find((item) => item.kind === params[1] && item.kind !== 'quiz')
+    const material = (await openMaterials(lesson.submission_id)).find((item) => item.kind === params[1] && item.kind !== 'quiz')
     const [file] = await db.query('SELECT * FROM files WHERE id = $1', [material?.pdf_file_id ?? null])
     if (!file) throw missing()
     sendFile(req, res, { file, storage, download: true })
@@ -861,7 +872,7 @@ export async function createApp(deps) {
 
   async function answerQuiz({ user, params, body }) {
     const lesson = await openLesson(user, params[0])
-    const quiz = (await approvedMaterials(lesson.submission_id)).find((item) => item.kind === 'quiz')
+    const quiz = (await openMaterials(lesson.submission_id)).find((item) => item.kind === 'quiz')
     if (!quiz) throw missing()
     const { questions } = quiz.content
     const answers = body.answers
@@ -904,6 +915,8 @@ export async function createApp(deps) {
     ['POST', '/invites/([\\w-]{43})', anyone, acceptInvite],
 
     ['GET', '/people', STAFF, people],
+    // Sent as a body, because an address with a phone number would stay in logs.
+    ['POST', '/people/search', STAFF, people],
     ['POST', '/people', STAFF, invitePerson],
     ['POST', `/people/${id}/reset`, STAFF, resetPerson],
     ['POST', `/people/${id}/active`, ['admin'], setActive],

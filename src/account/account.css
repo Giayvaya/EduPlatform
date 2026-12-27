@@ -149,7 +149,7 @@
     gap: 8px;
   }
 
-  .form--inline select {
+  .form--inline :is(select, input) {
     flex: 1 1 200px;
   }
 

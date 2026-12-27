@@ -98,10 +98,10 @@ export default function QuizzesPage({
     [onNavigateQuizzes],
   )
 
-  // An unfinished quiz goes on where it was left. One whose time ran out starts again.
-  const handleStartQuiz = (targetQuizId) => {
-    if (!hasOpenQuizDraft(targetQuizId)) clearQuizDraft(targetQuizId)
-    onNavigateQuizzes('take', targetQuizId)
+  // An unfinished quiz goes on where it was left. One whose time ran out starts again if that is allowed.
+  const handleStartQuiz = () => {
+    if (!hasOpenQuizDraft(activeQuiz)) clearQuizDraft(activeQuiz.id)
+    onNavigateQuizzes('take', activeQuiz.id)
   }
 
   // Handle invalid quizId on instructions, take, or result routes
@@ -182,7 +182,7 @@ export default function QuizzesPage({
           <QuizResultsView
             quiz={activeQuiz}
             attempt={matchedAttempt}
-            onRetakeQuiz={() => handleStartQuiz(activeQuiz.id)}
+            onRetakeQuiz={handleStartQuiz}
             onBackToQuizzes={backToCourse}
             onBackToDashboard={onBackToDashboard}
           />
@@ -201,7 +201,7 @@ export default function QuizzesPage({
             <QuizInstructionsView
               quiz={activeQuiz}
               previousAttempts={priorForQuiz}
-              onStartQuiz={() => handleStartQuiz(activeQuiz.id)}
+              onStartQuiz={handleStartQuiz}
               onReviewAttempt={(id) =>
                 onNavigateQuizzes('result', activeQuiz.id, id)
               }
@@ -236,7 +236,7 @@ export default function QuizzesPage({
           <QuizInstructionsView
             quiz={activeQuiz}
             previousAttempts={priorForQuiz}
-            onStartQuiz={() => handleStartQuiz(activeQuiz.id)}
+            onStartQuiz={handleStartQuiz}
             onReviewAttempt={(id) =>
               onNavigateQuizzes('result', activeQuiz.id, id)
             }

@@ -1,9 +1,9 @@
-import { Loaded } from '../account/Form'
+import { ErrorNote } from '../account/Form'
 import LessonPlayer from '../components/LessonPlayer'
 import PageBand, { PageParts } from '../components/PageBand'
 import TeacherPhoto from '../components/TeacherPhoto'
 import { DIFFICULTY_NAMES } from '../data/coursesData'
-import { SHARED, categoryName, priceOf, waitingTitle } from '../data/catalogue'
+import { SHARED, categoryName, priceOf, waitingError, waitingTitle } from '../data/catalogue'
 import { useApi } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
 import Icon from '../study/Icons'
@@ -38,7 +38,7 @@ export default function TeacherPage({ slug }) {
           {t(SHARED.courses)}
         </a>
         <h1>{t(waitingTitle(page.error))}</h1>
-        {page.error && page.error.code !== 'not_found' && <Loaded from={page} />}
+        <ErrorNote error={waitingError(page.error)} />
       </div>
     </div>
   )

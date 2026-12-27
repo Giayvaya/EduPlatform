@@ -1,4 +1,4 @@
-import { HAS_COURSE, HAS_VIDEO, ON_SALE, lessonWords, nextLesson, words } from './catalogue.js'
+import { HAS_COURSE, HAS_VIDEO, ON_SALE, OPEN_MATERIAL, lessonWords, nextLesson, words } from './catalogue.js'
 import { results } from './exams.js'
 import { need } from './http.js'
 import { Problem } from './problem.js'
@@ -80,8 +80,8 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
         `SELECT l.id, l.course_slug, l.title, l.title_my, l.title_ko, l.minutes, ${HAS_VIDEO} AS ready,
                 coalesce(p.done, false) AS done, coalesce(p.seconds, 0) AS seconds, p.updated_at,
                 ARRAY(SELECT m.kind FROM (
-                  SELECT DISTINCT ON (kind) kind::text, pdf_file_id FROM materials
-                  WHERE submission_id = l.submission_id AND status = 'approved' ORDER BY kind, version DESC
+                  SELECT DISTINCT ON (m.kind) m.kind::text, m.pdf_file_id FROM materials m
+                  WHERE m.submission_id = l.submission_id AND ${OPEN_MATERIAL} ORDER BY m.kind, m.version DESC
                 ) m WHERE m.kind = 'quiz' OR m.pdf_file_id IS NOT NULL) AS materials
          FROM enrollments e JOIN lessons l ON l.course_slug = e.course_slug AND l.live
          LEFT JOIN lesson_progress p ON p.lesson_id = l.id AND p.user_id = e.user_id

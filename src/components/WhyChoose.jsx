@@ -65,7 +65,7 @@ export default function WhyChoose() {
               {t(TEXT.start)}
               <ArrowRightIcon size={16} />
             </a>
-            <a href="#/teachers" className="btn btn-secondary">
+            <a href={ACCOUNTS ? '#/apply' : '#/teachers'} className="btn btn-secondary">
               {t(TEXT.teach)}
             </a>
           </div>

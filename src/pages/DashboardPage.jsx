@@ -2,18 +2,21 @@ import { useEffect, useState } from 'react'
 import CourseCards from '../components/dashboard/CourseCards'
 import CourseRoom, { RoomLessons, RoomPanel, RoomRow } from '../components/dashboard/CourseRoom'
 import DashboardFrame from '../components/dashboard/DashboardFrame'
+import QuestionBoard from '../components/dashboard/QuestionBoard'
 import { BookOpenIcon, QuizIcon } from '../components/dashboard/DashboardIcons'
 import { InfoIcon } from '../components/Icons'
-import { getClassroomCourseById } from '../data/classroomData'
+import { clearLessonNotes, getClassroomCourseById, getFlatLessons, loadLessonNotes } from '../data/classroomData'
 import {
   DASHBOARD_STORAGE_KEYS,
+  DEMO_QUESTIONS,
+  DEMO_STUDENT,
   DEMO_STUDY_NOTES,
   ENROLLED_COURSES,
   UPCOMING_SCHEDULE,
   WEEKLY_GOAL_HOURS,
   WEEKLY_STUDY_HOURS,
 } from '../data/dashboardData'
-import { DEMO_QUIZZES, INITIAL_DEMO_ATTEMPTS, loadQuizAttempts, saveQuizAttempts } from '../data/quizzesData'
+import { DEMO_QUIZZES, INITIAL_DEMO_ATTEMPTS, clearQuizDrafts, loadQuizAttempts, saveQuizAttempts } from '../data/quizzesData'
 import { L, fill, useLang } from '../lib/lang'
 import { useSession } from '../lib/account'
 import { useRoute } from '../lib/route'
@@ -36,15 +39,15 @@ const TEXT = {
   notes: L('လေ့လာမှု မှတ်စုများ', 'Study notes', '공부 노트'),
   reset: L('နမူနာကို မူလအတိုင်း ပြန်ထားရန်', 'Reset demo data', '예시 데이터 초기화'),
   resetBody: L(
-    'သင်ခန်းစာ၊ အစီအစဉ်နဲ့ ဉာဏ်စမ်းမှတ်တမ်းတွေကို မူလနမူနာအတိုင်း ပြန်ထားပါမယ်။',
-    'This puts lessons, tasks and quiz history back to the sample data.',
-    '강의, 할 일, 퀴즈 기록을 처음 예시로 되돌립니다.',
+    'သင်ခန်းစာ၊ အစီအစဉ်၊ ဉာဏ်စမ်းမှတ်တမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို မူလနမူနာအတိုင်း ပြန်ထားပါမယ်။ ကိုယ်တိုင်ရေးထားတာတွေ ပျက်သွားပါမယ်။',
+    'This puts lessons, tasks, quiz history, notes and questions back to the sample data. What you wrote yourself is deleted.',
+    '강의, 할 일, 퀴즈 기록, 노트, 질문을 처음 예시로 되돌립니다. 직접 쓴 내용은 지워집니다.',
   ),
   resetButton: L('ပြန်ထားရန်', 'Reset', '초기화'),
   wasReset: L(
-    'သင်ခန်းစာ၊ အစီအစဉ်နဲ့ ဉာဏ်စမ်းမှတ်တမ်းတွေကို မူလအတိုင်း ပြန်ထားပြီးပါပြီ။',
-    'Lessons, tasks and quiz history are back to the sample data.',
-    '강의, 할 일, 퀴즈 기록을 처음 예시로 되돌렸습니다.',
+    'သင်ခန်းစာ၊ အစီအစဉ်၊ ဉာဏ်စမ်းမှတ်တမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို မူလအတိုင်း ပြန်ထားပြီးပါပြီ။',
+    'Lessons, tasks, quiz history, notes and questions are back to the sample data.',
+    '강의, 할 일, 퀴즈 기록, 노트, 질문을 처음 예시로 되돌렸습니다.',
   ),
   last: L('နောက်ဆုံး ကြည့်ခဲ့တာ - {day}', 'Last opened: {day}', '최근 학습: {day}'),
   sample: L('နမူနာဆရာ - {name}', 'Sample teacher: {name}', '예시 선생님: {name}'),
@@ -57,6 +60,12 @@ const TEXT = {
   again: L('ကြည့်ရန်', 'View', '보기'),
   files: L('သင်ခန်းစာ ဖိုင်များ', 'Course materials', '강의 자료'),
   download: L('ဒေါင်းလုဒ်', 'Download', '내려받기'),
+  askHint: L(
+    'ဒါက နမူနာမို့ မေးခွန်းကို ဘယ်သူ့ဆီမှ မပို့ပါဘူး။ ဒီဘရောက်ဇာမှာပဲ သိမ်းထားပါတယ်။',
+    'This is a demo, so your question is not sent to anyone. It is saved only in this browser.',
+    '예시 화면이라 질문이 아무에게도 전송되지 않습니다. 이 브라우저에만 저장됩니다.',
+  ),
+  remove: L('ဖျက်ရန်', 'Delete', '지우기'),
   noNotes: L('ဒီသင်တန်းအတွက် မှတ်စု မရှိသေးပါဘူး။', 'There are no notes for this course yet.', '이 강좌에는 아직 노트가 없습니다.'),
 }
 
@@ -64,9 +73,9 @@ const HEADINGS = {
   courses: {
     title: L('ကိုယ့်ဒက်ရှ်ဘုတ်', 'My Dashboard', '내 대시보드'),
     intro: L(
-      'သင်တန်းတစ်ခုကို ရွေးပြီး သင်ခန်းစာ၊ ဉာဏ်စမ်းနဲ့ မှတ်စုတွေကို ကြည့်ပါ။',
-      'Choose a course to open its lessons, quizzes and notes.',
-      '강좌를 누르면 그 강좌의 강의, 퀴즈, 노트가 열립니다.',
+      'သင်တန်းတစ်ခုကို ရွေးပြီး သင်ခန်းစာ၊ ဉာဏ်စမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို ကြည့်ပါ။',
+      'Choose a course to open its lessons, quizzes, notes and Q&A.',
+      '강좌를 누르면 그 강좌의 강의, 퀴즈, 노트, Q&A가 열립니다.',
     ),
   },
   schedule: {
@@ -89,18 +98,25 @@ const HEADINGS = {
 
 const defaultIds = (items) =>
   items.filter((item) => item.defaultCompleted).map((item) => item.id)
+const NONE = []
+// The classroom ends every course with a review lesson. It counts here too, so both places show the same progress.
+const COURSES = ENROLLED_COURSES.map((course) => ({
+  ...course,
+  lessons: [...course.lessons, ...getFlatLessons(getClassroomCourseById(course.id)).slice(course.lessons.length)],
+}))
+const isQuestion = (item) => typeof item?.id === 'string' && typeof item.text === 'string' && !Number.isNaN(Date.parse(item.at))
 const DEFAULT_LESSONS = defaultIds(ENROLLED_COURSES.flatMap((course) => course.lessons))
 const DEFAULT_SESSIONS = defaultIds(UPCOMING_SCHEDULE)
 
 const weekHours = WEEKLY_STUDY_HOURS.reduce((sum, item) => sum + item.hours, 0)
 const longestDay = Math.max(...WEEKLY_STUDY_HOURS.map((item) => item.hours))
 
-/** A list of ids that stays in this browser. The classroom uses the same list of lessons. */
-function useStoredIds(storageKey, fallback) {
+/** A list that stays in this browser. `isRight` leaves out damaged items. */
+function useStoredList(storageKey, fallback, isRight = Boolean) {
   const [ids, setIds] = useState(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(storageKey))
-      return Array.isArray(saved) ? saved : fallback
+      return Array.isArray(saved) ? saved.filter(isRight) : fallback
     } catch {
       return fallback
     }
@@ -113,7 +129,12 @@ function useStoredIds(storageKey, fallback) {
       // Private browsing can block storage. The marks then last one visit.
     }
   }, [storageKey, ids])
+  return [ids, setIds]
+}
 
+/** A list of ids that stays in this browser. The classroom uses the same list of lessons. */
+function useStoredIds(storageKey, fallback) {
+  const [ids, setIds] = useStoredList(storageKey, fallback)
   const toggle = (id) =>
     setIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
@@ -129,12 +150,16 @@ export default function DashboardPage() {
   const { payments } = useSession()
   const [lessonIds, , resetLessons] = useStoredIds(DASHBOARD_STORAGE_KEYS.COMPLETED_LESSONS, DEFAULT_LESSONS)
   const [sessionIds, toggleSession, resetSessions] = useStoredIds(DASHBOARD_STORAGE_KEYS.COMPLETED_SESSIONS, DEFAULT_SESSIONS)
+  const [asked, setAsked] = useStoredList(DASHBOARD_STORAGE_KEYS.QUESTIONS, NONE, isQuestion)
   const [wasReset, setWasReset] = useState(false)
 
   const reset = () => {
     resetLessons()
     resetSessions()
     saveQuizAttempts(INITIAL_DEMO_ATTEMPTS)
+    clearQuizDrafts()
+    clearLessonNotes()
+    setAsked(NONE)
     setWasReset(true)
   }
 
@@ -152,8 +177,8 @@ export default function DashboardPage() {
     </div>
   )
 
-  const open = id === 'course' && ENROLLED_COURSES.find((course) => course.id === rest[0])
-  if (open) return <DemoRoom course={open} part={rest[1]} lessonIds={lessonIds} notice={notice} />
+  const open = id === 'course' && COURSES.find((course) => course.id === rest[0])
+  if (open) return <DemoRoom course={open} part={rest[1]} lessonIds={lessonIds} notice={notice} asked={asked} setAsked={setAsked} />
 
   const tasksPanel = (
     <section className="dashboard__panel" aria-labelledby="tasks">
@@ -224,7 +249,7 @@ export default function DashboardPage() {
     </section>
   )
 
-  const cards = ENROLLED_COURSES.map((course) => ({
+  const cards = COURSES.map((course) => ({
     id: course.id,
     href: `#/dashboard/course/${course.id}`,
     category: course.category,
@@ -252,10 +277,21 @@ export default function DashboardPage() {
   )
 }
 
-/** Inside one demo course. */
-function DemoRoom({ course, part, lessonIds, notice }) {
-  const { t, n } = useLang()
+const hoursAgo = (hours) => new Date(Date.now() - hours * 3600000).toISOString()
+// Worked out once, so the times do not move while the page is open.
+const SAMPLE_QUESTIONS = DEMO_QUESTIONS.map(({ name, asked, answered, answer, ...item }) => ({
+  ...item,
+  name: name ?? DEMO_STUDENT.firstName,
+  mine: !name,
+  at: hoursAgo(asked),
+  answers: answer ? [{ id: `${item.id}-answer`, text: answer, at: hoursAgo(answered) }] : [],
+}))
+
+/** Inside one demo course. `asked` are the visitor's own questions, kept in this browser. */
+function DemoRoom({ course, part, lessonIds, notice, asked, setAsked }) {
+  const { t, n, date } = useLang()
   const [attempts] = useState(loadQuizAttempts)
+  const [written] = useState(loadLessonNotes)
   const minutes = (count) => fill(t(TEXT.minutes), { count: n(count) })
   const lessons = course.lessons.map((lesson) => ({
     id: lesson.id,
@@ -266,7 +302,10 @@ function DemoRoom({ course, part, lessonIds, notice }) {
   }))
   const next = lessons.find((lesson) => !lesson.done)
   const quizzes = DEMO_QUIZZES.filter((quiz) => quiz.courseId === course.id)
+  const own = asked.map((item) => ({ ...item, name: DEMO_STUDENT.firstName, mine: true, answers: [] }))
+  const questions = [...own, ...SAMPLE_QUESTIONS].filter((item) => item.courseId === course.id).map((item) => ({ ...item, lesson: lessons.find((lesson) => lesson.id === item.lessonId) ?? lessons[0] }))
   const notes = DEMO_STUDY_NOTES.filter((note) => note.course === course.code)
+  const ownNotes = lessons.flatMap((lesson) => (written[`${course.id}::${lesson.id}`] ?? []).map((note) => ({ ...note, lesson })))
   const views = {
     lessons: () => <RoomLessons lessons={lessons} next={next && { ...next, note: next.facts[0], started: next !== lessons[0] }} />,
     quizzes: () => (
@@ -309,8 +348,17 @@ function DemoRoom({ course, part, lessonIds, notice }) {
       </RoomPanel>
     ),
     notes: () => (
-      <RoomPanel title={TEXT.notes} empty={notes.length === 0 && TEXT.noNotes}>
+      <RoomPanel title={TEXT.notes} empty={notes.length + ownNotes.length === 0 && TEXT.noNotes}>
         <ul>
+          {ownNotes.map((note) => (
+            <li key={note.id} className="dashboard__note">
+              <h3>
+                <a href={note.lesson.href}>{t(note.lesson.title)}</a>
+              </h3>
+              <p className="dashboard__own">{note.content}</p>
+              <p className="dashboard__code">{date(note.updatedAt)}</p>
+            </li>
+          ))}
           {notes.map((note) => (
             <li key={note.id} className="dashboard__note">
               <h3>{t(note.title)}</h3>
@@ -320,6 +368,26 @@ function DemoRoom({ course, part, lessonIds, notice }) {
           ))}
         </ul>
       </RoomPanel>
+    ),
+    questions: () => (
+      <QuestionBoard
+        key={course.id}
+        lessons={lessons}
+        first={next?.id}
+        draft={`demo-${course.id}`}
+        items={questions}
+        hint={TEXT.askHint}
+        onAsk={(lessonId, text) => setAsked((old) => [{ id: `own-${Date.now()}`, courseId: course.id, lessonId, text, at: new Date().toISOString() }, ...old])}
+        own={(item) =>
+          asked.some((row) => row.id === item.id) && (
+            <div>
+              <button type="button" className="btn btn-secondary" onClick={() => setAsked((old) => old.filter((row) => row.id !== item.id))}>
+                {t(TEXT.remove)}
+              </button>
+            </div>
+          )
+        }
+      />
     ),
   }
   return (

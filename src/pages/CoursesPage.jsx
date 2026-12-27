@@ -8,7 +8,7 @@ import { SHARED, categoryOf } from '../data/catalogue'
 import { DIFFICULTY_NAMES } from '../data/coursesData'
 import { CATEGORY_NAMES } from '../data/dashboardData'
 import { useApi } from '../lib/account'
-import { errorText } from '../lib/errors'
+import { ERRORS, errorText } from '../lib/errors'
 import { L, matches, useLang } from '../lib/lang'
 import './CoursesPage.css'
 import './catalogue.css'
@@ -36,7 +36,7 @@ const TEXT = {
     'Try adjusting your search term or clearing the active category and difficulty filters to view all courses.',
     '검색어를 바꾸거나 분야와 난이도 필터를 지우고 전체 강좌를 보세요.',
   ),
-  soon: L('သင်တန်းတွေ ပြင်ဆင်နေပါတယ်။ မကြာခင် ဒီမှာ ကြည့်နိုင်ပါမယ်။', 'We are preparing the courses. You will see them here soon.', '강좌를 준비하고 있습니다. 곧 여기에서 볼 수 있습니다.'),
+  free: L('အခမဲ့သင်ခန်းစာ ကြည့်ရန်', 'Watch the free lesson', '무료 강의 보기'),
   clear: L('ရွေးထားတာ အားလုံးဖျက်ရန်', 'Clear All Filters', '필터 모두 지우기'),
 }
 
@@ -52,6 +52,8 @@ export default function CoursesPage() {
   const teachers = data?.teachers ?? NOTHING
 
   const totalCourses = courses.length
+  // No course at all, so there is nothing to search. The free lesson is a way to go on.
+  const nothingYet = data ? totalCourses === 0 : error?.code === 'not_open'
 
   const hasActiveFilters = Boolean(
     searchQuery.trim() || selectedCategory || selectedDifficulty,
@@ -116,24 +118,33 @@ export default function CoursesPage() {
             </div>
           )}
 
-          <CourseFilters
-            searchQuery={searchQuery}
-            selectedCategory={selectedCategory}
-            selectedDifficulty={selectedDifficulty}
-            onSearchChange={setSearchQuery}
-            onCategoryChange={setSelectedCategory}
-            onDifficultyChange={setSelectedDifficulty}
-            onClearFilters={handleClearFilters}
-            hasActiveFilters={hasActiveFilters}
-          />
+          {!nothingYet && (
+            <CourseFilters
+              searchQuery={searchQuery}
+              selectedCategory={selectedCategory}
+              selectedDifficulty={selectedDifficulty}
+              onSearchChange={setSearchQuery}
+              onCategoryChange={setSelectedCategory}
+              onDifficultyChange={setSelectedDifficulty}
+              onClearFilters={handleClearFilters}
+              hasActiveFilters={hasActiveFilters}
+            />
+          )}
 
-          {!data && (
+          {!data && !nothingYet && (
             <p className="courses-page__empty" role="status">
-              {t(!error ? SHARED.loading : error.code === 'not_open' ? TEXT.soon : errorText(error))}
+              {t(error ? errorText(error) : SHARED.loading)}
             </p>
           )}
           {data && <TeacherRow teachers={shownTeachers} />}
-          {data && totalCourses === 0 && <p className="courses-page__empty">{t(TEXT.soon)}</p>}
+          {nothingYet && (
+            <div className="courses-page__empty">
+              <p>{t(ERRORS.courses_soon)}</p>
+              <a className="btn btn-primary" href="#/free">
+                {t(TEXT.free)}
+              </a>
+            </div>
+          )}
           {totalCourses > 0 && (
             <>
               <h2 className="courses-page__heading">{t(SHARED.courses)}</h2>

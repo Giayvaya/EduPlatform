@@ -137,6 +137,17 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
     }))
   }
 
+  // The arrow keys move between the options, as in every group of radio buttons.
+  const handleOptionKey = (event) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key]
+    if (!step) return
+    event.preventDefault()
+    const items = [...event.currentTarget.children]
+    const index = (items.indexOf(event.target.closest('[role="radio"]')) + step + items.length) % items.length
+    items[index].focus()
+    handleSelectOption(currentQuestion.id, optionValue(currentQuestion.options[index]))
+  }
+
   return (
     <div className="quiz-taking">
       {/* Top Exam Bar */}
@@ -226,6 +237,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
             className="quiz-options-list"
             role="radiogroup"
             aria-label={fill(t(TEXT.options), { number: n(currentIndex + 1) })}
+            onKeyDown={handleOptionKey}
           >
             {currentQuestion.options.map((option, optIdx) => {
               const value = optionValue(option)
@@ -238,6 +250,7 @@ export default function QuizTakingView({ quiz, onSubmitAttempt, onExitQuiz }) {
                   type="button"
                   role="radio"
                   aria-checked={isSelected}
+                  tabIndex={isSelected || (optIdx === 0 && !answers[currentQuestion.id]) ? 0 : -1}
                   className={`quiz-option ${
                     isSelected ? 'quiz-option--selected' : ''
                   }`}

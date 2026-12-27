@@ -23,7 +23,7 @@ export function PageParts({ label, parts }) {
   return (
     <nav className="page-parts" aria-label={label}>
       {parts.map(({ id, name }) => (
-        <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })}>
+        <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView()}>
           {name}
         </button>
       ))}

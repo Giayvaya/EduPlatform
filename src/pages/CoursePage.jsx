@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { Loaded } from '../account/Form'
+import { ErrorNote } from '../account/Form'
 import PageBand, { PageParts } from '../components/PageBand'
 import Progress from '../components/Progress'
 import TeacherPhoto from '../components/TeacherPhoto'
 import { DIFFICULTY_NAMES } from '../data/coursesData'
-import { SHARED, categoryName, linesOf, priceOf, timeLeft, waitingTitle } from '../data/catalogue'
+import { SHARED, categoryName, linesOf, priceOf, timeLeft, waitingError, waitingTitle } from '../data/catalogue'
 import { LESSON_MB_360P, LESSON_MINUTES } from '../data/courses'
 import { useApi, useSession } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
@@ -42,6 +42,7 @@ const TEXT = {
   locked: L('ဝယ်ပြီးမှ ကြည့်လို့ရပါမယ်', 'Opens when you buy the course', '구매하면 열립니다'),
   noLessons: L('သင်ခန်းစာတွေ ပြင်ဆင်နေပါတယ်။', 'The lessons are being prepared.', '강의를 준비하고 있습니다.'),
   book: L('စာအုပ် PDF', 'Textbook PDF', '교재 PDF'),
+  ask: L('မေးခွန်းနဲ့ အဖြေ', 'Q&A', 'Q&A'),
   test: L('သင်တန်းစာမေးပွဲ', 'Course test', '강좌 시험'),
   questions: L('မေးခွန်း {count} ခု', '{count} questions', '문제 {count}개'),
   included: L('ဒီသင်တန်းမှာ ပါတာတွေ', 'What you get', '구매하면 쓸 수 있는 것'),
@@ -53,6 +54,7 @@ const INCLUDED = [
   { icon: 'check', text: L('သင်ခန်းစာတိုင်းအတွက် ဉာဏ်စမ်း', 'A quiz for every lesson', '강의마다 퀴즈') },
   { icon: 'page', text: L('အနှစ်ချုပ် PDF', 'Short report PDF', '짧은 요약 PDF') },
   { icon: 'clock', needs: 'exam', text: L('သင်တန်းအဆုံး စာမေးပွဲ', 'A test at the end of the course', '강좌 끝 시험') },
+  { icon: 'speech', text: L('သင်ခန်းစာအကြောင်း မေးလို့ရတဲ့ မေးခွန်းနဲ့ အဖြေ', 'Q&A for your questions about the lessons', '모르는 것을 물어보는 Q&A') },
   { icon: 'book', needs: 'book', text: L('ပုံနှိပ်လို့ရတဲ့ စာအုပ် PDF', 'Textbook PDF to print', '인쇄할 수 있는 교재 PDF') },
 ]
 const LANGUAGE_NAMES = {
@@ -79,7 +81,7 @@ export default function CoursePage({ slug }) {
           {t(SHARED.courses)}
         </a>
         <h1>{t(waitingTitle(page.error))}</h1>
-        {page.error && page.error.code !== 'not_found' && <Loaded from={page} />}
+        <ErrorNote error={waitingError(page.error)} />
       </div>
     </div>
   )
@@ -111,6 +113,10 @@ function CourseAction({ course, lessons, book, owned, ended, endsAt, next }) {
             {t(TEXT.book)}
           </a>
         )}
+        <a className="button button--quiet" href={`#/learn/course/${course.slug}/questions`}>
+          <Icon name="speech" size={18} />
+          {t(TEXT.ask)}
+        </a>
       </>
     )
   }

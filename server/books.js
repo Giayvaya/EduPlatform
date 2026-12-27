@@ -1,5 +1,5 @@
 import { Readable } from 'node:stream'
-import { HAS_BOOK_PARTS, HAS_COURSE, ON_SALE, words } from './catalogue.js'
+import { HAS_BOOK_PARTS, HAS_COURSE, HAS_MATERIAL, ON_SALE, OPEN_MATERIAL, words } from './catalogue.js'
 import { sendFile } from './http.js'
 import { chapterPages, courseHtml } from './pdf.js'
 import { Problem } from './problem.js'
@@ -11,11 +11,11 @@ const AREA = 'materials'
 const PARTS = { book: ['handout', 'workbook'], summary: ['summary'], quiz: ['quiz'] }
 const inOne = (row, field, lang) => words(row, field)[lang] ?? words(row, field).en
 
-/** The approved materials of the lessons on the site, one chapter for each lesson that has some. */
+/** The open materials of the lessons on the site, one chapter for each lesson that has some. */
 async function chaptersOf(db, course, kinds) {
   const rows = await db.query(
     `SELECT DISTINCT ON (l.position, l.published_at, l.id, m.kind) l.id, l.title AS title_en, l.title_my, l.title_ko, m.id AS material, m.kind, m.lang, m.content
-     FROM lessons l JOIN materials m ON m.submission_id = l.submission_id AND m.status = 'approved' AND m.kind = ANY($2)
+     FROM lessons l JOIN materials m ON m.submission_id = l.submission_id AND ${OPEN_MATERIAL} AND m.kind = ANY($2)
      WHERE l.course_slug = $1 AND l.live ORDER BY l.position, l.published_at, l.id, m.kind, m.version DESC`,
     [course.slug, kinds],
   )
@@ -75,12 +75,12 @@ export async function makeBook({ db, storage, printPdf }, slug, user = null, rec
 export function createBooks({ db, storage, printPdf, audit }) {
   async function studentBook({ user, params, req, res }) {
     const [book] = await db.query(
-      `SELECT b.file_id AS id, b.bytes, c.title_my, c.title_en, c.title_ko, c.lang, ${HAS_COURSE('c.slug', '$2')} AS owned
-       FROM courses c JOIN course_books b ON b.course_slug = c.slug WHERE c.slug = $1`,
+      `SELECT b.file_id AS id, b.bytes, c.title_my, c.title_en, c.title_ko, c.lang, ${HAS_COURSE('c.slug', '$2')} AS owned, ${ON_SALE} AS on_sale
+       FROM courses c JOIN course_books b ON b.course_slug = c.slug LEFT JOIN teachers t ON t.id = c.teacher_id WHERE c.slug = $1`,
       [params[0], user.id],
     )
     if (!book) throw missing()
-    if (!book.owned && !isStaff(user)) throw new Problem(403, 'course_needed', { course: params[0] })
+    if (!book.owned && !isStaff(user)) throw book.on_sale ? new Problem(403, 'course_needed', { course: params[0] }) : missing()
     const file = { area: AREA, id: book.id, bytes: book.bytes, mime: 'application/pdf', original_name: `${inOne(book, 'title', book.lang)}.pdf` }
     sendFile(req, res, { file, storage, download: true })
   }
@@ -116,8 +116,7 @@ export function createBooks({ db, storage, printPdf, audit }) {
     mayOpen(user)
     const rows = await db.query(
       `SELECT c.slug, c.exam, c.title_my, c.title_en, c.title_ko, t.name_my, t.name_en, t.name_ko, ${HAS_BOOK_PARTS} AS book,
-              EXISTS (SELECT 1 FROM lessons l JOIN materials m ON m.submission_id = l.submission_id WHERE l.course_slug = c.slug AND l.live AND m.status = 'approved' AND m.kind = 'summary') AS summary,
-              EXISTS (SELECT 1 FROM lessons l JOIN materials m ON m.submission_id = l.submission_id WHERE l.course_slug = c.slug AND l.live AND m.status = 'approved' AND m.kind = 'quiz') AS quiz,
+              ${HAS_MATERIAL('summary')} AS summary, ${HAS_MATERIAL('quiz')} AS quiz,
               EXISTS (SELECT 1 FROM exams x WHERE x.course_slug = c.slug AND x.live) AS test
        FROM courses c JOIN teachers t ON t.id = c.teacher_id WHERE ${ON_SALE} ORDER BY t.position, t.created_at, c.position, c.slug`,
     )

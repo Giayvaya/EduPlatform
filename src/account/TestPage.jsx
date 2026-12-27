@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { SHARED } from '../data/catalogue'
 import Icon from '../study/Icons'
-import { call, useAction, useApi } from '../lib/account'
+import { call, passing, useAction, useApi } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
 import '../pages/catalogue.css'
 import { ErrorNote, Loaded } from './Form'
@@ -185,14 +185,19 @@ function Results({ results: { count, first, best } }) {
   )
 }
 
-function Marked({ paper }) {
-  const { t, n } = useLang()
+/** For the heading of a new view at the same address: starts at the top, and a screen reader reads it. */
+function useTop() {
   const heading = useRef(null)
-  // The page was scrolled down to the last question.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     heading.current.focus({ preventScroll: true })
   }, [])
+  return heading
+}
+
+function Marked({ paper }) {
+  const { t, n } = useLang()
+  const heading = useTop()
   return (
     <>
       <h1 ref={heading} tabIndex={-1}>
@@ -206,13 +211,15 @@ function Marked({ paper }) {
   )
 }
 
-/** Saves the newest answers, one request after another, so an older one can never arrive last. */
+const RETRY = 5000
+
+/** Saves the newest answers, one request after another, so an older one can never arrive last. What failed is sent again. */
 function useSaving(attemptId) {
   const [error, setError] = useState(null)
-  const line = useRef({ busy: false, next: null })
+  const line = useRef({ busy: false, next: null, open: true })
   const save = async (answers) => {
     const waiting = line.current
-    waiting.next = answers
+    waiting.next = answers ?? waiting.next
     if (waiting.busy) return
     waiting.busy = true
     while (waiting.next) {
@@ -222,13 +229,32 @@ function useSaving(attemptId) {
         await call(`/exam-attempts/${attemptId}/answers`, { answers: sending })
         setError(null)
       } catch (problem) {
-        // The next answer, or handing in, sends everything again.
         setError(problem)
+        if (passing(problem)) waiting.next ??= sending
         break
       }
     }
     waiting.busy = false
+    if (waiting.next && waiting.open) waiting.timer = setTimeout(() => again.current(), RETRY)
   }
+  const again = useRef(null)
+  useEffect(() => {
+    again.current = () => {
+      clearTimeout(line.current.timer)
+      if (line.current.next) save()
+    }
+  })
+  useEffect(() => {
+    const waiting = line.current
+    waiting.open = true
+    const onOnline = () => again.current()
+    window.addEventListener('online', onOnline)
+    return () => {
+      waiting.open = false
+      clearTimeout(waiting.timer)
+      window.removeEventListener('online', onOnline)
+    }
+  }, [])
   return { error, save }
 }
 
@@ -237,6 +263,7 @@ function Sheet({ attempt, title, course, onMarked }) {
   const [answers, setAnswers] = useState(attempt.answers)
   const [asking, setAsking] = useState(false)
   const [over, setOver] = useState(false)
+  const heading = useTop()
   const saving = useSaving(attempt.id)
   const handing = useAction(async () => onMarked(await call(`/exam-attempts/${attempt.id}/submit`, { answers })))
   const missing = answers.filter((answer) => answer === null).length
@@ -251,7 +278,9 @@ function Sheet({ attempt, title, course, onMarked }) {
   }
   return (
     <>
-      <h1>{title}</h1>
+      <h1 ref={heading} tabIndex={-1}>
+        {title}
+      </h1>
       <p className="small">{t(course.title)}</p>
       <div className="test__bar">
         <Clock until={attempt.until} onEnd={onEnd} />

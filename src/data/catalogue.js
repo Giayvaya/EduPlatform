@@ -46,5 +46,8 @@ export function timeLeft(endsAt, { t, n }) {
 /** Splits a text into its lines, for lists that staff type one per line. */
 export const linesOf = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean)
 
+/** What to tell below that heading. Without a database the courses are on the way; the page needs no account. */
+export const waitingError = (error) => (error?.code === 'not_found' ? null : error?.code === 'not_open' ? { code: 'courses_soon' } : error)
+
 /** The heading while a page has nothing to show: still loading, no such page, or another error (told below it). */
 export const waitingTitle = (error) => (!error ? SHARED.loading : error.code === 'not_found' ? SHARED.missing : SHARED.courses)

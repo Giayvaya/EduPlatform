@@ -96,7 +96,7 @@ export function sendFile(req, res, { file, storage, download }) {
 export const need = {
   text(body, field, max, { optional = false } = {}) {
     const value = body[field]
-    if (optional && (value === undefined || value === null || value === '')) return ''
+    if (optional && (value === undefined || value === null || (typeof value === 'string' && !value.trim()))) return ''
     if (typeof value !== 'string' || !value.trim()) throw new Problem(400, 'field_missing', { field })
     if (value.length > max) throw new Problem(400, 'text_long', { field })
     return value.trim()
