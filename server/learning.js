@@ -4,6 +4,8 @@ import { need } from './http.js'
 import { Problem } from './problem.js'
 import { STAFF } from './workflow.js'
 
+/** The choices on the payment page. */
+const PAID_WITH = ['visa', 'mastercard', 'mpu', 'kbzpay']
 const signedIn = ['student', 'instructor', 'staff', 'admin']
 
 /**
@@ -33,9 +35,10 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
     await audit(tx, { id: bought.user_id }, 'course_bought', bought.id, { course: bought.course_slug })
   }
 
-  const buy = ({ user, params }) =>
+  const buy = ({ user, params, body }) =>
     db.tx(async (tx) => {
       if (payments === 'off') throw new Problem(409, 'payment_closed')
+      const paidWith = body?.method === undefined ? null : need.oneOf(body, 'method', PAID_WITH)
       // One purchase at a time, so pressing the button twice buys once.
       await tx.query('SELECT 1 FROM users WHERE id = $1 FOR UPDATE', [user.id])
       const [course] = await tx.query(
@@ -46,9 +49,9 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
       if (!course) throw new Problem(404, 'not_found')
       if (course.owned) throw new Problem(409, 'already_yours')
       const [purchase] = await tx.query(
-        `INSERT INTO purchases (user_id, course_slug, amount_mmk, days, method) VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-        // A sample course has no price yet. That is only possible in a test payment.
-        [user.id, course.slug, course.price_mmk ?? 0, course.days, payments],
+        `INSERT INTO purchases (user_id, course_slug, amount_mmk, days, method, paid_with) VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+        // A course may have no price yet. That is only possible in a test payment.
+        [user.id, course.slug, course.price_mmk ?? 0, course.days, payments, paidWith],
       )
       await settle(tx, purchase.id)
       return { id: purchase.id }
@@ -56,7 +59,7 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
 
   const purchases = async () => ({
     purchases: await db.query(
-      `SELECT p.id, p.course_slug, p.amount_mmk, p.days, p.method, p.status, p.created_at, u.display_name AS name, u.phone,
+      `SELECT p.id, p.course_slug, p.amount_mmk, p.days, p.method, p.paid_with, p.status, p.created_at, u.display_name AS name, u.phone,
               c.title_my, c.title_en, c.title_ko
        FROM purchases p JOIN users u ON u.id = p.user_id JOIN courses c ON c.slug = p.course_slug
        ORDER BY p.created_at DESC LIMIT 500`,
@@ -89,7 +92,7 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
         [user.id],
       ),
       db.query(
-        `SELECT p.id, p.amount_mmk, p.days, p.method, p.status, p.created_at, c.slug, c.title_my, c.title_en, c.title_ko
+        `SELECT p.id, p.amount_mmk, p.days, p.method, p.paid_with, p.status, p.created_at, c.slug, c.title_my, c.title_en, c.title_ko
          FROM purchases p JOIN courses c ON c.slug = p.course_slug WHERE p.user_id = $1 ORDER BY p.created_at DESC LIMIT 100`,
         [user.id],
       ),
@@ -180,8 +183,8 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
         .filter((row) => row.lesson)
         // Reading the answer is what clears the mark, so an answer that cannot be opened is never marked as new.
         .map((row) => ({ ...row, fresh: row.fresh && row.lesson.open })),
-      purchases: bought.map(({ id, slug, amount_mmk, days, method, status, created_at, ...row }) => ({
-        id, slug, days, method, status, title: words(row, 'title'), amount: amount_mmk, at: created_at,
+      purchases: bought.map(({ id, slug, amount_mmk, days, method, paid_with, status, created_at, ...row }) => ({
+        id, slug, days, method, paidWith: paid_with, status, title: words(row, 'title'), amount: amount_mmk, at: created_at,
       })),
     }
   }

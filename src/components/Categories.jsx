@@ -1,22 +1,22 @@
+import { categoryName, categoryOf } from '../data/catalogue'
 import { LEARNING_CATEGORIES } from '../data/homepageData'
 import { L, fill, useLang } from '../lib/lang'
 import { ArrowRightIcon, IconByName } from './Icons'
 import './Categories.css'
 
 const TEXT = {
-  eyebrow: L('ဘာသာရပ်များ', 'Academic Disciplines', '학문 분야'),
-  title: L('လူကြိုက်များတဲ့ ဘာသာရပ်များ', 'Popular Learning Categories', '인기 학습 분야'),
+  eyebrow: L('ဘာသာရပ်များ', 'Subjects', '과목'),
+  title: L('ဘာသာရပ်အလိုက် ရှာကြည့်ပါ', 'Find a Course by Subject', '과목별로 강좌 찾기'),
   subtitle: L(
-    'စိတ်ဝင်စားတဲ့ ဘာသာရပ်ကို နှိပ်လိုက်ရင် အပေါ်က အကြံပြုသင်တန်းတွေထဲက ဆိုင်ရာသင်တန်းကိုပဲ ပြပေးပါမယ်။',
-    'Browse curated academic fields. Select any discipline below to filter the featured course catalog.',
-    '관심 있는 분야를 누르면 위의 추천 강좌에서 그 분야만 골라 보여 드립니다.',
+    'ဘာသာရပ်ကို နှိပ်လိုက်ရင် အဲဒီဘာသာရပ်ရဲ့ သင်တန်းတွေကို ပြပေးပါမယ်။',
+    'Choose a subject to see its courses.',
+    '과목을 누르면 그 과목의 강좌를 보여 드립니다.',
   ),
   count: L('သင်တန်း {count} ခု', '{count} courses', '강좌 {count}개'),
-  viewing: L('ရွေးထားပါတယ်', 'Viewing courses', '보는 중'),
-  filter: L('သင်တန်း ကြည့်ရန်', 'Filter courses', '강좌 골라 보기'),
+  see: L('သင်တန်းတွေ ကြည့်ရန်', 'See the courses', '강좌 보기'),
 }
 
-export default function Categories({ selectedCategory, onSelectCategory }) {
+export default function Categories({ list: { ready, courses } }) {
   const { t, n } = useLang()
 
   return (
@@ -29,42 +29,30 @@ export default function Categories({ selectedCategory, onSelectCategory }) {
         </div>
 
         <div className="categories__grid">
-          {LEARNING_CATEGORIES.map((category) => {
-            const isSelected = selectedCategory === category.id
+          {LEARNING_CATEGORIES.map(({ exam, description, icon }) => (
+            <a key={exam} className="category-card" href={`#/courses?exam=${exam}`}>
+              <div className="category-card__icon">
+                <IconByName name={icon} size={22} />
+              </div>
 
-            return (
-              <button
-                key={category.id}
-                type="button"
-                className={`category-card ${
-                  isSelected ? 'category-card--active' : ''
-                }`}
-                onClick={() => onSelectCategory(category.id)}
-                aria-pressed={isSelected}
-              >
-                <div className="category-card__icon">
-                  <IconByName name={category.icon} size={22} />
-                </div>
-
-                <div className="category-card__body">
-                  <div className="category-card__heading">
-                    <h3 className="category-card__title">{t(category.name)}</h3>
+              <div className="category-card__body">
+                <div className="category-card__heading">
+                  <h3 className="category-card__title">{t(categoryName(exam))}</h3>
+                  {ready && (
                     <span className="category-card__count">
-                      {fill(t(TEXT.count), { count: n(category.courses) })}
+                      {fill(t(TEXT.count), { count: n(courses.filter((course) => categoryOf(course.exam) === categoryOf(exam)).length) })}
                     </span>
-                  </div>
-                  <p className="category-card__description">
-                    {t(category.description)}
-                  </p>
+                  )}
                 </div>
+                <p className="category-card__description">{t(description)}</p>
+              </div>
 
-                <span className="category-card__action">
-                  {t(isSelected ? TEXT.viewing : TEXT.filter)}
-                  <ArrowRightIcon size={15} />
-                </span>
-              </button>
-            )
-          })}
+              <span className="category-card__action">
+                {t(TEXT.see)}
+                <ArrowRightIcon size={15} />
+              </span>
+            </a>
+          ))}
         </div>
       </div>
     </section>

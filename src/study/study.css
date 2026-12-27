@@ -1,6 +1,6 @@
 /*
- * Styles for the feature pages: free lesson, level check, exam guide, course plans,
- * teachers, help and the account screens. Everything is inside .study, so nothing
+ * Styles for the feature pages: free lesson, level check, exam guide,
+ * planned courses, help and the account screens. Everything is inside .study, so nothing
  * here changes the other pages. The colours come from src/index.css.
  */
 .study {
@@ -410,20 +410,6 @@
     font-weight: 700;
   }
 
-  .teacher-grid,
-  .card-grid {
-    display: grid;
-    gap: 16px;
-  }
-
-  .card__go svg {
-    transition: transform 0.2s;
-  }
-
-  .card:hover .card__go svg {
-    transform: translateX(4px);
-  }
-
   .rules {
     overflow: hidden;
     border: 1px solid var(--line);
@@ -448,260 +434,6 @@
     color: var(--ink);
     font-size: 1.05rem;
     font-weight: 700;
-  }
-
-  .teacher {
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-large);
-    background: var(--white);
-  }
-
-  .teacher__cover {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 200px;
-    padding: 24px;
-    background: var(--exam-soft);
-    color: var(--exam);
-  }
-
-  .teacher__cover h3 {
-    margin: 0;
-    color: inherit;
-    font-size: 1.4rem;
-  }
-
-  .teacher__cover p {
-    color: var(--ink);
-  }
-
-  .teacher__cover .exam-art {
-    align-self: center;
-    height: 72px;
-  }
-
-  .teacher__cover .exam-art__accent,
-  .teacher__cover .exam-art__dot {
-    stroke: #d08d0b;
-  }
-
-  .teacher__text {
-    padding: 20px 24px 24px;
-  }
-
-  .teacher__label {
-    color: var(--muted);
-    font-size: 0.9rem;
-  }
-
-  .teacher__label + p {
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  .teacher__steps {
-    display: grid;
-    gap: 8px;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--line);
-  }
-
-  .teacher__steps li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .teacher__steps b {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: var(--exam-soft);
-    color: var(--exam);
-    font-size: 0.85rem;
-    line-height: 1;
-  }
-
-  .card {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    background: var(--white);
-    text-decoration: none;
-    transition: box-shadow 0.25s, transform 0.25s;
-  }
-
-  .card:hover {
-    box-shadow: var(--lifted);
-    transform: translateY(-3px);
-  }
-
-  .card__cover {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    height: 148px;
-    padding: 14px 16px 14px 22px;
-    background: var(--exam);
-    color: var(--white);
-  }
-
-  .card__code {
-    align-self: flex-end;
-    font-size: 1.35rem;
-    font-weight: 700;
-  }
-
-  .card__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 6px;
-    padding: 18px 22px 10px;
-  }
-
-  .card__title {
-    margin-top: 4px;
-    color: var(--ink);
-    font-size: 1.22rem;
-    line-height: 1.5;
-  }
-
-  :lang(my) .card__title {
-    line-height: 1.8;
-  }
-
-  .card__lessons {
-    display: grid;
-    gap: 4px;
-    margin-top: 8px;
-    padding: 12px 14px;
-    border-radius: 14px;
-    background: var(--exam-soft);
-    color: var(--ink);
-    font-size: 0.92rem;
-  }
-
-  .card__lessons > span {
-    display: grid;
-    grid-template-columns: 1.1em 1fr auto;
-    gap: 8px;
-  }
-
-  .card__lessons i,
-  .card__lessons b {
-    color: var(--exam);
-    font-style: normal;
-    font-weight: 700;
-  }
-
-  .card__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 18px;
-    margin-top: auto;
-    padding-top: 10px;
-    color: var(--ink);
-    font-size: 0.92rem;
-  }
-
-  .card__meta > span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .card__meta svg {
-    flex: none;
-    color: var(--exam);
-  }
-
-  .card__link {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    color: inherit;
-    text-decoration: none;
-  }
-
-  .card__foot {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    min-height: 48px;
-    margin-top: 6px;
-    padding-block: 6px;
-    border-top: 1px solid var(--line);
-    color: var(--muted);
-    font-size: 0.92rem;
-  }
-
-  .card__foot--actions {
-    margin: 0 22px 10px;
-  }
-
-  .card__foot-links {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 14px;
-  }
-
-  .card__demo-buy {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 5px 16px;
-    border-radius: 999px;
-    background: var(--ink);
-    color: var(--white);
-    font-size: 0.84rem;
-    font-weight: 700;
-    text-decoration: none;
-    transition: opacity 0.2s;
-  }
-
-  .card__demo-buy:hover {
-    opacity: 0.9;
-  }
-
-  .summary__demo-buy {
-    justify-items: start;
-    display: grid;
-    gap: 8px;
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-  }
-
-  .card__go {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    gap: 6px;
-    color: var(--action);
-    font-weight: 700;
-  }
-
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px 24px;
   }
 
   .chips {
@@ -736,10 +468,6 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-  }
-
-  .filters + .small {
-    margin-block: 16px 10px;
   }
 
   .actions {
@@ -1213,7 +941,6 @@
   }
 
   @media (min-width: 640px) {
-    .card-grid,
     .fit {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1223,19 +950,9 @@
       align-items: center;
       padding: 32px 36px;
     }
-
   }
 
   @media (min-width: 900px) {
-
-    .teacher__cover .exam-art {
-      height: 96px;
-    }
-
-    .teacher-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
     .lesson {
       grid-template-columns: 1fr minmax(0, 440px);
       gap: 48px;
@@ -1267,12 +984,6 @@
       top: 100px;
       grid-column: 2;
       grid-row: 1 / span 2;
-    }
-  }
-
-  @media (min-width: 1040px) {
-    .card-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 

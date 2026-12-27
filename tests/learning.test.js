@@ -50,6 +50,16 @@ test('buying opens every lesson at once, for the days of the course', async () =
   assert.equal(all.filter((item) => item.phone === student.phone).length, 1)
 })
 
+test('the way to pay is kept with the purchase, and an unknown one is refused', async () => {
+  const student = await newStudent()
+  assert.equal((await student.post(`/courses/${COURSE}/buy`, { method: 'cash' })).code, 'field_missing')
+  assert.equal((await ok(student.get('/learn'))).purchases.length, 0)
+  const { id } = await ok(student.post(`/courses/${COURSE}/buy`, { method: 'kbzpay' }))
+  const [mine] = (await ok(student.get('/learn'))).purchases
+  assert.deepEqual([mine.id, mine.paidWith], [id, 'kbzpay'])
+  assert.equal((await ok(staff.get('/purchases'))).purchases.find((item) => item.id === id).paid_with, 'kbzpay')
+})
+
 test('pressing the button twice at the same moment buys once', async () => {
   const student = await newStudent()
   const replies = await Promise.all([1, 2, 3].map(() => student.post(`/courses/${COURSE}/buy`)))

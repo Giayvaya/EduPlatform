@@ -1,8 +1,11 @@
+import { useState } from 'react'
 import { ErrorNote } from '../account/Form'
+import PaymentMethods from '../components/PaymentMethods'
 import TeacherPhoto from '../components/TeacherPhoto'
 import { SHARED, priceOf, timeLeft, waitingError, waitingTitle } from '../data/catalogue'
 import { call, useAction, useApi, useSession } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
+import { PAYMENT_METHODS } from '../lib/payment'
 import Icon from '../study/Icons'
 import './catalogue.css'
 
@@ -22,6 +25,7 @@ const TEXT = {
     'This is a test payment. No money is taken, and the course opens as it will for real.',
     '시험 결제입니다. 실제로 돈이 나가지 않으며, 강좌는 실제처럼 열립니다.',
   ),
+  samplePrice: L('ဈေးနှုန်းတွေက နမူနာပါ။', 'The price is an example.', '가격은 예시입니다.'),
   account: L('ဝယ်ဖို့ အကောင့်ဝင်ပါ။ အကောင့်မရှိသေးရင် အသစ်ဖွင့်ပါ။', 'Sign in to buy. If you have no account yet, make one.', '구매하려면 로그인하세요. 계정이 없으면 먼저 가입하세요.'),
   signIn: L('အကောင့်ဝင်ရန်', 'Sign in', '로그인'),
   register: L('အကောင့်ဖွင့်ရန်', 'Create an account', '회원가입'),
@@ -30,7 +34,7 @@ const TEXT = {
   mine: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
 }
 
-/** The order, the payment, and then the way to the lessons. */
+/** The order and the payment. After it the receipt shows (src/account/Receipt.jsx). */
 export default function BuyPage({ slug }) {
   const { t } = useLang()
   const page = useApi(`/courses/${slug}`)
@@ -108,22 +112,26 @@ function Order({ course, teacher, lessons, owned, endsAt, next, reload }) {
           </div>
         </dl>
       </section>
-      <Pay slug={course.slug} reload={reload} />
+      <Pay course={course} reload={reload} />
     </>
   )
 }
 
-function Pay({ slug, reload }) {
+/** The way to pay and the button, or what is needed first. */
+function Pay({ course: { slug, sample }, reload }) {
   const { t } = useLang()
   const { ready, user, payments } = useSession()
+  const [method, setMethod] = useState(PAYMENT_METHODS[0].id)
   const { busy, error, run } = useAction(async () => {
     try {
-      await call(`/courses/${slug}/buy`, {})
+      const { id } = await call(`/courses/${slug}/buy`, { method })
+      // Going back from the receipt leads to the course, not to a finished payment.
+      window.location.replace(`#/learn/purchases/${id}`)
     } catch (problem) {
       // Bought a moment ago in another window: the page shows it as open.
       if (problem.code !== 'already_yours') throw problem
+      reload()
     }
-    reload()
   })
   if (!ready) return null
   if (payments === 'off') return <ErrorNote error={{ code: 'payment_closed' }} />
@@ -146,7 +154,10 @@ function Pay({ slug, reload }) {
   if (user.role !== 'student') return <p className="empty">{t(TEXT.students)}</p>
   return (
     <>
-      <p className="buy-page__test">{t(TEXT.test)}</p>
+      <PaymentMethods value={method} onChange={setMethod} disabled={busy} />
+      <p className="buy-page__test">
+        {t(TEXT.test)} {sample && t(TEXT.samplePrice)}
+      </p>
       <ErrorNote error={error} />
       <button type="button" className="button buy-page__pay" disabled={busy} onClick={() => run()}>
         {t(busy ? TEXT.wait : TEXT.pay)}

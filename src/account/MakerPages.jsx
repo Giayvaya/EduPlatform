@@ -3,6 +3,7 @@ import { EXAMS } from '../data/courses'
 import { SHARED, priceOf, timeLeft } from '../data/catalogue'
 import { call, useApi, useSession } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
+import { findPaymentMethod } from '../lib/payment'
 import CataloguePanel from './CataloguePanel'
 import { ApplicationForm } from './EntryPages'
 import { Action, Field, Form, InviteLink, Loaded } from './Form'
@@ -333,7 +334,7 @@ function Sales() {
                 <span>
                   <strong>{t(courseTitle(row))}</strong>
                   <span className="small">
-                    {[row.name, row.phone, date(row.created_at), row.method === 'test' && t(TEXT.test)].filter(Boolean).join(' · ')}
+                    {[row.name, row.phone, date(row.created_at), findPaymentMethod(row.paid_with)?.name, row.method === 'test' && t(TEXT.test)].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 <span className="history__price">{row.amount_mmk > 0 && priceOf(row.amount_mmk, { t, n })}</span>

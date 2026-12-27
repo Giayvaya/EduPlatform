@@ -6,7 +6,8 @@ import * as espree from 'espree'
 import { createAi } from '../server/ai.js'
 import { contentProblems, evidenceWarnings } from '../server/content.js'
 import { materialHtml } from '../server/pdf.js'
-import { FEATURED_COURSES, LEARNING_CATEGORIES, POPULAR_SEARCHES } from '../src/data/homepageData.js'
+import { COURSES } from '../src/data/courses.js'
+import { POPULAR_SEARCHES } from '../src/data/homepageData.js'
 import { DEMO_QUIZZES, findOption } from '../src/data/quizzesData.js'
 import { matches } from '../src/lib/lang.js'
 import { SAMPLE, TRANSCRIPT } from './helpers.js'
@@ -117,16 +118,8 @@ test('no visible text is written outside the translations', async () => {
   assert.deepEqual(faults, [])
 })
 
-test('popular searches find a course in every language, and every quiz can be answered', () => {
-  for (const chip of POPULAR_SEARCHES) {
-    for (const query of Object.values(chip)) {
-      const found = FEATURED_COURSES.some((course) => {
-        const category = LEARNING_CATEGORIES.find((item) => item.id === course.category)
-        return matches(query, course.title, course.summary, course.instructor, category.name, category.description)
-      })
-      assert.ok(found, `nothing found for ${query}`)
-    }
-  }
+test('popular searches find a course, and every quiz can be answered', () => {
+  for (const query of POPULAR_SEARCHES) assert.ok(COURSES.some((course) => matches(query, course.title, course.summary)), `nothing found for ${query}`)
   for (const quiz of DEMO_QUIZZES) {
     for (const question of quiz.questions) assert.ok(findOption(question, question.correctAnswer), `${quiz.id}: ${question.id} has no right answer`)
   }

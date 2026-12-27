@@ -76,20 +76,6 @@ export function ArrowRightIcon({ size = 16 }) {
   )
 }
 
-export function StarIcon({ size = 15 }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <path d="M12 2.8L14.8 8.5L21 9.4L16.5 13.8L17.6 20L12 17L6.4 20L7.5 13.8L3 9.4L9.2 8.5L12 2.8Z" />
-    </svg>
-  )
-}
-
 export function InfoIcon({ size = 18 }) {
   return (
     <svg

@@ -17,7 +17,7 @@ export default function DashboardFrame({ back, title, intro, aside, notice, side
           <div className="dashboard__heading">
             <div>
               <h1 className="dashboard__title">{title}</h1>
-              <p className="dashboard__intro">{intro}</p>
+              {intro && <p className="dashboard__intro">{intro}</p>}
             </div>
             {aside}
           </div>

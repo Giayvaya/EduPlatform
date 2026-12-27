@@ -21,15 +21,6 @@ const COLUMNS = [
     heading: L('သင်တန်းများ', 'Courses', '강좌'),
     links: [
       { href: '#/courses', label: L('သင်တန်းစာရင်း', 'Course catalog', '강좌 목록') },
-      { href: '#/plans', label: L('ဖွင့်ဖို့ စီစဉ်ထားတဲ့ သင်တန်းများ', 'Course plans', '개설 예정 강좌') },
-      { href: '#/exams', label: L('စာမေးပွဲလမ်းညွှန်', 'Exam guide', '시험 안내') },
-    ],
-  },
-  {
-    heading: L('လေ့လာရန်', 'Study', '공부하기'),
-    links: [
-      { href: '#/dashboard', label: L('ဒက်ရှ်ဘုတ် နမူနာ', 'Dashboard demo', '대시보드 예시') },
-      { href: '#/quizzes', label: L('ဉာဏ်စမ်းနှင့် စာမေးပွဲများ', 'Quizzes and exams', '퀴즈와 시험') },
       { href: '#/free', label: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의') },
       { href: '#/level-test', label: L('အဆင့်စစ်ခြင်း', 'Level check', '수준 확인') },
     ],
@@ -37,7 +28,7 @@ const COLUMNS = [
   {
     heading: L('MiriStudy အကြောင်း', 'About', '안내'),
     links: [
-      { href: '#/teachers', label: L('ဆရာများ', 'Teachers', '선생님') },
+      { href: '#/exams', label: L('စာမေးပွဲလမ်းညွှန်', 'Exam guide', '시험 안내') },
       { href: '#/help', label: L('အကူအညီ', 'Help', '도움말') },
     ],
   },

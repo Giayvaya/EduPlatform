@@ -82,6 +82,10 @@
   border-radius: 999px;
 }
 
+.catalog-card__demo-badge--soon {
+  background-color: var(--color-gold-soft);
+}
+
 .catalog-card__thumb-bottom {
   position: relative;
   z-index: 1;

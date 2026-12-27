@@ -89,13 +89,6 @@ export const EXAM_GUIDES = [
 ]
 
 // No teacher has been confirmed yet, so no names or careers are shown.
-export const TEACHER_SLOTS = [
-  { exam: 'korean', mark: '한', needs: L('TOPIK အဆင့်နှင့် သင်ကြားမှု အတွေ့အကြုံ', 'TOPIK level and teaching experience', 'TOPIK 급수와 강의 경력') },
-  { exam: 'ielts', mark: 'Aa', needs: L('IELTS အမှတ်နှင့် သင်ကြားမှု အတွေ့အကြုံ', 'IELTS score and teaching experience', 'IELTS 점수와 강의 경력') },
-  { exam: 'ged', mark: 'x²', needs: L('ဘာသာရပ်ဆိုင်ရာ ဘွဲ့နှင့် သင်ကြားမှု အတွေ့အကြုံ', 'Subject degree and teaching experience', '전공 학위와 강의 경력') },
-]
-
-// Draft only. A Myanmar lawyer must approve it before anything is sold.
 export const REFUND_RULES = [
   {
     when: L('ဝယ်ပြီး ၇ ရက်အတွင်း၊ သင်ခန်းစာ မကြည့်ရသေးရင်', 'Within 7 days, nothing watched', '7일 이내, 강의를 듣지 않은 경우'),

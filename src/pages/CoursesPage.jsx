@@ -7,8 +7,9 @@ import TeacherRow from '../components/TeacherRow'
 import { SHARED, categoryOf } from '../data/catalogue'
 import { DIFFICULTY_NAMES } from '../data/coursesData'
 import { CATEGORY_NAMES } from '../data/dashboardData'
-import { useApi } from '../lib/account'
-import { ERRORS, errorText } from '../lib/errors'
+import { findExam } from '../data/courses'
+import { useCourseList } from '../lib/courseList'
+import { errorText } from '../lib/errors'
 import { L, matches, useLang } from '../lib/lang'
 import './CoursesPage.css'
 import './catalogue.css'
@@ -22,8 +23,13 @@ const TEXT = {
     '한국어, IELTS, GED/IGCSE 대비 강좌입니다. 분야와 난이도로 고르거나 강좌 이름으로 바로 검색하세요.',
   ),
   total: L('သင်တန်း စုစုပေါင်း', 'Total courses', '전체 강좌 수'),
-  available: L('လေ့လာနိုင်တဲ့ သင်တန်း', 'Courses Available', '개 강좌'),
+  available: L('သင်တန်း', 'Courses', '개 강좌'),
   notice: L('နမူနာတွေ ပါပါတယ် -', 'Samples:', '예시 안내:'),
+  soonBody: L(
+    '“ပြင်ဆင်နေပါတယ်” လို့ ရေးထားတဲ့ သင်တန်းတွေကိုတော့ ဝယ်လို့ မရသေးပါဘူး။',
+    'Courses marked “Coming soon” are not on sale yet.',
+    '‘준비 중’이라고 적힌 강좌는 아직 구매할 수 없습니다.',
+  ),
   noticeBody: L(
     '“နမူနာ” လို့ ရေးထားတဲ့ ဆရာနဲ့ သင်တန်းတွေဟာ ဝဘ်ဆိုက်ပုံစံကို ပြဖို့ပါ။ တကယ့်ဆရာ မဟုတ်ပါဘူး။',
     'Teachers and courses marked “Sample” only show how the site works. They are not real people.',
@@ -36,24 +42,18 @@ const TEXT = {
     'Try adjusting your search term or clearing the active category and difficulty filters to view all courses.',
     '검색어를 바꾸거나 분야와 난이도 필터를 지우고 전체 강좌를 보세요.',
   ),
-  free: L('အခမဲ့သင်ခန်းစာ ကြည့်ရန်', 'Watch the free lesson', '무료 강의 보기'),
   clear: L('ရွေးထားတာ အားလုံးဖျက်ရန်', 'Clear All Filters', '필터 모두 지우기'),
 }
 
-const NOTHING = []
-
-export default function CoursesPage() {
+/** The address can choose a subject (?exam=ielts) or words to look for (?q=TOPIK). */
+export default function CoursesPage({ search }) {
   const { t, n } = useLang()
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState('')
+  const [searchQuery, setSearchQuery] = useState(() => new URLSearchParams(search).get('q') ?? '')
+  const [selectedCategory, setSelectedCategory] = useState(() => categoryOf(new URLSearchParams(search).get('exam')) ?? '')
   const [selectedDifficulty, setSelectedDifficulty] = useState('')
-  const { data, error } = useApi('/catalogue')
-  const courses = data?.courses ?? NOTHING
-  const teachers = data?.teachers ?? NOTHING
+  const { ready, courses, teachers, error } = useCourseList()
 
   const totalCourses = courses.length
-  // No course at all, so there is nothing to search. The free lesson is a way to go on.
-  const nothingYet = data ? totalCourses === 0 : error?.code === 'not_open'
 
   const hasActiveFilters = Boolean(
     searchQuery.trim() || selectedCategory || selectedDifficulty,
@@ -61,7 +61,7 @@ export default function CoursesPage() {
 
   const filteredCourses = useMemo(() => {
     return courses.filter((course) => {
-      const matchesTitle = matches(searchQuery, course.title, course.teacher.name)
+      const matchesTitle = matches(searchQuery, course.title, course.intro, course.teacher?.name ?? '', findExam(course.exam).name)
 
       const matchesCategory =
         !selectedCategory || categoryOf(course.exam) === selectedCategory
@@ -76,7 +76,7 @@ export default function CoursesPage() {
   // A teacher stays in the row while one of their courses is on the page, or while only the subject is chosen.
   const shownTeachers = teachers.filter(
     (teacher) =>
-      filteredCourses.some((course) => course.teacher.slug === teacher.slug) ||
+      filteredCourses.some((course) => course.teacher?.slug === teacher.slug) ||
       (!selectedDifficulty && matches(searchQuery, teacher.name) && (!selectedCategory || categoryOf(teacher.exam) === selectedCategory)),
   )
 
@@ -97,7 +97,7 @@ export default function CoursesPage() {
             <p className="courses-page__intro">{t(TEXT.intro)}</p>
           </div>
 
-          {data && (
+          {ready && (
             <div className="courses-page__count-card" role="group" aria-label={t(TEXT.total)}>
               <span className="courses-page__count-number">{n(totalCourses)}</span>
               <span className="courses-page__count-label">{t(TEXT.available)}</span>
@@ -114,37 +114,28 @@ export default function CoursesPage() {
               <InfoIcon size={18} />
               <p>
                 <strong>{t(TEXT.notice)}</strong> {t(TEXT.noticeBody)}
+                {courses.some((course) => course.planned) && ` ${t(TEXT.soonBody)}`}
               </p>
             </div>
           )}
 
-          {!nothingYet && (
-            <CourseFilters
-              searchQuery={searchQuery}
-              selectedCategory={selectedCategory}
-              selectedDifficulty={selectedDifficulty}
-              onSearchChange={setSearchQuery}
-              onCategoryChange={setSelectedCategory}
-              onDifficultyChange={setSelectedDifficulty}
-              onClearFilters={handleClearFilters}
-              hasActiveFilters={hasActiveFilters}
-            />
-          )}
+          <CourseFilters
+            searchQuery={searchQuery}
+            selectedCategory={selectedCategory}
+            selectedDifficulty={selectedDifficulty}
+            onSearchChange={setSearchQuery}
+            onCategoryChange={setSelectedCategory}
+            onDifficultyChange={setSelectedDifficulty}
+            onClearFilters={handleClearFilters}
+            hasActiveFilters={hasActiveFilters}
+          />
 
-          {!data && !nothingYet && (
+          {(!ready || error) && (
             <p className="courses-page__empty" role="status">
               {t(error ? errorText(error) : SHARED.loading)}
             </p>
           )}
-          {data && <TeacherRow teachers={shownTeachers} />}
-          {nothingYet && (
-            <div className="courses-page__empty">
-              <p>{t(ERRORS.courses_soon)}</p>
-              <a className="btn btn-primary" href="#/free">
-                {t(TEXT.free)}
-              </a>
-            </div>
-          )}
+          <TeacherRow teachers={shownTeachers} />
           {totalCourses > 0 && (
             <>
               <h2 className="courses-page__heading">{t(SHARED.courses)}</h2>

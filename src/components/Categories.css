@@ -29,11 +29,6 @@
   box-shadow: var(--shadow-sm);
 }
 
-.category-card--active {
-  border-color: var(--color-navy);
-  background-color: var(--color-soft-blue);
-}
-
 .category-card__icon {
   width: 44px;
   height: 44px;
@@ -44,11 +39,6 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.category-card--active .category-card__icon {
-  background-color: var(--color-navy);
-  color: var(--color-white);
 }
 
 .category-card__body {

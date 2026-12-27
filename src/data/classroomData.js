@@ -1,15 +1,13 @@
 /**
  * Online Classroom Demo Data Layer (Future-Ready for Supabase Integration)
  * ---------------------------------------------------------------------------
- * Reuses existing course metadata from `dashboardData.js` and `coursesData.js`
+ * Reuses existing course metadata from `dashboardData.js`
  * so course titles, categories, and instructors are not duplicated.
  *
  * All video URLs, chapters, lessons, and downloadable files are DEMO content.
  */
 
 import { L, fillText } from '../lib/lang.js'
-import { LESSON_MINUTES, findCourse, findExam } from './courses.js'
-import { DEMO_COURSES } from './coursesData.js'
 import { CATEGORY_NAMES, ENROLLED_COURSES } from './dashboardData.js'
 
 export const CLASSROOM_STORAGE_KEYS = {
@@ -159,96 +157,6 @@ function buildChaptersForEnrolledCourse(course, category) {
   ])
 }
 
-const CATALOG_LESSONS = [
-  [
-    {
-      title: L('သင်တန်းမှ ကြိုဆိုပါတယ်', 'Welcome to the Course', '강좌를 시작하며'),
-      minutes: 12,
-      videoUrl: SAMPLE_VIDEO,
-      description: L(
-        '“{course}” သင်တန်းကို ကြိုဆိုပါတယ်။ သင်ခန်းစာတွေ ဘယ်လို စီစဉ်ထားလဲ၊ အပတ်စဉ် ဘယ်လို လေ့လာရင် အကျိုးအရှိဆုံးလဲဆိုတာ ပြောပြပါမယ်။',
-        'Welcome to {course}. Learn how the syllabus is structured and how to get the most out of your weekly study plan.',
-        '“{course}”에 오신 것을 환영합니다. 강의가 어떻게 짜여 있고 매주 어떻게 공부하면 좋은지 알려 드립니다.',
-      ),
-      objectives: [
-        L('သင်တန်းရဲ့ အခန်းတွေနဲ့ ဒေါင်းလုဒ်လုပ်ရမယ့် ဖိုင်တွေကို ရှာတတ်ရန်', 'Navigate the course chapters and downloadable resources.', '강좌의 장과 내려받을 자료를 찾아봅니다.'),
-        L('တစ်ပတ်စာ လေ့လာချိန်ကို လိုက်နာနိုင်လောက်အောင် သတ်မှတ်ရန်', 'Set a realistic weekly study schedule.', '지킬 수 있는 주간 학습 일정을 세웁니다.'),
-      ],
-    },
-    {
-      title: L('သင်တန်း အကျဉ်းနှင့် ရည်ရွယ်ချက်', 'Course Overview & Learning Objectives', '강좌 소개와 학습 목표'),
-      minutes: 18,
-      videoUrl: SAMPLE_VIDEO,
-      objectives: [
-        L('{category} အတွက် ဘယ်စွမ်းရည်တွေ လိုအပ်လဲဆိုတာ သိရှိရန်', 'Map out the key competencies for {category}.', '{category}에 필요한 핵심 능력을 정리합니다.'),
-        L('သင်ခန်းစာ တိုးတက်မှုကို ဘယ်လို မှတ်တမ်းတင်လဲ နားလည်ရန်', 'Understand how progress is tracked across lessons.', '강의 진도가 어떻게 기록되는지 이해합니다.'),
-      ],
-    },
-  ],
-  [
-    {
-      title: L('အဓိက သဘောတရားများ', 'Core Concepts & Important Principles', '핵심 개념과 중요한 원리'),
-      minutes: 28,
-      videoUrl: SAMPLE_VIDEO,
-      description: L(
-        '“{course}” မှာ မသိမဖြစ် သိထားရမယ့် အခြေခံစည်းမျဉ်းနဲ့ သဘောတရားတွေကို သေချာလေ့လာပါမယ်။',
-        'Dive into the foundational rules and academic principles at the heart of {course}.',
-        '“{course}”의 바탕이 되는 규칙과 원리를 깊이 살펴봅니다.',
-      ),
-      objectives: [
-        L('အဓိကသဘောတရားတွေကို ကိုယ့်စကားနဲ့ကိုယ် ပြန်ရှင်းပြနိုင်ရန်', 'Explain the core principles in your own words.', '핵심 원리를 내 말로 설명합니다.'),
-        L('သင်ထားတဲ့ အခြေခံနည်းလမ်းတွေကို ဥပမာတွေမှာ အသုံးချရန်', 'Apply foundational methods to guided examples.', '기본 방법을 예제에 적용합니다.'),
-      ],
-    },
-    {
-      title: L('လက်တွေ့ ဥပမာများ', 'Practical Examples & Guided Walkthrough', '실전 예제와 단계별 풀이'),
-      minutes: 32,
-      videoUrl: SAMPLE_VIDEO,
-      description: L(
-        'လေ့ကျင့်ခန်းစာရွက်နဲ့ တွဲပြီး ဥပမာတွေကို တစ်ဆင့်ချင်း လုပ်ကြည့်ပါမယ်။ ကိုယ့်ကိုယ်ကိုယ် ပိုယုံကြည်လာပါလိမ့်မယ်။',
-        'Step-by-step practice examples paired with the downloadable worksheet to build confidence.',
-        '내려받은 활동지와 함께 예제를 한 단계씩 풀며 자신감을 키웁니다.',
-      ),
-      objectives: [
-        L('လေ့ကျင့်ခန်းတွေကို ကိုယ်တိုင် ဖြေရှင်းနိုင်ရန်', 'Solve structured practice problems independently.', '연습 문제를 혼자 힘으로 풉니다.'),
-        L('အဖြစ်များတဲ့ အမှားတွေကို သတိထားမိပြီး ပြင်တတ်ရန်', 'Recognize and correct common errors.', '자주 하는 실수를 찾아 고칩니다.'),
-      ],
-    },
-  ],
-  [
-    {
-      title: L('လက်တွေ့ အသုံးချခြင်းနှင့် နောက်ဆုံး ပြန်လှန်လေ့လာခြင်း', 'Real-World Applications & Final Review', '실생활 활용과 최종 복습'),
-      minutes: 25,
-      videoUrl: null,
-      description: L(
-        'ဒီသင်ခန်းစာမှာ ဗီဒီယို မပါပါ။ သင်ခန်းစာမှတ်စုကို ဒေါင်းလုဒ်လုပ်ပြီး ကိုယ်ပိုင်မှတ်စုနဲ့အတူ သင်ခဲ့သမျှကို ပြန်ချုပ်ကြည့်ပါ။',
-        'Consolidate your learning using the downloadable study guide and personal notes panel. This demo lesson has no video.',
-        '학습 노트를 내려받고 내 노트를 활용해 배운 내용을 정리하세요. 이 예시 강의에는 영상이 없습니다.',
-      ),
-      objectives: [
-        L('အခန်း ၁ နဲ့ ၂ မှာ သင်ခဲ့တာတွေကို ပေါင်းစပ်နားလည်ရန်', 'Synthesize concepts from Chapters 1 and 2.', '1장과 2장에서 배운 개념을 하나로 엮습니다.'),
-        L('ကိုယ်တိုင်စစ်ဆေးရမယ့် အချက်တွေကို အပြီးသတ်ရန်', 'Complete the final self-review checklist.', '마지막 자기 점검표를 완성합니다.'),
-      ],
-    },
-  ],
-]
-
-/**
- * Build a 3-chapter demo curriculum for any catalog course from `DEMO_COURSES`.
- */
-function buildChaptersForCatalogCourse(course, category) {
-  let number = 0
-  return toChapters(
-    course,
-    CATALOG_LESSONS.map((lessons) =>
-      lessons.map((lesson) => ({
-        ...named(lesson, { course: course.title, summary: course.fullDescription, category }),
-        id: `${course.id}-l${(number += 1)}`,
-      })),
-    ),
-  )
-}
-
 const isNote = (note) => typeof note?.id === 'string' && typeof note.content === 'string' && !Number.isNaN(Date.parse(note.updatedAt))
 
 /** The visitor's notes in this browser, as { 'course::lesson': [note] }. Damaged ones are left out. */
@@ -269,62 +177,19 @@ export function clearLessonNotes() {
   }
 }
 
-// Lookup helper that resolves an Enrolled Dashboard course, Catalog course, or Planned course slug
+/** The classroom of one course of the example dashboard. */
 export function getClassroomCourseById(courseId) {
-  const enrolled = ENROLLED_COURSES.find((item) => item.id === courseId)
-  const course = enrolled ?? DEMO_COURSES.find((item) => item.id === courseId)
-  if (course) {
-    const category = CATEGORY_NAMES[course.category] ?? course.category
-    return {
-      id: course.id,
-      code: enrolled ? course.code : course.thumbnail.code,
-      title: course.title,
-      category,
-      instructorName: enrolled ? course.instructor : course.instructor.name,
-      instructorRole: enrolled ? null : course.instructor.role,
-      requiresPurchase: false,
-      chapters: enrolled
-        ? buildChaptersForEnrolledCourse(course, category)
-        : buildChaptersForCatalogCourse(course, category),
-      materials: MATERIALS,
-    }
-  }
+  const course = ENROLLED_COURSES.find((item) => item.id === courseId)
+  if (!course) return null
 
-  // Also support courses from src/data/courses.js (for purchased & free-preview access)
-  const planned = findCourse(courseId)
-  if (!planned) return null
-
-  const examInfo = findExam(planned.exam)
-  const category = examInfo ? examInfo.name : planned.code
-  const chapters = planned.units.map((unit, uIdx) => ({
-    id: `${planned.slug}-unit-${uIdx + 1}`,
-    title: unit.title,
-    lessons: unit.lessons.map((item, lIdx) => ({
-      id: `${planned.slug}-u${uIdx + 1}-l${lIdx + 1}`,
-      title: item.title,
-      minutes: LESSON_MINUTES,
-      preview: Boolean(item.preview),
-      videoUrl: SAMPLE_VIDEO,
-      description: planned.summary,
-      objectives: [
-        L(
-          'သင်ခန်းစာရဲ့ အဓိကအချက်တွေကို နားလည်ပြီး လက်တွေ့လေ့ကျင့်ရန်',
-          'Understand and practice the core concepts in this lesson.',
-          '이 강의의 핵심 개념을 이해하고 연습합니다.',
-        ),
-      ],
-    })),
-  }))
-
+  const category = CATEGORY_NAMES[course.category] ?? course.category
   return {
-    id: planned.slug,
-    code: planned.code,
-    title: planned.title,
+    id: course.id,
+    code: course.code,
+    title: course.title,
     category,
-    instructorName: 'MiriStudy',
-    instructorRole: null,
-    requiresPurchase: true,
-    chapters,
+    instructorName: course.instructor,
+    chapters: buildChaptersForEnrolledCourse(course, category),
     materials: MATERIALS,
   }
 }

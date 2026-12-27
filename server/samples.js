@@ -36,6 +36,7 @@ export const SAMPLES = [
     headline: ['ကိုရီးယားစာကို ပထမဆုံးအကြိမ် လေ့လာမယ့်သူတွေအတွက်', 'For your very first Korean lesson', '한국어를 처음 배우는 분을 위해'],
     course: {
       slug: 'sample-first-korean',
+      price: 35000,
       level: 'Beginner',
       title: ['ပထမဆုံး ကိုရီးယားစာ', 'First Korean', '처음 배우는 한국어'],
       intro: ['နှုတ်ဆက်တာနဲ့ ကိုယ့်ကိုယ်ကို မိတ်ဆက်တာကနေ စလေ့လာပါမယ်။', 'Start with greetings and introducing yourself.', '인사와 자기소개부터 시작합니다.'],
@@ -59,6 +60,7 @@ export const SAMPLES = [
     headline: ['IELTS အတွက် လိုအပ်တဲ့ သဒ္ဒါကို ရှင်းရှင်းလင်းလင်း', 'Clear grammar for IELTS', 'IELTS에 필요한 문법을 또렷하게'],
     course: {
       slug: 'sample-ielts-grammar',
+      price: 65000,
       level: 'Intermediate',
       title: ['IELTS အတွက် အင်္ဂလိပ်သဒ္ဒါ', 'Grammar for IELTS', 'IELTS 영문법'],
       intro: ['Writing နဲ့ Speaking မှာ မှားတတ်တဲ့ သဒ္ဒါကို ဥပမာတွေနဲ့ လေ့လာပါမယ်။', 'The grammar people get wrong in Writing and Speaking, with examples.', 'Writing과 Speaking에서 자주 틀리는 문법을 예문으로 배웁니다.'],
@@ -82,6 +84,7 @@ export const SAMPLES = [
     headline: ['သင်္ချာကို အခြေခံကနေ တစ်ဆင့်ချင်း', 'GED maths, one step at a time', '수학을 기초부터 한 단계씩'],
     course: {
       slug: 'sample-ged-maths',
+      price: 55000,
       level: 'Beginner',
       title: ['GED သင်္ချာ အခြေခံ', 'GED Maths Basics', 'GED 수학 기초'],
       intro: ['အပိုင်းကိန်း၊ ရာခိုင်နှုန်းနဲ့ ညီမျှခြင်းကို အစကနေ ပြန်လေ့လာပါမယ်။', 'Fractions, percentages and equations from the beginning.', '분수, 퍼센트, 방정식을 처음부터 다시 배웁니다.'],
@@ -142,7 +145,7 @@ export async function addSamples(db) {
         stages.push(await insert(tx, 'stages', { teacher_id: teacher.id, ...three('name', stage.name), ...three('note', stage.note), position: at + 1 }))
       }
       await insert(tx, 'courses', {
-        slug: course.slug, exam, teacher_id: teacher.id, stage_id: stages[0].id, level: course.level, days: 120, live: true,
+        slug: course.slug, exam, teacher_id: teacher.id, stage_id: stages[0].id, level: course.level, price_mmk: course.price, days: 120, live: true,
         ...three('title', course.title), ...three('intro', course.intro), ...three('audience', course.audience), ...three('goals', course.goals),
       })
       await insert(tx, 'exams', { course_slug: course.slug, content: JSON.stringify(SAMPLE_EXAMS[course.slug]), minutes: 10, pass_percent: 60, live: true })

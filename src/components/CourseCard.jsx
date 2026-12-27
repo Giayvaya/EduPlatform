@@ -7,11 +7,13 @@ import './CourseCard.css'
 const TEXT = {
   demo: L('နမူနာ သင်တန်း', 'Sample course', '예시 강좌'),
   teacher: L('ဆရာ', 'Teacher', '선생님'),
+  noTeacher: L('ဆရာ ရွေးချယ်ဆဲ', 'Teacher to be announced', '선생님 섭외 중'),
   view: L('သင်တန်း ကြည့်ရန်', 'View Course', '강좌 보기'),
 }
 
 const ACCENT = { korean: 'navy', ielts: 'slate', ged: 'steel', igcse: 'steel' }
 
+/** One card for every course. A planned one says that it is coming, and has no teacher or price yet. */
 export default function CourseCard({ course }) {
   const { t, n } = useLang()
   const category = t(categoryName(course.exam))
@@ -25,8 +27,10 @@ export default function CourseCard({ course }) {
           <span className="catalog-card__thumb-code">
             {category}
           </span>
-          {course.sample && (
-            <span className="catalog-card__demo-badge">{t(TEXT.demo)}</span>
+          {(course.sample || course.planned) && (
+            <span className={`catalog-card__demo-badge ${course.planned ? 'catalog-card__demo-badge--soon' : ''}`}>
+              {t(course.planned ? SHARED.soon : TEXT.demo)}
+            </span>
           )}
         </div>
         <div className="catalog-card__thumb-bottom">
@@ -51,7 +55,7 @@ export default function CourseCard({ course }) {
 
         <div className="catalog-card__instructor">
           <span className="catalog-card__instructor-name">
-            {t(course.teacher.name)}
+            {t(course.teacher?.name ?? TEXT.noTeacher)}
           </span>
           <span className="catalog-card__instructor-role">
             {t(TEXT.teacher)}

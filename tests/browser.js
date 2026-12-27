@@ -20,10 +20,10 @@ const ONLY = process.argv[4]?.split(',')
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const LANGS = ['my', 'en', 'ko']
 const WIDTHS = [320, 360, 768, 1101, 1280]
-const STUDY = ['plans', 'plans?exam=ielts', 'course/korean-basics', 'course/ged-math', 'teachers', 'free', 'level-test', 'exams', 'exams/ged', 'help', 'course/unknown']
-const DEMO = ['', 'courses', 'courses/teacher/sample-teacher-a', 'courses/sample-first-korean', 'courses/sample-first-korean/buy', 'classroom/enrolled-kor-101', 'quizzes', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take', 'classroom/ged-math/ged-math-u1-l2', 'classroom/topik-1/topik-1-u2-l1', 'checkout/korean-basics', 'checkout/topik-1', 'checkout/none', 'checkout/receipt/none']
+const STUDY = ['courses?exam=ielts', 'courses/topik-1', 'courses/igcse-maths-0580', 'free', 'level-test', 'exams', 'exams/ged', 'help']
+const DEMO = ['', 'courses', 'courses/teacher/sample-teacher-a', 'courses/sample-first-korean', 'courses/sample-first-korean/buy', 'classroom/enrolled-kor-101', 'classroom/none', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take', 'quizzes/none']
 const ROOM = 'dashboard/course/enrolled-ielts-201'
-const DASHBOARD = ['dashboard', 'dashboard/schedule', 'dashboard/purchases', 'dashboard/settings', ROOM, `${ROOM}/quizzes`, `${ROOM}/files`, `${ROOM}/notes`, `${ROOM}/questions`]
+const DASHBOARD = ['dashboard', 'dashboard/schedule', 'dashboard/settings', ROOM, `${ROOM}/quizzes`, `${ROOM}/files`, `${ROOM}/notes`, `${ROOM}/questions`]
 
 mkdirSync(OUT, { recursive: true })
 const faults = []
@@ -44,7 +44,7 @@ async function visitor(lang) {
     page.loading.add(request)
   })
   for (const kind of ['requestfinished', 'requestfailed']) page.on(kind, (request) => page.loading.delete(request))
-  page.on('pageerror', (error) => faults.push(`script error: ${error.message}`))
+  page.on('pageerror', (error) => faults.push(`script error: ${error.stack?.split('\n').slice(0, 4).join(' ')} ${page.url()}`))
   const refused = /status of (401|403|409)/ // Logged by Chrome; `refusals` marks a window where they are part of the test.
   page.on('console', (message) => message.type() === 'error' && !(page.refusals && refused.test(message.text())) && faults.push(`console: ${message.text()} ${page.url()}`))
   page.on('request', (request) => {
@@ -98,11 +98,11 @@ async function inspect(page, lang, name) {
       const headings = [...document.querySelectorAll('h1')].filter((item) => item.checkVisibility())
       if (headings.length !== 1) problems.push(`${headings.length} h1`)
       if (document.documentElement.lang !== code) problems.push('wrong page language')
-      for (const item of document.querySelectorAll(':is(.study, .dashboard, .checkout-page, .receipt-page) :is(a.button, a.btn, a.card__demo-buy, .checkout-back-link, button, input:not([type=checkbox],[type=radio]), select), .navbar :is(a, button, select), .dash-sidebar a')) {
+      for (const item of document.querySelectorAll(':is(.study, .dashboard) :is(a.button, a.btn, button, input:not([type=checkbox],[type=radio]), select), .navbar :is(a, button, select), .dash-sidebar a')) {
         const box = item.getBoundingClientRect()
         if (box.width && box.height < 43.5) problems.push(`small target ${Math.round(box.height)}px: ${item.textContent.slice(0, 30)}`)
       }
-      for (const item of document.querySelectorAll(':is(.study, .dashboard, .navbar, .checkout-page, .receipt-page) :is(h1,h2,h3,button,a,strong,dt,dd,span)')) {
+      for (const item of document.querySelectorAll(':is(.study, .dashboard, .navbar) :is(h1,h2,h3,button,a,strong,dt,dd,span)')) {
         if (item.children.length === 0 && item.scrollWidth > item.clientWidth + 2 && getComputedStyle(item).display !== 'inline' && !item.closest('[aria-hidden]') && !item.classList.contains('sr-only')) problems.push(`text cut: ${item.textContent.slice(0, 30)}`)
       }
       // The text of a button must stand out from its background.
@@ -138,8 +138,8 @@ async function publicPages(lang, routes) {
       await shot(page, `home-${lang}-desktop`, 1280)
     }
     if (route.startsWith('courses')) {
-      await shot(page, `${route.replaceAll('/', '-')}-${lang}-phone`, 390)
-      await shot(page, `${route.replaceAll('/', '-')}-${lang}-desktop`, 1280)
+      await shot(page, `${route.replace(/[/?=]/g, '-')}-${lang}-phone`, 390)
+      await shot(page, `${route.replace(/[/?=]/g, '-')}-${lang}-desktop`, 1280)
     }
   }
 }
@@ -215,7 +215,7 @@ async function dashboard(lang) {
   await page.reload({ waitUntil: 'networkidle0' })
   await page.waitForSelector('.dashboard__task')
   expect((await tasks()) === after, 'the marks were lost after a reload')
-  await part(4, '.dashboard__reset button')
+  await part(3, '.dashboard__reset button')
   await page.click('.dashboard__reset button')
   await part(2, '.dashboard__task')
   expect((await tasks()) === before, 'the reset did not restore the marks')
@@ -308,20 +308,35 @@ async function demoFlow() {
 
   await courseFlow(page)
 
-  // A popular topic also searches after a subject was chosen.
+  // The home page shows courses of the one list, and its topics, subjects and search open that list.
   await open(page, '')
-  for (let topic = 1; topic <= (await page.$$('.hero__topic-chip')).length; topic++) {
-    await page.$eval('.category-card', (item) => item.click())
-    await page.$eval(`.hero__topic-chip:nth-child(${topic})`, (item) => item.click())
-    await settle(page)
-    if (!(await page.$('#courses .course-card'))) faults.push(`popular topic ${topic} finds nothing`)
+  await page.waitForSelector('#courses .catalog-card')
+  if ((await page.$$('#courses .catalog-card')).length !== 3) faults.push('the home page does not show one course of each subject')
+  const ways = await page.$$eval('.hero__topic-chip, .category-card', (items) => items.map((item) => item.getAttribute('href')))
+  if (ways.length !== 8) faults.push(`the home page has ${ways.length} topics and subjects`)
+  for (const way of ways) {
+    await open(page, way.slice(2))
+    const shown = (await page.$$('.catalog-card')).length
+    if (shown === 0 || shown === 6) faults.push(`${way} shows ${shown} courses`)
   }
+  await open(page, '')
+  await page.type('.hero__search-input', 'igcse')
+  await page.keyboard.press('Enter')
+  await page.waitForFunction(() => document.querySelectorAll('.courses-page .catalog-card').length === 1)
+
+  // The level check leads to a course of that list too.
+  await open(page, 'level-test')
+  while (await page.$('.options__unknown')) await page.click('.options__unknown')
+  await page.waitForSelector('.catalog-card a[href="#/courses/sample-first-korean"]')
+  await inspect(page, 'en', 'level check result')
+  await shot(page, 'level-result-en', 1280)
+  await page.setViewport({ width: 1280, height: 900 })
 
   // Damaged values in this browser do not break a page.
   await page.evaluate(() => {
     for (const [key, value] of [['quiz_attempts_v1', '[null, {"id": "x", "completedAt": "?"}]'], ['questions_v1', '[null, {"id": "x", "text": "x", "at": "?"}]'], ['lesson_notes_v1', '{"enrolled-kor-101::kor-101-l1": "abc"}']]) localStorage.setItem(`eduplatform_demo_${key}`, value)
   })
-  for (const route of ['quizzes', `${ROOM}/questions`, `${ROOM}/quizzes`, 'classroom/enrolled-kor-101/kor-101-l1']) {
+  for (const route of ['dashboard', `${ROOM}/questions`, `${ROOM}/quizzes`, 'classroom/enrolled-kor-101/kor-101-l1']) {
     await page.evaluate((hash) => (window.location.hash = hash), `#/${route}`)
     await page.reload({ waitUntil: 'networkidle0' })
     await page.waitForSelector('h1')
@@ -329,97 +344,12 @@ async function demoFlow() {
 
   // Old and broken addresses still open a page.
   for (const route of ['courses?exam=ielts', 'classroom/%zz', 'quizzes/none', 'nothing']) await open(page, route)
-}
-
-/** The demo payment: a planned course is locked, bought, receipted, open in the classroom and on the dashboard, and gone after the reset. */
-async function paymentFlow(lang) {
-  const page = await visitor(lang)
-  const expect = (right, text) => right || faults.push(`${lang} demo payment: ${text}`)
-  const locked = 'classroom/ged-math/ged-math-u1-l2'
-  await open(page, locked)
-  expect((await page.$('.classroom-locked-card')) && !(await page.$('.classroom-main video, video')), 'a lesson that was not bought is open')
-  await page.click('.classroom-locked-card .btn-primary')
-  await page.waitForSelector('.payment-option')
-  await shot(page, `checkout-${lang}`, 1280)
-  await shot(page, `checkout-${lang}-phone`, 390)
-  await page.setViewport({ width: 1280, height: 900 })
-
-  // One stop with Tab, and the arrow keys choose.
-  expect((await page.$$('.payment-option[tabindex="0"]')).length === 1, 'the methods are more than one stop for the keyboard')
-  await page.focus('.payment-option[tabindex="0"]')
-  await page.keyboard.press('ArrowUp')
-  await page.waitForSelector('.payment-option:last-child[aria-checked=true]:focus')
-  const method = await page.$eval('.payment-option:last-child strong', (item) => item.textContent)
-
-  // A browser that keeps nothing says so in the visitor's language.
-  await page.evaluate(() => {
-    window.keep = Storage.prototype.setItem
-    Storage.prototype.setItem = () => { throw new Error('full') }
-  })
-  await page.click('.checkout-continue-btn')
-  await page.waitForSelector('.checkout-error')
-  expect(new RegExp({ my: '[\u1000-\u109f]', en: 'saved', ko: '[가-힣]' }[lang]).test(await page.$eval('.checkout-error', (item) => item.textContent)), 'the error is in another language')
-  await inspect(page, lang, 'checkout error')
-  await page.setViewport({ width: 1280, height: 900 })
-  await page.evaluate(() => (Storage.prototype.setItem = window.keep))
-
-  await page.click('.checkout-continue-btn', { count: 2 })
-  await page.waitForSelector('.receipt-details')
-  const receipt = await page.evaluate(() => window.location.hash.slice(2))
-  expect((await page.$eval('.receipt-details', (item) => item.textContent)).includes(method), 'the receipt names another method')
-  await inspect(page, lang, 'receipt')
-  await shot(page, `receipt-${lang}`, 1280)
-  await shot(page, `receipt-${lang}-phone`, 390)
-  await page.setViewport({ width: 1280, height: 900 })
-  await page.goBack()
-  await page.waitForSelector('.classroom-page video')
-
-  await open(page, 'checkout/ged-math')
-  expect(!(await page.$('.payment-option')) && (await page.$('.checkout-state-card__tag--sage')), 'the same course can be bought twice')
-  await inspect(page, lang, 'already bought')
-  await open(page, 'plans')
-  await inspect(page, lang, 'plans with a bought course')
-  await shot(page, `plans-bought-${lang}`, 1280)
-  await open(page, 'course/ged-math')
-  await inspect(page, lang, 'bought course')
-  await shot(page, `course-bought-${lang}`, 1280)
-  await page.setViewport({ width: 1280, height: 900 })
-  expect(await page.$('.summary__demo-buy a[href="#/classroom/ged-math"]'), 'the course page does not open the bought course')
-
-  await open(page, 'dashboard')
-  expect(await page.$('.my-card[href="#/dashboard/course/ged-math"]'), 'the bought course is not on the dashboard')
-  await inspect(page, lang, 'dashboard with a bought course')
-  await shot(page, `dashboard-bought-${lang}`, 1280)
-  await page.setViewport({ width: 1280, height: 900 })
-  await page.click('.my-card[href="#/dashboard/course/ged-math"]')
-  await page.waitForSelector('.resume')
-  await inspect(page, lang, 'bought room')
-  for (const name of ['quizzes', 'files', 'notes', 'questions']) {
-    await open(page, `dashboard/course/ged-math/${name}`)
-    await inspect(page, lang, `bought room ${name}`)
-  }
-  await open(page, 'dashboard/purchases')
-  await inspect(page, lang, 'purchases')
-  await shot(page, `purchases-${lang}`, 1280)
-  await shot(page, `purchases-${lang}-phone`, 390)
-  await page.setViewport({ width: 1280, height: 900 })
-  await page.click('.room-row a')
-  await page.waitForSelector('.receipt-details')
-  expect((await page.evaluate(() => window.location.hash.slice(2))) === receipt, 'the history opens another receipt')
-
-  await open(page, 'dashboard/settings')
-  await page.click('.dashboard__reset button')
-  await open(page, 'dashboard/purchases')
-  expect(!(await page.$('.room-row')), 'the reset kept the purchase')
-  await open(page, locked)
-  expect(await page.$('.classroom-locked-card'), 'the lesson stays open after the reset')
-
-  // Damaged records do not break a page.
-  await page.evaluate(() => localStorage.setItem('eduplatform_demo_purchases_v1', '[null, {"isDemo": true, "transactionId": "x", "courseId": "none", "demoPrice": 1, "paymentMethod": "visa", "paymentStatus": "successful", "purchaseDate": "?"}]'))
-  for (const route of ['dashboard', 'dashboard/purchases', 'checkout/receipt/x']) {
-    await page.evaluate((hash) => (window.location.hash = hash), `#/${route}`)
-    await page.reload({ waitUntil: 'networkidle0' })
-    await page.waitForSelector('h1')
+  for (const [old, now] of [
+    ['plans', 'courses'], ['plans?exam=ielts', 'courses?exam=ielts'], ['teachers', 'courses'], ['course/topik-1', 'courses/topik-1'],
+    ['course/ged-math', 'courses/sample-ged-maths'], ['courses/korean-basics', 'courses/sample-first-korean'], ['quizzes', 'dashboard'], ['checkout/ged-math', 'courses/sample-ged-maths'],
+  ]) {
+    await open(page, old)
+    await page.waitForFunction((hash) => window.location.hash === hash, {}, `#/${now}`).catch(() => faults.push(`#/${old} does not lead to #/${now}`))
   }
 }
 
@@ -428,7 +358,8 @@ async function courseFlow(page) {
   const expect = (right, text) => right || faults.push(`courses: ${text}`)
   const count = (selector) => page.$$eval(selector, (items) => items.length)
   await open(page, 'courses')
-  expect((await count('.catalog-card')) === 3 && (await count('.teacher-row li')) === 3, 'the list does not show 3 teachers and 3 courses')
+  expect((await count('.catalog-card')) === 6 && (await count('.teacher-row li')) === 3, 'the list does not show 3 teachers and 6 courses')
+  expect((await count('.catalog-card__demo-badge--soon')) === 3, 'the courses coming soon are not 3')
   expect((await page.$$eval('.catalog-card__category', (items) => items.every((item) => item.textContent.trim()))), 'a course has no subject name')
   await page.type('.courses-page input', 'sample teacher b')
   await page.waitForFunction(() => document.querySelectorAll('.catalog-card').length === 1)
@@ -623,6 +554,16 @@ async function closedFlow(lang) {
     return request.respond({ status: 200, contentType: 'text/plain', body: '-' })
   })
   await page.reload({ waitUntil: 'networkidle0' })
+  await open(page, 'courses')
+  await page.waitForSelector('.catalog-card')
+  if ((await page.$$('.catalog-card__demo-badge--soon')).length !== 6) faults.push(`${lang}: the closed site does not show the 6 planned courses`)
+  await inspect(page, lang, 'courses while closed')
+  await shot(page, `closed-courses-${lang}`, 1280)
+  for (const route of ['', 'courses/korean-basics', 'courses/unknown']) {
+    await open(page, route)
+    await inspect(page, lang, `${route || 'home'} while closed`)
+  }
+  await page.setViewport({ width: 1280, height: 900 })
   await page.click('.navbar__actions a[href="#/register"]')
   for (const name of ['register', 'login']) {
     await open(page, name)
@@ -710,11 +651,25 @@ async function buyFlow(lang) {
   await shot(page, `buy-${lang}`, 1280)
   await shot(page, `buy-${lang}-phone`, 390)
   await wide(page)
+  // The arrow keys choose the way to pay, and the receipt names it.
+  await page.focus('.pay-methods input:checked')
+  await page.keyboard.press('ArrowUp')
+  await page.waitForSelector('.pay-methods input[value=kbzpay]:checked:focus')
   await page.click('.buy-page__pay')
-  await page.waitForSelector('.buy-page__done')
-  await inspect(page, lang, 'bought')
-  await shot(page, `bought-${lang}`, 1280)
+  await page.waitForSelector('.receipt .buy-page__done')
+  const receipt = await page.$eval('.receipt', (item) => item.textContent)
+  expect(receipt.includes('KBZPay') && /65,000|၆၅,၀၀၀/.test(receipt), 'the receipt does not show the method and the price')
+  await inspect(page, lang, 'receipt')
+  await shot(page, `receipt-${lang}`, 1280)
+  await shot(page, `receipt-${lang}-phone`, 390)
   await wide(page)
+  await open(page, `courses/${slug}/buy`)
+  await page.waitForSelector('.buy-page__done')
+  expect(!(await page.$('.buy-page__pay')), 'the same course can be bought twice')
+  await inspect(page, lang, 'bought')
+  await wide(page)
+  await open(page, 'dashboard')
+  await page.waitForFunction(() => window.location.hash === '#/learn')
   await open(page, `courses/${slug}`)
   await page.waitForSelector('.course-page__state')
   await inspect(page, lang, 'owned course')
@@ -1239,6 +1194,10 @@ async function sampleStudent(lang) {
   await page.waitForFunction(() => window.location.hash === '#/learn/purchases' && document.querySelectorAll('.dashboard__panel li').length > 1)
   await inspect(page, lang, 'student purchases')
   await shot(page, `student-purchases-${lang}`, 1280)
+  await page.click('.dashboard__panel li a')
+  await page.waitForSelector('.receipt')
+  await open(page, 'learn/purchases/none')
+  await page.waitForSelector('.dashboard__content .empty')
 
   // Inside a course: every part, then on with the lesson.
   await page.setViewport({ width: 1280, height: 900 })
@@ -1294,10 +1253,6 @@ try {
     ...part('public', (lang) => publicPages(lang, DEMO)),
     ...part('dashboard', dashboard),
     ...part('demo', demoFlow, ['en']),
-    // One after another: Windows runs out of connections with too many windows at once.
-    ...part('payment', async () => {
-      for (const lang of LANGS) await paymentFlow(lang)
-    }, ['all']),
     // One after another: it is one account, and a third device would sign out the first.
     ...part('student', async () => {
       for (const lang of LANGS) await sampleStudent(lang)

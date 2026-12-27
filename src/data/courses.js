@@ -8,6 +8,7 @@ import { L } from '../lib/lang.js'
  * - Do not add ratings, student numbers or pass rates by hand. They must come
  *   from real records once the service is running.
  * - Lessons marked `preview` will be free to watch without signing in.
+ * - `openAs` is the address of the course that has opened in its place. The planned one is then hidden.
  */
 
 // Planned lesson length, and the estimated data use at 360p (about 3.2 MB a minute).
@@ -52,6 +53,7 @@ const lesson = (title, preview = false) => ({ title, preview })
 export const COURSES = [
   {
     slug: 'korean-basics',
+    openAs: 'sample-first-korean',
     exam: 'korean',
     level: 'beginner',
     code: 'KOR',
@@ -169,6 +171,7 @@ export const COURSES = [
   },
   {
     slug: 'ielts-academic',
+    openAs: 'sample-ielts-grammar',
     exam: 'ielts',
     level: 'intermediate',
     code: 'IELTS',
@@ -202,6 +205,7 @@ export const COURSES = [
   },
   {
     slug: 'ged-math',
+    openAs: 'sample-ged-maths',
     exam: 'ged',
     level: 'intermediate',
     code: 'GED',

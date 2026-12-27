@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import ExamArt from '../study/ExamArt'
 import Icon from '../study/Icons'
 import RefundTable from '../study/RefundTable'
@@ -10,12 +11,13 @@ import {
   findLevel,
 } from '../data/courses'
 import { CHECKED_ON, EXAM_GUIDES } from '../data/info'
+import { SHARED } from '../data/catalogue'
+import { ACCOUNTS, useApi, useSession } from '../lib/account'
+import { useCourseList } from '../lib/courseList'
 import { L, useLang } from '../lib/lang'
-import { formatMmk, getCoursePurchaseRecord, getDemoCoursePrice } from '../lib/payment'
+import CoursePage from './CoursePage'
 
 const TEXT = {
-  missing: L('ဒီသင်တန်းကို ရှာမတွေ့ပါဘူး', 'We could not find this course', '강좌를 찾을 수 없습니다'),
-  all: L('သင်တန်းအားလုံး', 'All courses', '전체 강좌'),
   level: L('အဆင့်', 'Level', '수준'),
   size: L('သင်ခန်းစာ', 'Lessons', '강의 수'),
   count: L('ခု', 'planned', '강 예정'),
@@ -29,16 +31,6 @@ const TEXT = {
   price: L('ဈေးနှုန်း', 'Price', '가격'),
   pending: L('မသတ်မှတ်ရသေးပါ', 'Not set yet', '미정'),
   closed: L('စာရင်းမဖွင့်သေးပါ', 'Enrolment is not open', '아직 수강 신청을 받지 않습니다'),
-  buyDemo: L('သင်တန်း ဝယ်ယူရန် (Demo)', 'Buy Course (Demo)', '강좌 구매 (예시)'),
-  purchasedBadge: L('ဝယ်ယူပြီးသား (Demo)', 'Purchased (Demo)', '구매 완료 (예시)'),
-  openClassroom: L('စာသင်ခန်းထဲ ဝင်မယ်', 'Open Purchased Course', '구매한 강좌 열기'),
-  viewReceipt: L('ပြေစာ ကြည့်ရန်', 'View Receipt', '영수증 보기'),
-  demoPriceNote: L('စမ်းသပ်ဈေးနှုန်း -', 'Demo test price:', '테스트 예시 가격:'),
-  purchaseUnavailable: L(
-    'ဈေးနှုန်း မကြေညာသေးခင် ဝယ်ယူ၍ မရသေးပါ။',
-    'Purchasing is unavailable until pricing is announced.',
-    '가격이 안내되기 전까지 결제할 수 없습니다.',
-  ),
   free: L('အခမဲ့သင်ခန်းစာ စမ်းကြည့်ရန်', 'Try the free lesson', '무료 강의 해 보기'),
   fit: L('ဒီသင်တန်းနဲ့ သင့်တော်သူ', 'Who it is for', '이런 분께 맞습니다'),
   notFit: L('မသင့်တော်သူ', 'Who it is not for', '이런 분께는 맞지 않습니다'),
@@ -64,24 +56,42 @@ const TEXT = {
 // Which exam guide belongs on which course page.
 const GUIDE_BY_COURSE = { 'eps-topik': 'eps', 'korean-basics': 'topik', 'topik-1': 'topik' }
 
-export default function CourseDetailPage({ route }) {
-  const { t, n, lang } = useLang()
-  const course = findCourse(route.id)
+/**
+ * A course that is planned but not open. Once it is on the site, here or under another address,
+ * the same link shows the real page.
+ */
+export default function PlannedCoursePage({ slug }) {
+  const { t } = useLang()
+  const course = findCourse(slug)
+  const session = useSession()
+  const list = useCourseList()
+  // Staff can open a course that is not on the site yet, and a buyer one that is no longer sold.
+  const own = useApi(session.user ? `/courses/${slug}` : null, session.user?.id)
+  const listed = (at) => list.courses.some((item) => item.slug === at && !item.planned)
+  const moved = !own.data && !listed(slug) && listed(course.openAs)
 
-  if (!course) {
-    return (
-      <div className="wrap page">
-        <h1>{t(TEXT.missing)}</h1>
-        <a className="button" href="#/plans">
-          {t(TEXT.all)}
-        </a>
-      </div>
-    )
-  }
+  useEffect(() => {
+    if (moved) window.location.replace(`#/courses/${course.openAs}`)
+  }, [moved, course])
 
+  if (own.data || listed(slug)) return <CoursePage slug={slug} />
+  const waiting = !list.ready || moved || (ACCOUNTS && !session.ready) || (session.user && !own.error)
+  return (
+    <div className="study">
+      {waiting ? (
+        <div className="wrap page">
+          <h1>{t(SHARED.loading)}</h1>
+        </div>
+      ) : (
+        <Plan course={course} />
+      )}
+    </div>
+  )
+}
+
+function Plan({ course }) {
+  const { t, n } = useLang()
   const lessons = course.units.flatMap((unit) => unit.lessons)
-  const demoPrice = getDemoCoursePrice(course.slug)
-  const existingPurchase = getCoursePurchaseRecord(course.slug)
   const guideId = GUIDE_BY_COURSE[course.slug] ?? course.exam
   const guide = EXAM_GUIDES.find((item) => item.id === guideId)
   const facts = [
@@ -98,7 +108,7 @@ export default function CourseDetailPage({ route }) {
     <div className={`wrap page detail tone-${course.exam}`}>
       <div className="detail__intro">
         <div>
-          <a className="text-link" href={`#/plans?exam=${course.exam}`}>
+          <a className="text-link" href={`#/courses?exam=${course.exam}`}>
             <Icon name="back" size={18} />
             {t(findExam(course.exam).name)}
           </a>
@@ -118,36 +128,8 @@ export default function CourseDetailPage({ route }) {
           ))}
         </dl>
         <p className="summary__closed">{t(TEXT.closed)}</p>
-        {existingPurchase ? (
-          <div className="summary__demo-buy">
-            <span className="pill">{t(TEXT.purchasedBadge)}</span>
-            <a className="button" href={`#/classroom/${course.slug}`}>
-              {t(TEXT.openClassroom)}
-              <Icon name="arrow" size={17} />
-            </a>
-            <a
-              className="text-link"
-              href={`#/checkout/receipt/${encodeURIComponent(existingPurchase.transactionId)}`}
-            >
-              {t(TEXT.viewReceipt)}
-            </a>
-          </div>
-        ) : demoPrice ? (
-          <div className="summary__demo-buy">
-            <p className="small">
-              {t(TEXT.demoPriceNote)}{' '}
-              <strong>{formatMmk(demoPrice.amountMmk, lang)}</strong>
-            </p>
-            <a className="button" href={`#/checkout/${course.slug}`}>
-              {t(TEXT.buyDemo)}
-              <Icon name="arrow" size={17} />
-            </a>
-          </div>
-        ) : (
-          <p className="small">{t(TEXT.purchaseUnavailable)}</p>
-        )}
         {course.exam === 'korean' && (
-          <a className="button button--plain" href="#/free">
+          <a className="button" href="#/free">
             <Icon name="play" />
             {t(TEXT.free)}
           </a>

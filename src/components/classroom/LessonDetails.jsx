@@ -118,7 +118,6 @@ export default function LessonDetails({
               {course.instructorName}
             </p>
             <p className="lesson-details__instructor-bio">
-              {course.instructorRole && `${t(course.instructorRole)} • `}
               {t(TEXT.bio)}
             </p>
           </div>

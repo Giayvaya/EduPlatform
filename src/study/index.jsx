@@ -2,13 +2,10 @@ import { Suspense, lazy, useEffect } from 'react'
 import { ACCOUNTS } from '../lib/account'
 import { L, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
-import CourseDetailPage from '../pages/CourseDetailPage'
 import ExamGuidePage from '../pages/ExamGuidePage'
 import FreeLessonPage from '../pages/FreeLessonPage'
 import HelpPage from '../pages/HelpPage'
 import LevelTestPage from '../pages/LevelTestPage'
-import PlansPage from '../pages/PlansPage'
-import TeachersPage from '../pages/TeachersPage'
 import './study.css'
 
 const AccountPages = lazy(() => import('../account'))
@@ -39,9 +36,6 @@ function NotOpenPage() {
 }
 
 const PAGES = {
-  plans: PlansPage,
-  course: CourseDetailPage,
-  teachers: TeachersPage,
   free: FreeLessonPage,
   'level-test': LevelTestPage,
   exams: ExamGuidePage,

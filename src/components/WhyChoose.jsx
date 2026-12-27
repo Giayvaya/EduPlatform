@@ -61,11 +61,11 @@ export default function WhyChoose() {
             <p className="why-choose__banner-desc">{t(TEXT.readyBody)}</p>
           </div>
           <div className="why-choose__banner-actions">
-            <a href={ACCOUNTS ? '#/register' : '#courses'} className="btn btn-primary">
+            <a href={ACCOUNTS ? '#/register' : '#/courses'} className="btn btn-primary">
               {t(TEXT.start)}
               <ArrowRightIcon size={16} />
             </a>
-            <a href={ACCOUNTS ? '#/apply' : '#/teachers'} className="btn btn-secondary">
+            <a href="#/apply" className="btn btn-secondary">
               {t(TEXT.teach)}
             </a>
           </div>

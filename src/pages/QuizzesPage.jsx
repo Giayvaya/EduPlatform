@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import QuizDashboardView from '../components/quiz/QuizDashboardView'
 import QuizInstructionsView from '../components/quiz/QuizInstructionsView'
 import QuizTakingView from '../components/quiz/QuizTakingView'
 import QuizResultsView from '../components/quiz/QuizResultsView'
@@ -23,13 +22,12 @@ const TEXT = {
     'We couldn’t find a quiz matching {id}. The link may be outdated or incorrect.',
     '{id}에 해당하는 퀴즈가 없습니다. 오래되었거나 잘못된 주소일 수 있습니다.',
   ),
-  quizzes: L('ဉာဏ်စမ်းများသို့ ပြန်သွားရန်', 'Back to Quiz Dashboard', '퀴즈 목록으로'),
   dashboard: L('ဒက်ရှ်ဘုတ်သို့', 'Student Dashboard', '대시보드로'),
   noAttempt: L('ဖြေထားတဲ့ မှတ်တမ်းကို ရှာမတွေ့ပါ', 'Quiz Attempt Not Found', '응시 기록을 찾을 수 없습니다'),
   noAttemptBody: L(
-    'ဒီဘရောက်ဇာထဲမှာ အဲဒီမှတ်တမ်း မရှိပါ။ ဉာဏ်စမ်းစာမျက်နှာကို ပြန်သွားနိုင်ပါတယ်။',
-    'We couldn’t locate that attempt record in your local quiz history. You can return to the quiz instructions or Quiz Dashboard.',
-    '이 브라우저에 그 응시 기록이 없습니다. 퀴즈 안내나 퀴즈 목록으로 돌아갈 수 있습니다.',
+    'ဒီဘရောက်ဇာထဲမှာ အဲဒီမှတ်တမ်း မရှိပါ။ ဉာဏ်စမ်းစာမျက်နှာ ဒါမှမဟုတ် ဒက်ရှ်ဘုတ်ကို ပြန်သွားနိုင်ပါတယ်။',
+    'We couldn’t locate that attempt record in your local quiz history. You can return to the quiz instructions or your dashboard.',
+    '이 브라우저에 그 응시 기록이 없습니다. 퀴즈 안내나 대시보드로 돌아갈 수 있습니다.',
   ),
   instructions: L('ဉာဏ်စမ်းအကြောင်း ကြည့်ရန်', 'View Quiz Instructions', '퀴즈 안내 보기'),
 }
@@ -40,7 +38,6 @@ export default function QuizzesPage({
   attemptId,
   onNavigateQuizzes,
   onBackToDashboard,
-  onGoToCourses,
 }) {
   const { t } = useLang()
   const [attempts, setAttempts] = useState(loadQuizAttempts)
@@ -105,7 +102,7 @@ export default function QuizzesPage({
   }
 
   // Handle invalid quizId on instructions, take, or result routes
-  if (mode !== 'dashboard' && !activeQuiz) {
+  if (!activeQuiz) {
     return (
       <div className="quizzes-page">
         <div className="quizzes-page__inner">
@@ -122,13 +119,6 @@ export default function QuizzesPage({
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => onNavigateQuizzes('dashboard')}
-              >
-                {t(TEXT.quizzes)}
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary"
                 onClick={onBackToDashboard}
               >
                 {t(TEXT.dashboard)}
@@ -165,9 +155,9 @@ export default function QuizzesPage({
                 <button
                   type="button"
                   className="btn btn-secondary"
-                  onClick={() => onNavigateQuizzes('dashboard')}
+                  onClick={onBackToDashboard}
                 >
-                  {t(TEXT.quizzes)}
+                  {t(TEXT.dashboard)}
                 </button>
               </div>
             </div>
@@ -227,36 +217,19 @@ export default function QuizzesPage({
   }
 
   // Handle instructions view
-  if (mode === 'instructions' && activeQuiz) {
-    const priorForQuiz = attempts.filter((a) => a.quizId === activeQuiz.id)
+  const priorForQuiz = attempts.filter((a) => a.quizId === activeQuiz.id)
 
-    return (
-      <div className="quizzes-page">
-        <div className="quizzes-page__inner">
-          <QuizInstructionsView
-            quiz={activeQuiz}
-            previousAttempts={priorForQuiz}
-            onStartQuiz={handleStartQuiz}
-            onReviewAttempt={(id) =>
-              onNavigateQuizzes('result', activeQuiz.id, id)
-            }
-            onBack={backToCourse}
-          />
-        </div>
-      </div>
-    )
-  }
-
-  // Default: Quiz Dashboard
   return (
     <div className="quizzes-page">
       <div className="quizzes-page__inner">
-        <QuizDashboardView
-          attempts={attempts}
-          onOpenInstructions={(id) => onNavigateQuizzes('instructions', id)}
-          onOpenResult={(qId, aId) => onNavigateQuizzes('result', qId, aId)}
-          onBackToDashboard={onBackToDashboard}
-          onGoToCourses={onGoToCourses}
+        <QuizInstructionsView
+          quiz={activeQuiz}
+          previousAttempts={priorForQuiz}
+          onStartQuiz={handleStartQuiz}
+          onReviewAttempt={(id) =>
+            onNavigateQuizzes('result', activeQuiz.id, id)
+          }
+          onBack={backToCourse}
         />
       </div>
     </div>

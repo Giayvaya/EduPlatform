@@ -317,12 +317,6 @@ export const DEMO_QUIZZES = [
   },
 ]
 
-export const UPCOMING_EXAMS = [
-  { id: 'exam-1', quizId: 'quiz-igcse-201-sciences', startsAt: demoDate(2, 10) },
-  { id: 'exam-2', quizId: 'quiz-ged-101-algebra', startsAt: demoDate(4, 14) },
-]
-
-// Realistic seed history so students immediately see how Quiz History & improvement tracking work
 export const INITIAL_DEMO_ATTEMPTS = [
   {
     id: 'seed-attempt-1',
@@ -461,24 +455,6 @@ export function clearQuizDraft(quizId) {
     }
   } catch {
     // Ignore storage errors
-  }
-}
-
-export function computeQuizSummaryStats(attempts) {
-  const uniqueCompletedQuizIds = new Set(attempts.map((a) => a.quizId))
-  const averageScore =
-    attempts.length > 0
-      ? Math.round(
-          attempts.reduce((sum, a) => sum + a.percentage, 0) / attempts.length,
-        )
-      : 0
-
-  return {
-    availableCount: DEMO_QUIZZES.length,
-    completedQuizzesCount: uniqueCompletedQuizIds.size,
-    totalAttemptsCount: attempts.length,
-    averageScore,
-    upcomingCount: UPCOMING_EXAMS.length,
   }
 }
 

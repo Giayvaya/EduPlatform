@@ -36,12 +36,13 @@ export async function makeSampleStudent(tx) {
      WHERE t.sample AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = c.slug AND e.user_id = $1) ORDER BY t.position`,
     [id],
   )
+  const paidWith = ['kbzpay', 'visa', 'mpu']
   for (const [index, { slug, days, price }] of courses.entries()) {
     const { finished, stoppedAt, wrong, tests, note, question, answer } = STUDIED[slug] ?? { finished: 0, stoppedAt: 0, wrong: null, tests: [], note: '' }
     const ago = `now() - make_interval(days => ${index * 9 + 2})`
     await tx.query(
-      `INSERT INTO purchases (user_id, course_slug, amount_mmk, days, method, status, created_at, paid_at) VALUES ($1, $2, $3, $4, 'test', 'paid', ${ago}, ${ago})`,
-      [id, slug, price, days],
+      `INSERT INTO purchases (user_id, course_slug, amount_mmk, days, method, paid_with, status, created_at, paid_at) VALUES ($1, $2, $3, $4, 'test', $5, 'paid', ${ago}, ${ago})`,
+      [id, slug, price, days, paidWith[index % 3]],
     )
     await tx.query(
       `INSERT INTO enrollments (user_id, course_slug, starts_at, ends_at) VALUES ($1, $2, ${ago}, ${ago} + make_interval(days => $3::int))`,

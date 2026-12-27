@@ -147,7 +147,7 @@ test('samples are marked, can be added twice, and leave nothing behind', async (
   const list = await ok(visitor.get('/catalogue'))
   const samples = list.teachers.filter((item) => item.sample)
   assert.equal(samples.length, 3)
-  assert.ok(list.courses.filter((item) => item.slug.startsWith('sample-')).every((item) => item.sample && item.price === null))
+  assert.ok(list.courses.filter((item) => item.slug.startsWith('sample-')).every((item) => item.sample && item.price > 0))
   for (const { slug, course } of SAMPLES) {
     const { taster } = await ok(visitor.get(`/teachers/${slug}`))
     for (const file of [taster.sample_video, taster.sample_video.replace('.mp4', '.jpg')]) await access(new URL(`../public${file}`, import.meta.url))

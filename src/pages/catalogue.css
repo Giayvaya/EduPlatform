@@ -309,7 +309,7 @@
   }
 
   .course-page__buy dl > div,
-  .buy-page__order dl > div {
+  :is(.buy-page__order dl, dl.buy-page__order) > div {
     display: flex;
     justify-content: space-between;
     gap: 16px;
@@ -536,6 +536,69 @@
     width: 100%;
     min-height: 54px;
     font-size: 1.08rem;
+  }
+
+  .pay-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 10px;
+    margin: 0 0 20px;
+    padding: 0;
+    border: 0;
+  }
+
+  .pay-methods legend {
+    margin-bottom: 10px;
+    padding: 0;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .pay-methods label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 60px;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--white);
+    cursor: pointer;
+  }
+
+  .pay-methods label:has(:checked) {
+    border-color: var(--color-navy);
+    background: var(--color-soft-blue);
+    box-shadow: inset 0 0 0 1px var(--color-navy);
+  }
+
+  .pay-methods label:has(:focus-visible) {
+    outline: 3px solid var(--color-teal);
+    outline-offset: 2px;
+  }
+
+  .pay-methods input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--color-navy);
+  }
+
+  .pay-methods label > span {
+    display: grid;
+  }
+
+  .pay-methods strong {
+    color: var(--ink);
+  }
+
+  .receipt {
+    max-width: 680px;
+  }
+
+  .receipt h2 {
+    margin: 0;
   }
 
   .buy-page .actions {

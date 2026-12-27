@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import PlanCard from '../study/PlanCard'
+import CourseCard from '../components/CourseCard'
 import Icon from '../study/Icons'
-import { findCourse } from '../data/courses'
+import { SHARED } from '../data/catalogue'
 import { LEVEL_TEST } from '../data/info'
+import { useCourseList } from '../lib/courseList'
 import { L, useLang } from '../lib/lang'
 
 const TEXT = {
@@ -29,12 +30,13 @@ const PASS_BASICS = 6
 export default function LevelTestPage() {
   const { t, n } = useLang()
   const [answers, setAnswers] = useState([])
+  const list = useCourseList()
   const total = LEVEL_TEST.length
   const current = LEVEL_TEST[answers.length]
 
   if (!current) {
     const score = answers.filter((pick, i) => pick === LEVEL_TEST[i].answer).length
-    const course = findCourse(score >= PASS_BASICS ? 'topik-1' : 'korean-basics')
+    const course = list.find(score >= PASS_BASICS ? 'topik-1' : 'korean-basics')
     return (
       <div className="wrap page quiz">
         <div className="result">
@@ -54,7 +56,7 @@ export default function LevelTestPage() {
           <p className="lead">{t(TEXT.note)}</p>
         </div>
         <h2>{t(TEXT.suggest)}</h2>
-        <PlanCard course={course} />
+        {course ? <CourseCard course={course} /> : <p role="status">{t(SHARED.loading)}</p>}
         <button type="button" className="button button--plain" onClick={() => setAnswers([])}>
           {t(TEXT.again)}
         </button>

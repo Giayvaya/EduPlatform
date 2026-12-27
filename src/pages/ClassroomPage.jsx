@@ -15,7 +15,6 @@ import {
 import { ENROLLED_COURSES } from '../data/dashboardData'
 import Fill from '../components/Fill'
 import { L, useLang } from '../lib/lang'
-import { getDemoCoursePrice, hasPurchasedCourse } from '../lib/payment'
 import './ClassroomPage.css'
 
 const TEXT = {
@@ -33,24 +32,6 @@ const TEXT = {
     'The requested lesson link wasn’t found in this course. Showing the first lesson instead.',
     '주소에 적힌 강의를 이 강좌에서 찾지 못해 첫 강의를 보여 드립니다.',
   ),
-  lockedTag: L('သင်ခန်းစာ ပိတ်ထားပါတယ်', 'Lesson Locked', '잠긴 강의'),
-  lockedTitle: L(
-    'ဒီသင်ခန်းစာကို ကြည့်ဖို့ သင်တန်းကို ဝယ်ဖို့ လိုပါတယ်',
-    'Purchase this demo course to unlock this lesson',
-    '이 강의를 보려면 예시 강좌를 구매해야 합니다',
-  ),
-  lockedBody: L(
-    'အခမဲ့ နမူနာသင်ခန်းစာများကို ဝယ်ယူစရာမလိုဘဲ ကြည့်နိုင်ပါတယ်။ ကျန်သင်ခန်းစာအားလုံးကို စမ်းသပ်ဝယ်ယူမှု (Demo) ပြီးမှ ဖွင့်ကြည့်နိုင်ပါတယ်။',
-    'Free preview lessons remain open without purchasing. Complete the demo checkout to unlock all lessons and materials in this course.',
-    '무료 미리보기 강의는 결제 없이 볼 수 있습니다. 나머지 강의와 자료는 예시 결제 후 열립니다.',
-  ),
-  lockedUnpriced: L(
-    'ဒီသင်တန်းအတွက် စမ်းသပ်ဈေးနှုန်း မကြေညာရသေးပါ။ အခမဲ့ နမူနာသင်ခန်းစာကိုပဲ ကြည့်ရှုနိုင်ပါသေးတယ်။',
-    'Pricing has not been announced for this course yet. Only free preview lessons are currently accessible.',
-    '이 강좌는 아직 가격이 안내되지 않았습니다. 현재는 무료 미리보기 강의만 볼 수 있습니다.',
-  ),
-  buyDemo: L('သင်တန်း ဝယ်ယူရန် (Demo)', 'Buy Course (Demo)', '강좌 구매 (예시)'),
-  viewDetails: L('သင်တန်း အသေးစိတ်', 'View Course Details', '강좌 상세 보기'),
 }
 
 function getDefaultCompletedLessonIds() {
@@ -170,10 +151,6 @@ export default function ClassroomPage({
     totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0
 
   const isCurrentLessonCompleted = completedLessonIds.includes(activeLesson.id)
-  const isCourseOwned = !course.requiresPurchase || hasPurchasedCourse(course.id)
-  const isLessonLocked =
-    course.requiresPurchase && !isCourseOwned && !activeLesson.preview
-  const demoPrice = course.requiresPurchase ? getDemoCoursePrice(course.id) : null
   const hasPrevious = activeIndex > 0
   const hasNext = activeIndex < flatLessons.length - 1
 
@@ -257,62 +234,30 @@ export default function ClassroomPage({
           <div className="classroom-grid">
             {/* Left / Primary Column: Video, Details, Materials, Personal Notes */}
             <div className="classroom-primary">
-              {isLessonLocked ? (
-                <section className="classroom-locked-card" role="status">
-                  <span className="classroom-locked-card__tag">
-                    {t(TEXT.lockedTag)}
-                  </span>
-                  <h2>{t(TEXT.lockedTitle)}</h2>
-                  <p>
-                    {demoPrice
-                      ? t(TEXT.lockedBody)
-                      : t(TEXT.lockedUnpriced)}
-                  </p>
-                  <div className="classroom-locked-card__actions">
-                    {demoPrice && (
-                      <a
-                        className="btn btn-primary"
-                        href={`#/checkout/${course.id}`}
-                      >
-                        {t(TEXT.buyDemo)}
-                      </a>
-                    )}
-                    <a
-                      className="btn btn-secondary"
-                      href={`#/course/${course.id}`}
-                    >
-                      {t(TEXT.viewDetails)}
-                    </a>
-                  </div>
-                </section>
-              ) : (
-                <>
-                  {/* Key resets video player state cleanly when switching lessons */}
-                  <VideoLessonPlayer key={activeLesson.id} lesson={activeLesson} />
+              {/* Key resets video player state cleanly when switching lessons */}
+              <VideoLessonPlayer key={activeLesson.id} lesson={activeLesson} />
 
-                  <LessonDetails
-                    course={course}
-                    lesson={activeLesson}
-                    isCompleted={isCurrentLessonCompleted}
-                    hasPrevious={hasPrevious}
-                    hasNext={hasNext}
-                    onPrevious={handlePreviousLesson}
-                    onNext={handleNextLesson}
-                    onToggleComplete={handleToggleComplete}
-                  />
+              <LessonDetails
+                course={course}
+                lesson={activeLesson}
+                isCompleted={isCurrentLessonCompleted}
+                hasPrevious={hasPrevious}
+                hasNext={hasNext}
+                onPrevious={handlePreviousLesson}
+                onNext={handleNextLesson}
+                onToggleComplete={handleToggleComplete}
+              />
 
-                  <CourseMaterials materials={course.materials} />
+              <CourseMaterials materials={course.materials} />
 
-                  <LessonNotes
-                    key={noteKey}
-                    lessonTitle={activeLesson.title}
-                    notes={currentLessonNotes}
-                    onAddNote={handleAddNote}
-                    onUpdateNote={handleUpdateNote}
-                    onDeleteNote={handleDeleteNote}
-                  />
-                </>
-              )}
+              <LessonNotes
+                key={noteKey}
+                lessonTitle={activeLesson.title}
+                notes={currentLessonNotes}
+                onAddNote={handleAddNote}
+                onUpdateNote={handleUpdateNote}
+                onDeleteNote={handleDeleteNote}
+              />
             </div>
 
             {/* Right Column: Course Progress & Expandable Curriculum Sidebar */}

@@ -1,5 +1,7 @@
-import { HERO_METRICS, POPULAR_SEARCHES } from '../data/homepageData'
-import { L, useLang } from '../lib/lang'
+import { useState } from 'react'
+import { EXAMS } from '../data/courses'
+import { POPULAR_SEARCHES } from '../data/homepageData'
+import { L, LANGUAGES, useLang } from '../lib/lang'
 import { ArrowRightIcon, SearchIcon } from './Icons'
 import './Hero.css'
 
@@ -11,35 +13,47 @@ const TEXT = {
     '배우고 싶은 학생과 열정 있는 선생님이 만나는 곳',
   ),
   subtitle: L(
-    'ကွန်ပျူတာသိပ္ပံ၊ သင်္ချာ၊ ဝိဇ္ဇာဘာသာရပ်တွေနဲ့ အခြားသင်တန်းများစွာကို ကျွမ်းကျင်တဲ့ ဆရာတွေနဲ့အတူ အဆင့်လိုက် လေ့လာလိုက်ပါ။ ဘယ်အဆင့်က စစ တိုးတက်လာမှာပါ။',
-    'Explore structured, faculty-led courses across computer science, mathematics, humanities, and more—designed for meaningful academic progress at every stage.',
-    '컴퓨터 과학, 수학, 인문학 등 전문 강사가 이끄는 강좌를 단계별로 만나 보세요. 어느 수준에서 시작해도 실력이 쌓이도록 만들었습니다.',
+    'ကိုရီးယားစာ၊ IELTS၊ GED နဲ့ IGCSE ကို အဆင့်လိုက် လေ့လာနိုင်ပါတယ်။ ကြိုက်တဲ့ဆရာကို ရွေးပြီး သူ့သင်ရိုးအတိုင်း ဗီဒီယို၊ ဉာဏ်စမ်း၊ စာအုပ်တွေနဲ့ လေ့လာလိုက်ပါ။',
+    'Study Korean, IELTS, GED and IGCSE step by step. Choose a teacher and follow their curriculum with videos, quizzes and a textbook.',
+    '한국어, IELTS, GED, IGCSE를 단계별로 배웁니다. 선생님을 고르고 그 커리큘럼을 따라 영상과 퀴즈, 교재로 공부하세요.',
   ),
   form: L('သင်တန်း ရှာရန်', 'Search courses', '강좌 검색'),
   placeholder: L('သင်တန်း၊ ဘာသာရပ် ဒါမှမဟုတ် ဆရာနာမည် ရှာပါ', 'Search courses, subjects, or instructors...', '강좌, 과목, 강사 이름으로 검색'),
   search: L('ရှာမယ်', 'Search Courses', '강좌 검색'),
   popular: L('လူကြိုက်များ -', 'Popular:', '인기 검색어:'),
   panel: L('MiriStudy အကြောင်း အကျဉ်း', 'MiriStudy highlights', 'MiriStudy 한눈에 보기'),
-  tag: L('နွေဦးနှင့် ဆောင်းဦး စာရင်းသွင်းချိန်', 'Spring & Fall Enrollment', '봄·가을 학기 모집'),
+  tag: L('သင်တန်းတစ်ခုမှာ ပါတာတွေ', 'What a course includes', '강좌 하나에 담긴 것'),
   panelTitle: L(
     'စာကို အာရုံစိုက်ပြီး လေ့လာနိုင်တဲ့ နေရာ',
     'A focused learning environment built on academic standards',
     '공부에 집중할 수 있는 탄탄한 학습 환경',
   ),
   panelBody: L(
-    'အတန်းဖော်တွေနဲ့အတူ တက်ရောက်နိုင်သလို သင်ခန်းစာအစီအစဉ်နဲ့ စစ်ဆေးမှုတွေ ပါဝင်တဲ့ ကိုယ်ပိုင်သင်တန်းကိုလည်း ဖွင့်နိုင်ပါတယ်။',
-    'Join structured cohorts or publish your own university-grade course with integrated syllabus and assessment tools.',
-    '정해진 일정에 함께 공부하거나, 강의 계획과 평가 도구를 갖춘 나만의 강좌를 열 수 있습니다.',
+    'သင်တန်းကို ဝယ်လိုက်တာနဲ့ ဗီဒီယို၊ ဉာဏ်စမ်းနဲ့ စာအုပ် အားလုံး တစ်ခါတည်း ပွင့်ပါမယ်။ နားမလည်တာရှိရင်လည်း မေးနိုင်ပါတယ်။',
+    'Buying a course opens its videos, quizzes and textbook at once. You can also ask about anything you do not understand.',
+    '강좌를 구매하면 영상과 퀴즈, 교재가 한 번에 열립니다. 모르는 것은 질문할 수도 있습니다.',
   ),
-  browse: L('အကြံပြုထားတဲ့ သင်တန်းတွေ ကြည့်ရန်', 'Browse featured syllabus catalog', '추천 강좌 둘러보기'),
+  browse: L('သင်တန်းအားလုံး ကြည့်ရန်', 'See all courses', '전체 강좌 보기'),
+  courses: L('သင်တန်းများ (ပြင်ဆင်ဆဲ အပါအဝင်)', 'Courses, with those coming soon', '강좌 (준비 중 포함)'),
+  exams: L('ကိုရီးယားစာ၊ IELTS၊ GED၊ IGCSE', 'Korean, IELTS, GED, IGCSE', '한국어, IELTS, GED, IGCSE'),
+  languages: L('မြန်မာ၊ အင်္ဂလိပ်၊ ကိုရီးယား ဘာသာစကား', 'Languages: Burmese, English, Korean', '미얀마어, 영어, 한국어'),
 }
 
-export default function Hero({ searchQuery, onSearchChange, onSearchSubmit, onPickTopic }) {
+/** The course list, opened with these words in its search. */
+const searchFor = (words) => (words.trim() ? `#/courses?q=${encodeURIComponent(words.trim())}` : '#/courses')
+
+export default function Hero({ list }) {
   const { t, n } = useLang()
+  const [words, setWords] = useState('')
+  const metrics = [
+    { value: list.ready ? n(list.courses.length) : '…', label: TEXT.courses },
+    { value: n(EXAMS.length), label: TEXT.exams },
+    { value: n(LANGUAGES.length), label: TEXT.languages },
+  ]
 
   const handleSubmit = (event) => {
     event.preventDefault()
-    onSearchSubmit()
+    window.location.hash = searchFor(words)
   }
 
   return (
@@ -65,8 +79,8 @@ export default function Hero({ searchQuery, onSearchChange, onSearchSubmit, onPi
                 type="search"
                 className="hero__search-input"
                 placeholder={t(TEXT.placeholder)}
-                value={searchQuery}
-                onChange={(event) => onSearchChange(event.target.value)}
+                value={words}
+                onChange={(event) => setWords(event.target.value)}
                 aria-label={t(TEXT.placeholder)}
               />
             </div>
@@ -79,14 +93,9 @@ export default function Hero({ searchQuery, onSearchChange, onSearchSubmit, onPi
             <span className="hero__topics-label">{t(TEXT.popular)}</span>
             <div className="hero__topic-list">
               {POPULAR_SEARCHES.map((topic) => (
-                <button
-                  key={topic.en}
-                  type="button"
-                  className="hero__topic-chip"
-                  onClick={() => onPickTopic(t(topic))}
-                >
-                  {t(topic)}
-                </button>
+                <a key={topic} className="hero__topic-chip" href={searchFor(topic)}>
+                  {topic}
+                </a>
               ))}
             </div>
           </div>
@@ -101,16 +110,16 @@ export default function Hero({ searchQuery, onSearchChange, onSearchSubmit, onPi
           </div>
 
           <dl className="hero__metrics">
-            {HERO_METRICS.map((metric) => (
-              <div key={metric.value} className="hero__metric-item">
+            {metrics.map((metric) => (
+              <div key={metric.label.en} className="hero__metric-item">
                 <dt className="hero__metric-label">{t(metric.label)}</dt>
-                <dd className="hero__metric-value">{n(metric.value)}</dd>
+                <dd className="hero__metric-value">{metric.value}</dd>
               </div>
             ))}
           </dl>
 
           <div className="hero__panel-footer">
-            <a href="#courses" className="hero__panel-link">
+            <a href="#/courses" className="hero__panel-link">
               {t(TEXT.browse)}
               <ArrowRightIcon size={16} />
             </a>

@@ -8,10 +8,10 @@ import CoursesPage from './pages/CoursesPage'
 import DashboardPage from './pages/DashboardPage'
 import ClassroomPage from './pages/ClassroomPage'
 import QuizzesPage from './pages/QuizzesPage'
-import CheckoutPage from './pages/CheckoutPage'
-import PaymentConfirmationPage from './pages/PaymentConfirmationPage'
+import PlannedCoursePage from './pages/PlannedCoursePage'
 import TeacherPage from './pages/TeacherPage'
 import StudyPages, { isStudyPage } from './study'
+import { findCourse } from './data/courses'
 import { useSession } from './lib/account'
 import { L, useLang } from './lib/lang'
 import './App.css'
@@ -37,13 +37,33 @@ function decode(part) {
   }
 }
 
-function parseRouteFromHash() {
+/** Pages that were joined with another one. Old links and bookmarks go to where their content is now. */
+const MOVED = [
+  [/^#\/plans\/?(?=\?|$)/, '#/courses'],
+  [/^#\/course(?=\/|\?|$)/, '#/courses'],
+  [/^#\/teachers(?=\/|\?|$)/, '#/courses'],
+  [/^#\/checkout\/receipt(\/.*)?$/, '#/learn/purchases'],
+  [/^#\/checkout(?=\/|\?|$)/, '#/courses'],
+  [/^#\/quizzes\/?(?=\?|$)/, '#/dashboard'],
+]
+
+function currentHash() {
   const hash = window.location.hash || '#/'
+  const [from, to] = MOVED.find(([old]) => old.test(hash)) ?? []
+  if (!from) return hash
+  const next = hash.replace(from, to)
+  window.history.replaceState(null, '', next)
+  return next
+}
+
+function parseRouteFromHash() {
+  const hash = currentHash()
 
   if (/^#\/courses(\?|\/|$)/.test(hash)) {
     // #/courses, #/courses/<course>, #/courses/<course>/buy and #/courses/teacher/<teacher>
-    const [first, second] = hash.split('?')[0].split('/').slice(2).filter(Boolean).map(decode)
-    return first === 'teacher' && second ? { page: 'courses', teacher: second } : { page: 'courses', course: first, buying: second === 'buy' }
+    const [path, search = ''] = hash.split('?')
+    const [first, second] = path.split('/').slice(2).filter(Boolean).map(decode)
+    return first === 'teacher' && second ? { page: 'courses', teacher: second } : { page: 'courses', course: first, buying: second === 'buy', search }
   }
 
   if (/^#\/dashboard(\?|\/|$)/.test(hash)) {
@@ -68,10 +88,6 @@ function parseRouteFromHash() {
       .split('/')
       .filter(Boolean)
 
-    if (parts.length === 0) {
-      return { page: 'quizzes', mode: 'dashboard', quizId: null, attemptId: null }
-    }
-
     const quizId = decode(parts[0])
     if (parts[1] === 'take') {
       return { page: 'quizzes', mode: 'take', quizId, attemptId: null }
@@ -87,23 +103,6 @@ function parseRouteFromHash() {
     return { page: 'quizzes', mode: 'instructions', quizId, attemptId: null }
   }
 
-  if (hash.startsWith('#/checkout')) {
-    const parts = hash
-      .replace(/^#\/checkout\/?/, '')
-      .split(/[/?]/)
-      .filter(Boolean)
-    if (parts[0] === 'receipt') {
-      return {
-        page: 'receipt',
-        transactionId: parts[1] ? decode(parts[1]) : '',
-      }
-    }
-    return {
-      page: 'checkout',
-      courseSlug: parts[0] ? decode(parts[0]) : '',
-    }
-  }
-
   const name = hash.replace(/^#\/?/, '').split(/[/?]/)[0]
   if (isStudyPage(name)) {
     return { page: 'study', name }
@@ -115,7 +114,7 @@ function parseRouteFromHash() {
 export default function App() {
   const [route, setRoute] = useState(parseRouteFromHash)
   const { t } = useLang()
-  const { signedOut } = useSession()
+  const { signedOut, user } = useSession()
 
   // Keep route state synced with browser back/forward navigation
   useEffect(() => {
@@ -132,24 +131,24 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange)
   }, [])
 
+  // The dashboard without an account is an example. A student has a real one.
+  const ownDashboard = route.page === 'dashboard' && user?.role === 'student'
+  useEffect(() => {
+    if (ownDashboard) window.location.replace('#/learn')
+  }, [ownDashboard])
+
   const handleNavigate = (page, sectionId = null) => {
     const targetHash =
       page === 'courses'
         ? '#/courses'
         : page === 'dashboard'
           ? '#/dashboard'
-          : page === 'quizzes'
-            ? '#/quizzes'
-            : '#/'
+          : '#/'
 
     if (window.location.hash !== targetHash) {
       window.location.hash = targetHash
     }
-    setRoute(
-      page === 'quizzes'
-        ? { page: 'quizzes', mode: 'dashboard', quizId: null, attemptId: null }
-        : { page },
-    )
+    setRoute({ page })
 
     if (page === 'home' && sectionId) {
       // Wait for HomePage to render before scrolling to the section
@@ -177,13 +176,11 @@ export default function App() {
     window.scrollTo({ top: 0 })
   }
 
-  const handleNavigateQuizzes = (mode = 'dashboard', quizId = null, attemptId = null) => {
-    let targetHash = '#/quizzes'
-    if (mode === 'instructions' && quizId) {
-      targetHash = `#/quizzes/${encodeURIComponent(quizId)}`
-    } else if (mode === 'take' && quizId) {
+  const handleNavigateQuizzes = (mode, quizId, attemptId = null) => {
+    let targetHash = `#/quizzes/${encodeURIComponent(quizId)}`
+    if (mode === 'take') {
       targetHash = `#/quizzes/${encodeURIComponent(quizId)}/take`
-    } else if (mode === 'result' && quizId && attemptId) {
+    } else if (mode === 'result' && attemptId) {
       targetHash = `#/quizzes/${encodeURIComponent(quizId)}/result/${encodeURIComponent(attemptId)}`
     }
 
@@ -204,10 +201,12 @@ export default function App() {
         <TeacherPage key={route.teacher} slug={encodeURIComponent(route.teacher)} />
       ) : route.course && route.buying ? (
         <BuyPage key={route.course} slug={encodeURIComponent(route.course)} />
+      ) : findCourse(route.course) ? (
+        <PlannedCoursePage key={route.course} slug={route.course} />
       ) : route.course ? (
         <CoursePage key={route.course} slug={encodeURIComponent(route.course)} />
       ) : (
-        <CoursesPage />
+        <CoursesPage key={route.search ?? ''} search={route.search ?? ''} />
       ),
     dashboard: () => <DashboardPage />,
     classroom: () => (
@@ -226,11 +225,8 @@ export default function App() {
         attemptId={route.attemptId}
         onNavigateQuizzes={handleNavigateQuizzes}
         onBackToDashboard={() => handleNavigate('dashboard')}
-        onGoToCourses={() => handleNavigate('courses')}
       />
     ),
-    checkout: () => <CheckoutPage key={route.courseSlug} courseSlug={route.courseSlug} />,
-    receipt: () => <PaymentConfirmationPage transactionId={route.transactionId} />,
     study: () => <StudyPages />,
   }
 

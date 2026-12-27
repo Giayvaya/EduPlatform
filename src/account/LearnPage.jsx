@@ -6,8 +6,10 @@ import { BookOpenIcon, ReceiptIcon } from '../components/dashboard/DashboardIcon
 import { SHARED, categoryOf, priceOf, timeLeft } from '../data/catalogue'
 import { call, refreshSession, useApi, useSession } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
+import { findPaymentMethod } from '../lib/payment'
 import { ErrorNote, Loaded } from './Form'
 import MyCourse from './MyCourse'
+import Receipt from './Receipt'
 
 const TEXT = {
   student: L('ကျောင်းသား', 'Student', '학생'),
@@ -22,6 +24,7 @@ const TEXT = {
   history: L('ဝယ်ယူမှု မှတ်တမ်း', 'Purchases', '구매 내역'),
   noHistory: L('ဝယ်ထားတာ မရှိသေးပါဘူး။', 'You have not bought anything yet.', '아직 구매한 강좌가 없습니다.'),
   test: L('စမ်းသပ်ငွေပေးချေမှု', 'Test payment', '시험 결제'),
+  receipt: L('ပြေစာ', 'Receipt', '영수증'),
   opening: L('ဖွင့်နေပါတယ်…', 'Loading…', '불러오는 중…'),
 }
 
@@ -49,7 +52,7 @@ const TABS = {
 }
 const MENU = Object.entries(TABS).map(([id, { href, icon, label }]) => ({ id, href, icon, label }))
 
-/** The student's dashboard: #/learn has the courses, #/learn/course/<course>/<part> is inside one. */
+/** The student's dashboard: #/learn has the courses, #/learn/course/<course>/<part> is inside one, #/learn/purchases/<number> is a receipt. */
 export function LearnPage({ route }) {
   const { t } = useLang()
   const { user } = useSession()
@@ -62,6 +65,13 @@ export function LearnPage({ route }) {
   if (waiting && route.id === 'course') return <RoomLoading base="#/learn" id={slug} part={part} person={person} label={t(TEXT.opening)} />
   const tab = Object.hasOwn(TABS, route.id ?? '') ? route.id : 'courses'
   const { title, intro, view: View } = TABS[tab]
+  if (tab === 'purchases' && slug) {
+    return (
+      <DashboardFrame back={{ href: '#/learn/purchases', name: t(TEXT.history) }} title={t(TEXT.receipt)} sidebar={{ ...person, active: tab, items: MENU }}>
+        {waiting ? <CardsLoading label={t(TEXT.opening)} /> : <Loaded from={list}>{({ purchases }) => <Receipt purchase={purchases.find((row) => String(row.id) === slug)} />}</Loaded>}
+      </DashboardFrame>
+    )
+  }
   return (
     <DashboardFrame title={t(title)} intro={t(intro)} sidebar={{ ...person, active: tab, items: MENU }}>
       {waiting ? <CardsLoading label={t(TEXT.opening)} /> : <Loaded from={list}>{(data) => <View data={data} />}</Loaded>}
@@ -115,8 +125,8 @@ function Purchases({ data: { purchases } }) {
             key={row.id}
             mark={<ReceiptIcon />}
             title={t(row.title)}
-            href={`#/courses/${row.slug}`}
-            facts={[date(row.at), row.days && fill(t(SHARED.days), { count: n(row.days) }), row.method === 'test' && t(TEXT.test)]}
+            href={`#/learn/purchases/${row.id}`}
+            facts={[date(row.at), row.days && fill(t(SHARED.days), { count: n(row.days) }), findPaymentMethod(row.paidWith)?.name, row.method === 'test' && t(TEXT.test)]}
             end={row.amount > 0 && <strong>{priceOf(row.amount, { t, n })}</strong>}
           />
         ))}

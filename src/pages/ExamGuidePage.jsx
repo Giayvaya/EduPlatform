@@ -47,7 +47,7 @@ export default function ExamGuidePage({ route }) {
               <a className="text-link" href={guide.link} target="_blank" rel="noreferrer">
                 {t(TEXT.official)} <Icon name="external" size={16} />
               </a>
-              <a className="text-link" href={`#/plans?exam=${guide.exam}`}>
+              <a className="text-link" href={`#/courses?exam=${guide.exam}`}>
                 {t(TEXT.courses)} <Icon name="arrow" size={16} />
               </a>
             </p>
