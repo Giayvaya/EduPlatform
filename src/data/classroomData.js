@@ -8,6 +8,7 @@
  */
 
 import { L, fillText } from '../lib/lang.js'
+import { LESSON_MINUTES, findCourse, findExam } from './courses.js'
 import { DEMO_COURSES } from './coursesData.js'
 import { CATEGORY_NAMES, ENROLLED_COURSES } from './dashboardData.js'
 
@@ -248,23 +249,62 @@ function buildChaptersForCatalogCourse(course, category) {
   )
 }
 
-// Lookup helper that resolves either an Enrolled Dashboard course or a Catalog course
+// Lookup helper that resolves an Enrolled Dashboard course, Catalog course, or Planned course slug
 export function getClassroomCourseById(courseId) {
   const enrolled = ENROLLED_COURSES.find((item) => item.id === courseId)
   const course = enrolled ?? DEMO_COURSES.find((item) => item.id === courseId)
-  if (!course) return null
+  if (course) {
+    const category = CATEGORY_NAMES[course.category] ?? course.category
+    return {
+      id: course.id,
+      code: enrolled ? course.code : course.thumbnail.code,
+      title: course.title,
+      category,
+      instructorName: enrolled ? course.instructor : course.instructor.name,
+      instructorRole: enrolled ? null : course.instructor.role,
+      requiresPurchase: false,
+      chapters: enrolled
+        ? buildChaptersForEnrolledCourse(course, category)
+        : buildChaptersForCatalogCourse(course, category),
+      materials: MATERIALS,
+    }
+  }
 
-  const category = CATEGORY_NAMES[course.category] ?? course.category
+  // Also support courses from src/data/courses.js (for purchased & free-preview access)
+  const planned = findCourse(courseId)
+  if (!planned) return null
+
+  const examInfo = findExam(planned.exam)
+  const category = examInfo ? examInfo.name : planned.code
+  const chapters = planned.units.map((unit, uIdx) => ({
+    id: `${planned.slug}-unit-${uIdx + 1}`,
+    title: unit.title,
+    lessons: unit.lessons.map((item, lIdx) => ({
+      id: `${planned.slug}-u${uIdx + 1}-l${lIdx + 1}`,
+      title: item.title,
+      minutes: LESSON_MINUTES,
+      preview: Boolean(item.preview),
+      videoUrl: SAMPLE_VIDEO,
+      description: planned.summary,
+      objectives: [
+        L(
+          'သင်ခန်းစာရဲ့ အဓိကအချက်တွေကို နားလည်ပြီး လက်တွေ့လေ့ကျင့်ရန်',
+          'Understand and practice the core concepts in this lesson.',
+          '이 강의의 핵심 개념을 이해하고 연습합니다.',
+        ),
+      ],
+    })),
+  }))
+
   return {
-    id: course.id,
-    code: enrolled ? course.code : course.thumbnail.code,
-    title: course.title,
+    id: planned.slug,
+    code: planned.code,
+    title: planned.title,
     category,
-    instructorName: enrolled ? course.instructor : course.instructor.name,
-    instructorRole: enrolled ? null : course.instructor.role,
-    chapters: enrolled
-      ? buildChaptersForEnrolledCourse(course, category)
-      : buildChaptersForCatalogCourse(course, category),
+    instructorName: 'EduPlatform Curriculum (Demo)',
+    instructorRole: null,
+    requiresPurchase: true,
+    chapters,
     materials: MATERIALS,
   }
 }

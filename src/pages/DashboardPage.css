@@ -370,3 +370,90 @@
 .dashboard:lang(my) .dashboard__stat dd {
   line-height: 1.6;
 }
+
+.dashboard__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.dashboard__panel-head h2 {
+  margin-bottom: 0;
+}
+
+.dashboard__pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--color-navy);
+}
+
+.dashboard__pill--sage {
+  background-color: #dfede3;
+}
+
+.dashboard__pill--powder {
+  background-color: #dce8f5;
+}
+
+.dashboard__pill--lavender {
+  background-color: #e9e2f4;
+}
+
+.dashboard__pill--peach {
+  background-color: #f7e5de;
+}
+
+.dashboard__course-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.dashboard__empty-purchases {
+  padding: 18px 0 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 0.92rem;
+  color: var(--color-text-muted);
+}
+
+.dashboard__purchase-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.dashboard__purchase-row:last-child {
+  padding-bottom: 0;
+}
+
+.dashboard__purchase-info h3 {
+  font-size: 0.98rem;
+  margin-top: 4px;
+}
+
+.dashboard__purchase-info code {
+  background-color: #dce8f5;
+  color: var(--color-navy);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 640px) {
+  .dashboard__purchase-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

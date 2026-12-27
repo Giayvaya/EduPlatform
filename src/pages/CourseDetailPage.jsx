@@ -11,6 +11,7 @@ import {
 } from '../data/courses'
 import { CHECKED_ON, EXAM_GUIDES } from '../data/info'
 import { L, useLang } from '../lib/lang'
+import { formatMmk, getCoursePurchaseRecord, getDemoCoursePrice } from '../lib/payment'
 
 const TEXT = {
   missing: L('ဒီသင်တန်းကို ရှာမတွေ့ပါဘူး', 'We could not find this course', '강좌를 찾을 수 없습니다'),
@@ -28,6 +29,16 @@ const TEXT = {
   price: L('ဈေးနှုန်း', 'Price', '가격'),
   pending: L('မသတ်မှတ်ရသေးပါ', 'Not set yet', '미정'),
   closed: L('စာရင်းမဖွင့်သေးပါ', 'Enrolment is not open', '아직 수강 신청을 받지 않습니다'),
+  buyDemo: L('သင်တန်း ဝယ်ယူရန် (Demo)', 'Buy Course (Demo)', '강좌 구매 (예시)'),
+  purchasedBadge: L('ဝယ်ယူပြီးသား (Demo)', 'Purchased (Demo)', '구매 완료 (예시)'),
+  openClassroom: L('စာသင်ခန်းထဲ ဝင်မယ်', 'Open Purchased Course', '구매한 강좌 열기'),
+  viewReceipt: L('ပြေစာ ကြည့်ရန်', 'View Receipt', '영수증 보기'),
+  demoPriceNote: L('စမ်းသပ်ဈေးနှုန်း -', 'Demo test price:', '테스트 예시 가격:'),
+  purchaseUnavailable: L(
+    'ဈေးနှုန်း မကြေညာသေးခင် ဝယ်ယူ၍ မရသေးပါ။',
+    'Purchasing is unavailable until pricing is announced.',
+    '가격이 안내되기 전까지 결제할 수 없습니다.',
+  ),
   free: L('အခမဲ့သင်ခန်းစာ စမ်းကြည့်ရန်', 'Try the free lesson', '무료 강의 해 보기'),
   fit: L('ဒီသင်တန်းနဲ့ သင့်တော်သူ', 'Who it is for', '이런 분께 맞습니다'),
   notFit: L('မသင့်တော်သူ', 'Who it is not for', '이런 분께는 맞지 않습니다'),
@@ -54,7 +65,7 @@ const TEXT = {
 const GUIDE_BY_COURSE = { 'eps-topik': 'eps', 'korean-basics': 'topik', 'topik-1': 'topik' }
 
 export default function CourseDetailPage({ route }) {
-  const { t, n } = useLang()
+  const { t, n, lang } = useLang()
   const course = findCourse(route.id)
 
   if (!course) {
@@ -69,6 +80,8 @@ export default function CourseDetailPage({ route }) {
   }
 
   const lessons = course.units.flatMap((unit) => unit.lessons)
+  const demoPrice = getDemoCoursePrice(course.slug)
+  const existingPurchase = getCoursePurchaseRecord(course.slug)
   const guideId = GUIDE_BY_COURSE[course.slug] ?? course.exam
   const guide = EXAM_GUIDES.find((item) => item.id === guideId)
   const facts = [
@@ -105,8 +118,36 @@ export default function CourseDetailPage({ route }) {
           ))}
         </dl>
         <p className="summary__closed">{t(TEXT.closed)}</p>
+        {existingPurchase ? (
+          <div className="summary__demo-buy">
+            <span className="pill">{t(TEXT.purchasedBadge)}</span>
+            <a className="button" href={`#/classroom/${course.slug}`}>
+              {t(TEXT.openClassroom)}
+              <Icon name="arrow" size={17} />
+            </a>
+            <a
+              className="text-link"
+              href={`#/checkout/receipt/${encodeURIComponent(existingPurchase.transactionId)}`}
+            >
+              {t(TEXT.viewReceipt)}
+            </a>
+          </div>
+        ) : demoPrice ? (
+          <div className="summary__demo-buy">
+            <p className="small">
+              {t(TEXT.demoPriceNote)}{' '}
+              <strong>{formatMmk(demoPrice.amountMmk, lang)}</strong>
+            </p>
+            <a className="button" href={`#/checkout/${course.slug}`}>
+              {t(TEXT.buyDemo)}
+              <Icon name="arrow" size={17} />
+            </a>
+          </div>
+        ) : (
+          <p className="small">{t(TEXT.purchaseUnavailable)}</p>
+        )}
         {course.exam === 'korean' && (
-          <a className="button" href="#/free">
+          <a className="button button--plain" href="#/free">
             <Icon name="play" />
             {t(TEXT.free)}
           </a>

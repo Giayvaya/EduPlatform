@@ -626,18 +626,62 @@
     color: var(--exam);
   }
 
+  .card__link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+  }
+
   .card__foot {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0 16px;
+    gap: 8px 16px;
     min-height: 48px;
     margin-top: 6px;
     padding-block: 6px;
     border-top: 1px solid var(--line);
     color: var(--muted);
     font-size: 0.92rem;
+  }
+
+  .card__foot--actions {
+    margin: 0 22px 10px;
+  }
+
+  .card__foot-links {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .card__demo-buy {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+
+  .card__demo-buy:hover {
+    opacity: 0.9;
+  }
+
+  .summary__demo-buy {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
   }
 
   .card__go {

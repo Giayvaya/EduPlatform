@@ -6,6 +6,8 @@ import CoursesPage from './pages/CoursesPage'
 import DashboardPage from './pages/DashboardPage'
 import ClassroomPage from './pages/ClassroomPage'
 import QuizzesPage from './pages/QuizzesPage'
+import CheckoutPage from './pages/CheckoutPage'
+import PaymentConfirmationPage from './pages/PaymentConfirmationPage'
 import StudyPages, { isStudyPage } from './study'
 import { L, useLang } from './lib/lang'
 import './App.css'
@@ -72,6 +74,23 @@ function parseRouteFromHash() {
       }
     }
     return { page: 'quizzes', mode: 'instructions', quizId, attemptId: null }
+  }
+
+  if (hash.startsWith('#/checkout')) {
+    const parts = hash
+      .replace(/^#\/checkout\/?/, '')
+      .split(/[/?]/)
+      .filter(Boolean)
+    if (parts[0] === 'receipt') {
+      return {
+        page: 'receipt',
+        transactionId: parts[1] ? decode(parts[1]) : '',
+      }
+    }
+    return {
+      page: 'checkout',
+      courseSlug: parts[0] ? decode(parts[0]) : '',
+    }
   }
 
   const name = hash.replace(/^#\/?/, '').split(/[/?]/)[0]
@@ -166,6 +185,28 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
+  const handleOpenCheckout = (courseSlug) => {
+    const encodedSlug = encodeURIComponent(courseSlug)
+    const targetHash = `#/checkout/${encodedSlug}`
+
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash
+    }
+    setRoute({ page: 'checkout', courseSlug })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const handleOpenReceipt = (transactionId) => {
+    const encodedTxn = encodeURIComponent(transactionId)
+    const targetHash = `#/checkout/receipt/${encodedTxn}`
+
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash
+    }
+    setRoute({ page: 'receipt', transactionId })
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   const pages = {
     home: () => <HomePage />,
     courses: () => <CoursesPage onOpenClassroom={handleOpenClassroom} />,
@@ -173,6 +214,7 @@ export default function App() {
       <DashboardPage
         onNavigate={handleNavigate}
         onOpenClassroom={handleOpenClassroom}
+        onOpenCheckout={handleOpenCheckout}
       />
     ),
     classroom: () => (
@@ -192,6 +234,20 @@ export default function App() {
         onNavigateQuizzes={handleNavigateQuizzes}
         onBackToDashboard={() => handleNavigate('dashboard')}
         onGoToCourses={() => handleNavigate('courses')}
+      />
+    ),
+    checkout: () => (
+      <CheckoutPage
+        courseSlug={route.courseSlug}
+        onNavigate={handleNavigate}
+        onOpenClassroom={handleOpenClassroom}
+        onOpenReceipt={handleOpenReceipt}
+      />
+    ),
+    receipt: () => (
+      <PaymentConfirmationPage
+        transactionId={route.transactionId}
+        onOpenClassroom={handleOpenClassroom}
       />
     ),
     study: () => <StudyPages />,

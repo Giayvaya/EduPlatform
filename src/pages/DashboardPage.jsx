@@ -19,7 +19,14 @@ import {
   loadQuizAttempts,
   saveQuizAttempts,
 } from '../data/quizzesData'
+import { COURSES, countLessons, findCourse } from '../data/courses'
 import { L, fill, useLang } from '../lib/lang'
+import {
+  clearDemoPurchases,
+  formatMmk,
+  getDemoCoursePrice,
+  loadSuccessfulPurchases,
+} from '../lib/payment'
 import { useRoute } from '../lib/route'
 import './DashboardPage.css'
 
@@ -63,10 +70,34 @@ const TEXT = {
   ),
   resetButton: L('ပြန်ထားရန်', 'Reset', '초기화'),
   wasReset: L(
-    'သင်ခန်းစာ၊ အစီအစဉ်နဲ့ ဉာဏ်စမ်းမှတ်တမ်းတွေကို မူလအတိုင်း ပြန်ထားပြီးပါပြီ။',
-    'Lessons, tasks and quiz history are back to the sample data.',
-    '강의, 할 일, 퀴즈 기록을 처음 예시로 되돌렸습니다.',
+    'သင်ခန်းစာ၊ အစီအစဉ်၊ ဉာဏ်စမ်းနဲ့ စမ်းသပ်ဝယ်ယူမှု မှတ်တမ်းတွေကို မူလအတိုင်း ပြန်ထားပြီးပါပြီ။',
+    'Lessons, tasks, quiz history, and demo purchases are back to the sample state.',
+    '강의, 할 일, 퀴즈 기록, 예시 결제 내역을 처음 상태로 되돌렸습니다.',
   ),
+  purchasedTitle: L('ဝယ်ယူထားသော သင်တန်းများ (Demo)', 'Purchased courses (Demo)', '구매한 강좌 (예시)'),
+  purchasedEmpty: L(
+    'သင်တန်းတစ်ခုမှ စမ်းသပ်ဝယ်ယူထားခြင်း မရှိသေးပါ။ သင်တန်းအစီအစဉ်တွေကို ကြည့်ပြီး စမ်းသပ်ဝယ်ယူမှု လုပ်ကြည့်နိုင်ပါတယ်။',
+    'You have not purchased any demo courses yet. Browse course plans to try the simulated checkout.',
+    '아직 구매한 예시 강좌가 없습니다. 개설 예정 강좌에서 예시 결제를 체험해 보세요.',
+  ),
+  browsePlans: L('သင်တန်းအစီအစဉ်များ ကြည့်ရန်', 'Browse course plans', '개설 예정 강좌 보기'),
+  openCourse: L('သင်တန်း ဖွင့်ရန်', 'Open course', '강좌 열기'),
+  viewReceipt: L('ပြေစာ ကြည့်ရန်', 'View receipt', '영수증 보기'),
+  purchasedBadge: L('ဝယ်ယူပြီး (Demo)', 'Purchased (Demo)', '구매 완료 (예시)'),
+  unpurchasedTitle: L('မဝယ်ယူရသေးသော သင်တန်းများ', 'Unpurchased courses', '미구매 강좌'),
+  lockedBadge: L('အခမဲ့နမူနာသာ ဖွင့်ထား', 'Locked (Free preview open)', '잠김 (무료 미리보기 가능)'),
+  freePreview: L('အခမဲ့ နမူနာ', 'Free preview', '무료 미리보기'),
+  buyDemo: L('ဝယ်ယူရန် (Demo)', 'Buy Course (Demo)', '강좌 구매 (예시)'),
+  pricePending: L('ဈေးနှုန်း မကြေညာသေးပါ', 'Pricing not announced', '가격 미정'),
+  historyTitle: L('ဝယ်ယူမှု မှတ်တမ်း (Demo)', 'Purchase history (Demo)', '결제 내역 (예시)'),
+  historyEmpty: L(
+    'စမ်းသပ်ဝယ်ယူမှု မှတ်တမ်း မရှိသေးပါ။',
+    'No demo purchase transactions yet.',
+    '아직 예시 결제 내역이 없습니다.',
+  ),
+  historyOpen: L('မှတ်တမ်းအားလုံး ကြည့်ရန်', 'Open purchase history', '전체 결제 내역 보기'),
+  statusSuccess: L('အောင်မြင်သည်', 'Successful', '완료'),
+  lessonsCount: L('သင်ခန်းစာ {count} ခု', '{count} lessons', '강의 {count}개'),
 }
 
 const HEADINGS = {
@@ -81,9 +112,17 @@ const HEADINGS = {
   courses: {
     title: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
     intro: L(
-      'ဘာသာရပ်အလိုက် ရွေးပြီး သင်ခန်းစာ တိုးတက်မှုကို ကြည့်ပါ။',
-      'Choose a subject and check your lesson progress.',
-      '과목별로 골라 강의 진도를 확인하세요.',
+      'ဝယ်ယူထားသော သင်တန်းများ၊ လေ့လာနေဆဲ သင်တန်းများနဲ့ မဝယ်ယူရသေးသော သင်တန်းများကို ကြည့်ပါ။',
+      'Access your purchased courses, check progress, or preview other courses.',
+      '구매한 강좌와 진행 중인 강좌를 확인하고 다른 강좌도 미리 보세요.',
+    ),
+  },
+  purchases: {
+    title: L('ဝယ်ယူမှု မှတ်တမ်း', 'Purchase history', '결제 내역'),
+    intro: L(
+      'စမ်းသပ်ငွေပေးချေမှု မှတ်တမ်းများနဲ့ ပြေစာများကို ပြန်လည်ကြည့်ရှုနိုင်ပါတယ်။',
+      'Review your demo transactions and open any receipt.',
+      '예시 결제 내역을 확인하고 영수증을 다시 볼 수 있습니다.',
     ),
   },
   schedule: {
@@ -146,8 +185,12 @@ function useStoredIds(storageKey, fallback) {
   return [ids, toggle, () => setIds(fallback)]
 }
 
-export default function DashboardPage({ onNavigate, onOpenClassroom }) {
-  const { t, n } = useLang()
+export default function DashboardPage({
+  onNavigate,
+  onOpenClassroom,
+  onOpenCheckout,
+}) {
+  const { t, n, lang, date } = useLang()
   // The open part is in the address, so the back button and links work: #/dashboard/notes
   const { id } = useRoute()
   const tab = Object.hasOwn(HEADINGS, id ?? '') ? id : 'overview'
@@ -161,8 +204,27 @@ export default function DashboardPage({ onNavigate, onOpenClassroom }) {
     DEFAULT_SESSIONS,
   )
   const [attempts, setAttempts] = useState(loadQuizAttempts)
+  const [purchases, setPurchases] = useState(loadSuccessfulPurchases)
   const [openCourseId, setOpenCourseId] = useState(null)
   const [wasReset, setWasReset] = useState(false)
+
+  // Sync demo purchases if changed in another browser tab
+  useEffect(() => {
+    const syncPurchases = () => setPurchases(loadSuccessfulPurchases())
+    window.addEventListener('storage', syncPurchases)
+    return () => window.removeEventListener('storage', syncPurchases)
+  }, [])
+
+  const purchasedSlugs = new Set(purchases.map((item) => item.courseId))
+  const purchasedCourses = COURSES.filter((course) =>
+    purchasedSlugs.has(course.slug),
+  ).map((course) => ({
+    ...course,
+    purchase: purchases.find((item) => item.courseId === course.slug),
+  }))
+  const unpurchasedCourses = COURSES.filter(
+    (course) => !purchasedSlugs.has(course.slug),
+  )
 
   const courses = ENROLLED_COURSES.map((course) => {
     const completedLessons = course.lessons.filter((lesson) =>
@@ -208,8 +270,176 @@ export default function DashboardPage({ onNavigate, onOpenClassroom }) {
     resetSessions()
     saveQuizAttempts(INITIAL_DEMO_ATTEMPTS)
     setAttempts(INITIAL_DEMO_ATTEMPTS)
+    clearDemoPurchases()
+    setPurchases([])
     setWasReset(true)
   }
+
+  const purchasedCoursesPanel = (
+    <section className="dashboard__panel" aria-labelledby="purchased-courses">
+      <div className="dashboard__panel-head">
+        <h2 id="purchased-courses">{t(TEXT.purchasedTitle)}</h2>
+        <span className="dashboard__pill dashboard__pill--sage">
+          {n(purchasedCourses.length)}
+        </span>
+      </div>
+
+      {purchasedCourses.length > 0 ? (
+        <ul>
+          {purchasedCourses.map((course) => (
+            <li key={course.slug} className="dashboard__course">
+              <div className="dashboard__course-top">
+                <div>
+                  <p className="dashboard__code">
+                    {course.code} ·{' '}
+                    <span className="dashboard__pill dashboard__pill--sage">
+                      {t(TEXT.purchasedBadge)}
+                    </span>
+                  </p>
+                  <h3>{t(course.title)}</h3>
+                  <p className="dashboard__summary">
+                    {fill(t(TEXT.lessonsCount), {
+                      count: n(countLessons(course)),
+                    })}
+                  </p>
+                </div>
+                <div className="dashboard__course-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    onClick={() => onOpenClassroom(course.slug)}
+                  >
+                    {t(TEXT.openCourse)}
+                  </button>
+                  {course.purchase && (
+                    <a
+                      className="btn btn-secondary"
+                      href={`#/checkout/receipt/${encodeURIComponent(course.purchase.transactionId)}`}
+                    >
+                      {t(TEXT.viewReceipt)}
+                    </a>
+                  )}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="dashboard__empty-purchases">
+          <p>{t(TEXT.purchasedEmpty)}</p>
+          <a className="btn btn-primary" href="#/plans">
+            {t(TEXT.browsePlans)}
+          </a>
+        </div>
+      )}
+    </section>
+  )
+
+  const unpurchasedCoursesPanel = (
+    <section className="dashboard__panel" aria-labelledby="unpurchased-courses">
+      <div className="dashboard__panel-head">
+        <h2 id="unpurchased-courses">{t(TEXT.unpurchasedTitle)}</h2>
+        <span className="dashboard__pill dashboard__pill--powder">
+          {n(unpurchasedCourses.length)}
+        </span>
+      </div>
+      <ul>
+        {unpurchasedCourses.map((course) => {
+          const demoPrice = getDemoCoursePrice(course.slug)
+          return (
+            <li key={course.slug} className="dashboard__course">
+              <div className="dashboard__course-top">
+                <div>
+                  <p className="dashboard__code">
+                    {course.code} ·{' '}
+                    <span className="dashboard__pill dashboard__pill--peach">
+                      {t(TEXT.lockedBadge)}
+                    </span>
+                  </p>
+                  <h3>{t(course.title)}</h3>
+                  <p className="dashboard__summary">
+                    {demoPrice
+                      ? formatMmk(demoPrice.amountMmk, lang)
+                      : t(TEXT.pricePending)}
+                  </p>
+                </div>
+                <div className="dashboard__course-actions">
+                  <a
+                    className="btn btn-secondary"
+                    href={`#/classroom/${course.slug}`}
+                  >
+                    {t(TEXT.freePreview)}
+                  </a>
+                  {demoPrice && (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      onClick={() => onOpenCheckout(course.slug)}
+                    >
+                      {t(TEXT.buyDemo)}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+
+  const purchaseHistoryPanel = (
+    <section className="dashboard__panel" aria-labelledby="purchase-history">
+      <div className="dashboard__panel-head">
+        <h2 id="purchase-history">{t(TEXT.historyTitle)}</h2>
+        <span className="dashboard__pill dashboard__pill--lavender">
+          {n(purchases.length)}
+        </span>
+      </div>
+
+      {purchases.length > 0 ? (
+        <ul>
+          {purchases.map((record) => {
+            const matchedCourse = findCourse(record.courseId)
+            const courseLabel = matchedCourse
+              ? t(matchedCourse.title)
+              : record.courseName
+            return (
+              <li key={record.transactionId} className="dashboard__purchase-row">
+                <div className="dashboard__purchase-info">
+                  <p className="dashboard__code">
+                    <code>{record.transactionId}</code> ·{' '}
+                    <span className="dashboard__pill dashboard__pill--sage">
+                      {t(TEXT.statusSuccess)}
+                    </span>
+                  </p>
+                  <h3>{courseLabel}</h3>
+                  <p className="dashboard__summary">
+                    {record.paymentMethodName} ·{' '}
+                    <strong>{formatMmk(record.demoPrice, lang)}</strong> ·{' '}
+                    {date(record.purchaseDate)}
+                  </p>
+                </div>
+                <a
+                  className="btn btn-secondary"
+                  href={`#/checkout/receipt/${encodeURIComponent(record.transactionId)}`}
+                >
+                  {t(TEXT.viewReceipt)}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <div className="dashboard__empty-purchases">
+          <p>{t(TEXT.historyEmpty)}</p>
+          <a className="btn btn-secondary" href="#/plans">
+            {t(TEXT.browsePlans)}
+          </a>
+        </div>
+      )}
+    </section>
+  )
 
   const coursesPanel = (
     <section className="dashboard__panel" aria-labelledby="my-courses">
@@ -410,6 +640,7 @@ export default function DashboardPage({ onNavigate, onOpenClassroom }) {
         </dl>
         <div className="dashboard__layout">
           <div className="dashboard__side">
+            {purchasedCoursesPanel}
             {coursesPanel}
             {notesPanel}
           </div>
@@ -417,12 +648,20 @@ export default function DashboardPage({ onNavigate, onOpenClassroom }) {
             {tasksPanel}
             {timePanel}
             {quizPanel}
+            {purchaseHistoryPanel}
             {activityPanel}
           </div>
         </div>
       </>
     ),
-    courses: coursesPanel,
+    courses: (
+      <div className="dashboard__side">
+        {purchasedCoursesPanel}
+        {unpurchasedCoursesPanel}
+        {coursesPanel}
+      </div>
+    ),
+    purchases: purchaseHistoryPanel,
     schedule: (
       <div className="dashboard__side">
         {tasksPanel}

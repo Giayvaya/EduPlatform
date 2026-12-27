@@ -1,0 +1,463 @@
+/* ==========================================================================
+   EduPlatform — Demo Course Checkout Page (Stage 1)
+   ========================================================================== */
+
+.checkout-page {
+  --pay-navy: #142b4d;
+  --pay-powder-blue: #dce8f5;
+  --pay-lavender: #e9e2f4;
+  --pay-sage: #dfede3;
+  --pay-peach: #f7e5de;
+  --pay-cloud: #f7f8fc;
+  --pay-white: #ffffff;
+  --pay-border: #dde4ef;
+
+  background-color: var(--pay-cloud);
+  padding: 32px 24px 72px;
+  min-height: 75vh;
+}
+
+.checkout-page__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.checkout-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--pay-border);
+  background-color: var(--pay-white);
+  color: var(--pay-navy);
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+  transition: background-color var(--transition-fast);
+}
+
+.checkout-back-link:hover {
+  background-color: var(--pay-powder-blue);
+}
+
+/* Prominent DEMO MODE Banner */
+.checkout-demo-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--pay-peach);
+  border: 1px solid #e6c6b8;
+  color: var(--pay-navy);
+  margin-bottom: 24px;
+}
+
+.checkout-demo-banner svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.checkout-demo-banner strong {
+  display: block;
+  font-size: 0.92rem;
+  margin-bottom: 3px;
+}
+
+.checkout-demo-banner p {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #3d2f2a;
+}
+
+/* Header */
+.checkout-header {
+  margin-bottom: 24px;
+}
+
+.checkout-header__eyebrow {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pay-navy);
+  background-color: var(--pay-powder-blue);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.checkout-header__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 700;
+  color: var(--pay-navy);
+}
+
+/* Two-Column Grid */
+.checkout-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.checkout-main-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* Selected Course Card */
+.checkout-course-card {
+  background-color: var(--pay-white);
+  border: 1px solid var(--pay-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+}
+
+.checkout-course-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.checkout-course-card__label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.checkout-course-card__demo-pill {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pay-navy);
+  background-color: var(--pay-peach);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.checkout-course-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.checkout-pill {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--pay-navy);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.checkout-pill--powder {
+  background-color: var(--pay-powder-blue);
+}
+
+.checkout-pill--lavender {
+  background-color: var(--pay-lavender);
+}
+
+.checkout-pill--sage {
+  background-color: var(--pay-sage);
+}
+
+.checkout-course-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--pay-navy);
+  margin-bottom: 8px;
+}
+
+.checkout-course-card__summary {
+  font-size: 0.93rem;
+  color: var(--color-text-body);
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.checkout-course-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.checkout-course-card__lessons {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.checkout-course-card__price {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  color: var(--pay-navy);
+}
+
+/* Order Summary Sidebar */
+.checkout-summary-card {
+  background-color: var(--pay-white);
+  border: 1px solid var(--pay-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 90px;
+}
+
+.checkout-summary-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--pay-navy);
+  margin-bottom: 18px;
+}
+
+.checkout-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.checkout-summary-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 0.88rem;
+}
+
+.checkout-summary-row dt {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.checkout-summary-row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--pay-navy);
+  text-align: right;
+}
+
+.checkout-summary-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--pay-powder-blue);
+  color: var(--pay-navy);
+  margin-bottom: 18px;
+}
+
+.checkout-summary-total span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.checkout-summary-total strong {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+}
+
+.checkout-error {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: #f8e5ea;
+  color: #7c1f3a;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.checkout-continue-btn {
+  width: 100%;
+  padding: 12px 18px;
+  font-size: 0.95rem;
+  margin-bottom: 12px;
+}
+
+.checkout-continue-btn:disabled {
+  opacity: 0.78;
+  cursor: wait;
+}
+
+.checkout-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--pay-white);
+  animation: checkout-spin 0.7s linear infinite;
+}
+
+@keyframes checkout-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.checkout-summary-note {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Stage 1 Transaction Confirmation Box */
+.checkout-txn-box {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: var(--radius-sm);
+  background-color: var(--pay-sage);
+  border: 1px solid #bfd7c6;
+  color: var(--pay-navy);
+}
+
+.checkout-txn-box h3 {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--pay-navy);
+  margin-bottom: 6px;
+}
+
+.checkout-txn-box p {
+  font-size: 0.83rem;
+  line-height: 1.55;
+  color: #264332;
+  margin-bottom: 12px;
+}
+
+.checkout-txn-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(20, 43, 77, 0.14);
+  font-size: 0.8rem;
+}
+
+.checkout-txn-details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.checkout-txn-details dt {
+  color: #2f4b3b;
+}
+
+.checkout-txn-details dd {
+  margin: 0;
+  font-weight: 700;
+  color: var(--pay-navy);
+  text-align: right;
+}
+
+.checkout-txn-details code {
+  background-color: var(--pay-white);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.78rem;
+}
+
+/* Not Found / Unavailable State Card */
+.checkout-state-card {
+  max-width: 580px;
+  margin: 28px auto 0;
+  background-color: var(--pay-white);
+  border: 1px solid var(--pay-border);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.checkout-state-card__tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--pay-navy);
+  background-color: var(--pay-lavender);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.checkout-state-card__tag--peach {
+  background-color: var(--pay-peach);
+}
+
+.checkout-state-card__tag--sage {
+  background-color: var(--pay-sage);
+}
+
+.checkout-state-card__course-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--pay-navy);
+  margin-bottom: 6px;
+}
+
+.checkout-state-card h1 {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  color: var(--pay-navy);
+  margin-bottom: 10px;
+}
+
+.checkout-state-card p {
+  font-size: 0.93rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.checkout-state-card__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (max-width: 920px) {
+  .checkout-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-summary-card {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .checkout-page {
+    padding: 20px 16px 52px;
+  }
+
+  .checkout-course-card,
+  .checkout-summary-card,
+  .checkout-state-card {
+    padding: 20px 16px;
+  }
+}

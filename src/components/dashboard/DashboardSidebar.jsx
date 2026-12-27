@@ -4,6 +4,7 @@ import { L, useLang } from '../../lib/lang'
 import {
   BookOpenIcon,
   CalendarIcon,
+  CheckCircleIcon,
   DashboardIcon,
   NotesIcon,
   QuizIcon,
@@ -14,6 +15,7 @@ import './DashboardSidebar.css'
 const ITEMS = [
   { id: 'overview', href: '#/dashboard', icon: DashboardIcon, label: L('ဒက်ရှ်ဘုတ်', 'Dashboard', '대시보드') },
   { id: 'courses', href: '#/dashboard/courses', icon: BookOpenIcon, label: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌') },
+  { id: 'purchases', href: '#/dashboard/purchases', icon: CheckCircleIcon, label: L('ဝယ်ယူမှု မှတ်တမ်း', 'Purchase history', '결제 내역') },
   { id: 'quizzes', href: '#/quizzes', icon: QuizIcon, label: L('ဉာဏ်စမ်းနှင့် စာမေးပွဲများ', 'Quizzes and exams', '퀴즈와 시험') },
   { id: 'schedule', href: '#/dashboard/schedule', icon: CalendarIcon, label: L('အချိန်ဇယား', 'Schedule', '일정') },
   { id: 'notes', href: '#/dashboard/notes', icon: NotesIcon, label: L('မှတ်စုများ', 'Notes', '노트') },
