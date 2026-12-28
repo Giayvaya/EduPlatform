@@ -24,7 +24,7 @@ import { useRoute } from '../lib/route'
 const TEXT = {
   demo: L('နမူနာ ဒက်ရှ်ဘုတ် -', 'Demo dashboard:', '예시 대시보드:'),
   notice: L(
-    'အောက်က တိုးတက်မှု၊ လေ့လာချိန်နဲ့ အစီအစဉ်တွေက နမူနာတွေပါ။ အမှတ်အသားတွေကို ဒီဘရောက်ဇာမှာပဲ သိမ်းပါတယ်။',
+    'အောက်က တိုးတက်မှု၊ လေ့လာချိန်နဲ့ အစီအစဉ်တွေက နမူနာတွေပါ။ ကိုယ်မှတ်ထားတာတွေကို ဒီဘရောက်ဇာမှာပဲ သိမ်းပါတယ်။',
     'the progress, study time and tasks below are sample data. Your marks are saved only in this browser.',
     '아래 진도, 공부 시간, 할 일은 예시입니다. 표시한 내용은 이 브라우저에만 저장됩니다.',
   ),

@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { EXAMS } from '../data/courses'
-import { call, goOn, homeOf, refreshSession, signOut, useApi, useSession } from '../lib/account'
+import { SearchIcon } from '../components/Icons'
+import { BookOpenIcon, QuestionIcon, ReceiptIcon } from '../components/dashboard/DashboardIcons'
+import { TRIAL, call, enterTrial, goOn, homeOf, refreshSession, signOut, useApi, useSession } from '../lib/account'
 import { L, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
 import DemoStudent from './DemoStudent'
 import { Action, ErrorNote, Field, Form, Loaded, PasswordInput } from './Form'
+import Icon from '../study/Icons'
 import { ROLES } from './words'
 
 const TEXT = {
@@ -12,17 +15,32 @@ const TEXT = {
   register: L('အကောင့်သစ် ဖွင့်ရန်', 'Create an account', '회원가입'),
   either: L('အကောင့်ဝင်မလား၊ အသစ်ဖွင့်မလား', 'Sign in or register', '로그인 또는 회원가입'),
   phone: L('ဖုန်းနံပါတ်', 'Phone number', '전화번호'),
+  loginId: L('ID (ဖုန်းနံပါတ်)', 'ID (phone number)', '아이디 (전화번호)'),
   password: L('စကားဝှက်', 'Password', '비밀번호'),
   newPassword: L('စကားဝှက်အသစ်', 'New password', '새 비밀번호'),
   current: L('လက်ရှိ စကားဝှက်', 'Current password', '현재 비밀번호'),
   rule: L('အနည်းဆုံး စာလုံး ၁၀ လုံး ထည့်ပါ။ မမေ့နိုင်တဲ့ စာစုလေးတစ်ခု သုံးရင် ကောင်းပါတယ်။', 'At least 10 characters. A phrase you will remember works well.', '10자 이상. 기억하기 쉬운 문장이 좋습니다.'),
   forgot: L('စကားဝှက် မေ့သွားရင် ဝန်ထမ်းဆီက လင့်ခ်အသစ် တောင်းပါ။', 'Forgot your password? Ask our staff for a new link.', '비밀번호를 잊었다면 직원에게 새 링크를 요청하세요.'),
-  signedIn: L('အကောင့်ဝင်ထားပြီးပါပြီ', 'You are signed in', '로그인되어 있습니다'),
+  mine: L('ကိုယ့်အကောင့်', 'My account', '내 계정'),
+  links: L('အကောင့် လင့်ခ်များ', 'Account links', '계정 메뉴'),
+  courses: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
+  coursesNote: L('ဝယ်ထားတဲ့ သင်တန်းတွေကို ဆက်လေ့လာရန်', 'Go on with the courses you bought', '구매한 강좌 이어서 듣기'),
+  purchases: L('ဝယ်ယူမှု မှတ်တမ်း', 'Purchases', '구매 내역'),
+  purchasesNote: L('ဘာဝယ်ထားလဲ ကြည့်ပြီး ပြေစာ ဖွင့်ရန်', 'What you bought, with receipts', '구매한 강좌와 영수증 보기'),
+  find: L('သင်တန်းအသစ် ရှာရန်', 'Find a new course', '새 강좌 찾기'),
+  findNote: L('ဆရာနဲ့ သင်ရိုးကို ကြည့်ပြီး ရွေးရန်', 'Choose by teacher and curriculum', '선생님과 커리큘럼 보고 고르기'),
+  help: L('အကူအညီ', 'Help', '도움말'),
+  helpNote: L('မေးလေ့ရှိတဲ့ မေးခွန်းများ', 'Common questions', '자주 묻는 질문'),
+  trial: L(
+    'ဒါက ယာယီအကောင့်ပါ။ မှတ်တမ်းတွေက ဒီဘရောက်ဇာထဲမှာပဲ ရှိပြီး အကောင့်ထွက်ရင် ပျက်သွားပါမယ်။',
+    'This is the temporary account. What you do stays in this browser and is deleted when you sign out.',
+    '임시 계정입니다. 기록은 이 브라우저에만 남고, 로그아웃하면 지워집니다.',
+  ),
   open: L('ကိုယ့်စာမျက်နှာကို သွားရန်', 'Go to my page', '내 페이지로'),
   retry: L('ထပ်ကြိုးစားရန်', 'Try again', '다시 시도'),
-  logout: L('ထွက်ရန်', 'Sign out', '로그아웃'),
+  logout: L('အကောင့်ထွက်ရန်', 'Sign out', '로그아웃'),
   change: L('စကားဝှက် ပြောင်းရန်', 'Change password', '비밀번호 변경'),
-  changed: L('စကားဝှက် ပြောင်းပြီးပါပြီ။ အခြားစက်များမှ ထွက်သွားပါပြီ။', 'Password changed. Other devices were signed out.', '비밀번호를 바꿨습니다. 다른 기기에서는 로그아웃됐습니다.'),
+  changed: L('စကားဝှက် ပြောင်းပြီးပါပြီ။ တခြားစက်တွေကနေလည်း အကောင့်ထွက်ပေးထားပါတယ်။', 'Password changed. Other devices were signed out.', '비밀번호를 바꿨습니다. 다른 기기에서는 로그아웃됐습니다.'),
   join: L('အကောင့် ဖွင့်ရန်', 'Set up your account', '계정 만들기'),
   reset: L('စကားဝှက်အသစ် သတ်မှတ်ရန်', 'Choose a new password', '새 비밀번호 정하기'),
   save: L('သိမ်းရန်', 'Save', '저장'),
@@ -31,7 +49,7 @@ const TEXT = {
   accept: L('ဖတ်ပြီး သဘောတူပါတယ်။', 'I have read this and I agree.', '읽었으며 동의합니다.'),
   apply: L('ဆရာအဖြစ် လျှောက်ထားရန်', 'Apply to teach', '강사 지원'),
   applyIntro: L(
-    'သင်က သင်ကြားပြီး ဗီဒီယို ပို့ပေးပါ။ စာရွက်စာတမ်း၊ လေ့ကျင့်ခန်းစာအုပ်၊ ဉာဏ်စမ်းနဲ့ အနှစ်ချုပ်ကို MiriStudy ဘက်က လုပ်ပေးပါမယ်။',
+    'ကိုယ်က သင်ပြီး ဗီဒီယို ပို့ပေးရုံပါပဲ။ စာရွက်စာတမ်း၊ လေ့ကျင့်ခန်းစာအုပ်၊ ဉာဏ်စမ်းနဲ့ အနှစ်ချုပ်ကို MiriStudy ဘက်က လုပ်ပေးပါမယ်။',
     'You teach and send us the video. We make the handout, workbook, quiz and summary.',
     '강의를 찍어 보내 주세요. 자료, 교재, 퀴즈, 요약은 저희가 만듭니다.',
   ),
@@ -69,23 +87,52 @@ export function EntryTabs({ current }) {
   )
 }
 
-/** What a signed-in person sees in place of the two forms. */
+const STUDENT_LINKS = [
+  { href: '#/learn', icon: BookOpenIcon, name: TEXT.courses, note: TEXT.coursesNote },
+  { href: '#/learn/purchases', icon: ReceiptIcon, name: TEXT.purchases, note: TEXT.purchasesNote },
+  { href: '#/courses', icon: SearchIcon, name: TEXT.find, note: TEXT.findNote },
+  { href: '#/help', icon: QuestionIcon, name: TEXT.help, note: TEXT.helpNote },
+]
+
+/** The account page: what a signed-in person sees in place of the two forms. */
 export function SignedIn({ user }) {
   const { t } = useLang()
   const { closed } = useSession()
   const [changed, setChanged] = useState(false)
   return (
     <div className="wrap page account">
-      <h1>{t(TEXT.signedIn)}</h1>
-      <p className="lead">
-        {user.name} ({t(ROLES[user.role])})
-      </p>
-      <div className="actions">
-        <a className="button" href={homeOf(user.role)}>
-          {t(TEXT.open)}
-        </a>
+      <h1>{t(TEXT.mine)}</h1>
+      <div className="account-card">
+        <span className="account-card__letter" aria-hidden="true">
+          {[...user.name][0]}
+        </span>
+        <p>
+          <strong>{user.name}</strong>
+          {t(ROLES[user.role])}
+        </p>
         <Action plain label={TEXT.logout} onRun={signOut} />
       </div>
+      {closed && <p className="small">{t(TEXT.trial)}</p>}
+      {user.role === 'student' ? (
+        <nav className="account-links" aria-label={t(TEXT.links)}>
+          {STUDENT_LINKS.map(({ href, icon: LinkIcon, name, note }) => (
+            <a key={href} href={href}>
+              <LinkIcon size={22} />
+              <span>
+                <strong>{t(name)}</strong>
+                {t(note)}
+              </span>
+              <Icon name="arrow" size={18} />
+            </a>
+          ))}
+        </nav>
+      ) : (
+        <div className="actions">
+          <a className="button" href={homeOf(user.role)}>
+            {t(TEXT.open)}
+          </a>
+        </div>
+      )}
       {!closed && (
         <>
           <h2>{t(TEXT.change)}</h2>
@@ -114,24 +161,28 @@ export function SignedIn({ user }) {
 
 export function LoginPage({ route }) {
   const { t } = useLang()
-  const { ready, user, closed } = useSession()
+  const { ready, user, payments } = useSession()
   if (!ready) return <div className="wrap page" />
   if (user) return <SignedIn user={user} />
+  const trial = payments === 'test'
   return (
     <div className="wrap page account">
       <h1>{t(TEXT.login)}</h1>
-      {closed && <DemoStudent onDone={() => goOn(route, 'student')} />}
+      {trial && <DemoStudent login onDone={() => goOn(route, 'student')} />}
       <EntryTabs current="login" />
       <Form
         submit={TEXT.login}
-        closed={closed}
         onSend={async (values) => {
+          if (trial && values.phone.trim() === TRIAL.id && values.password === TRIAL.password) {
+            await enterTrial()
+            return goOn(route, 'student')
+          }
           const { user: found, signedOut } = await call('/login', values)
           await refreshSession({ signedOut })
           goOn(route, found.role)
         }}
       >
-        <Field label={TEXT.phone}>
+        <Field label={TEXT.loginId}>
           <input name="phone" type="tel" autoComplete="username" placeholder="09…" required maxLength={40} />
         </Field>
         <Field label={TEXT.password}>

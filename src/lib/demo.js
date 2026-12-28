@@ -363,6 +363,7 @@ function enter(state) {
 }
 function leave() {
   write(NOBODY)
+  save('miristudy-guide-hidden', null) // The next one sees the guide again (src/account/FirstSteps.jsx).
   return {}
 }
 
@@ -370,6 +371,7 @@ const visitor = true
 const ROUTES = [
   ['GET', '/me', me, visitor],
   ['POST', '/sample-student', enter, visitor],
+  ['POST', '/login', () => fail('trial_only'), visitor],
   ['POST', '/logout', leave, visitor],
   ['GET', '/catalogue', catalogue, visitor],
   ['GET', '/teachers/([^/]+)', teacherPage, visitor],

@@ -102,7 +102,8 @@
 
 .navbar__mobile-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 10px;
 }
 
@@ -149,18 +150,10 @@
   .navbar__links {
     gap: 20px;
   }
-
-  .navbar__browse {
-    display: none;
-  }
 }
 
 /* Burmese labels are longer. */
 @media (max-width: 1400px) {
-  :lang(my) .navbar__browse {
-    display: none;
-  }
-
   :lang(my) .navbar__links {
     gap: 16px;
   }

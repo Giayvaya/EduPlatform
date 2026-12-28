@@ -42,11 +42,11 @@ const TEXT = {
   next: L('နောက်တစ်ဆင့်', 'Next step', '다음 단계'),
   start: L('ပြုလုပ်မှု စတင်ရန်', 'Start production', '제작 시작'),
   back: L('ပြုလုပ်မှုသို့ ပြန်သွားရန်', 'Return to production', '제작 단계로 돌아가기'),
-  ready: L('ထုတ်ဝေရန် အသင့်ဟု သတ်မှတ်ရန်', 'Mark as ready to publish', '공개 준비 완료로 표시'),
+  ready: L('ထုတ်ဝေဖို့ အသင့်ဖြစ်ပြီလို့ မှတ်ရန်', 'Mark as ready to publish', '공개 준비 완료로 표시'),
   publish: L('ထုတ်ဝေရန်', 'Publish', '공개'),
   takeDown: L('ထုတ်ဝေမှု ရပ်ရန်', 'Take down', '공개 중지'),
   embed: L('ဗီဒီယိုဖွင့်မယ့် လင့်ခ် (အခမဲ့သင်ခန်းစာအတွက်ပဲ)', 'Player link (free lessons only)', '재생 링크 (맛보기 강의에만 사용)'),
-  position: L('သင်တန်းရှိ အစဉ်', 'Order in the course', '강좌 안 순서'),
+  position: L('သင်တန်းထဲက အစဉ်', 'Order in the course', '강좌 안 순서'),
   free: L('အခမဲ့သင်ခန်းစာအဖြစ် လူတိုင်းကို ပြရန်', 'Free lesson: anyone can watch', '무료 강의로 누구나 보기'),
   view: L('ကျောင်းသားမြင်ရတဲ့အတိုင်း ကြည့်ရန်', 'See it as a student', '학생 화면으로 보기'),
 }

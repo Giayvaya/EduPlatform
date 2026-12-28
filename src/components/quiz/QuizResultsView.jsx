@@ -15,7 +15,7 @@ const TEXT = {
   breakdown: L('ရလဒ် အကျဉ်း', 'Attempt performance breakdown', '결과 요약'),
   total: L('စုစုပေါင်း ရမှတ်', 'Total Score', '총점'),
   correctCount: L('မှန်တဲ့ အဖြေ', 'Correct Answers', '맞힌 문제'),
-  wrongCount: L('မှား / မဖြေရသေး', 'Incorrect / Unanswered', '틀림 / 답 없음'),
+  wrongCount: L('မှား / မဖြေခဲ့', 'Incorrect / Unanswered', '틀림 / 답 없음'),
   time: L('ဖြေဆိုခဲ့ချိန်', 'Time Taken', '걸린 시간'),
   retakeNote: L(
     'အောက်က ရှင်းလင်းချက်တွေကို ဖတ်ပြီးမှ ပြန်ဖြေကြည့်ပါ။ အမှတ် ပိုတက်လာပါလိမ့်မယ်။',
@@ -32,7 +32,7 @@ const TEXT = {
   question: L('မေးခွန်း {number}', 'Question {number}', '{number}번 문제'),
   correct: L('မှန်', 'Correct', '정답'),
   incorrect: L('မှား', 'Incorrect', '오답'),
-  yours: L('သင့်အဖြေ -', 'Your Answer:', '내 답:'),
+  yours: L('ကိုယ့်အဖြေ -', 'Your Answer:', '내 답:'),
   unanswered: L('မဖြေခဲ့ပါ', 'Not Answered', '답하지 않음'),
   right: L('အဖြေမှန် -', 'Correct Answer:', '정답:'),
   explanation: L('ရှင်းလင်းချက် -', 'Explanation:', '해설:'),

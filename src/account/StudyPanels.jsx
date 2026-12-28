@@ -35,7 +35,7 @@ const TEXT = {
   open: L('စာအုပ် ဖွင့်ရန်', 'Open the book', '교재 열기'),
   answering: L('မေးခွန်းဖြေဆိုခွင့်', 'Answering questions', '질문 답변 권한'),
   answeringHint: L(
-    'ဆရာနဲ့ စာချုပ်ချုပ်ပြီးမှ ဖွင့်ပါ။ ဖွင့်ထားရင် ကိုယ့်သင်တန်းက မေးခွန်းတွေကိုပဲ ဖြေလို့ရပါတယ်။',
+    'ဆရာနဲ့ စာချုပ်ချုပ်ပြီးမှ ဖွင့်ပါ။ ဖွင့်ထားရင် ဆရာက သူ့သင်တန်းတွေရဲ့ မေးခွန်းကိုပဲ ဖြေလို့ရပါတယ်။',
     'Switch this on after the contract with the teacher. The teacher can then answer questions about their own courses only.',
     '선생님과 계약한 뒤에 켜세요. 켜면 자기 강좌의 질문에만 답할 수 있습니다.',
   ),

@@ -54,7 +54,7 @@ export const SAMPLES = [
         intro: ['TOPIK အဆင့် ၁–၂ အတွက် Listening နဲ့ Reading ကို လေ့ကျင့်ပါမယ်။', 'Listening and reading practice for TOPIK levels 1 and 2.', 'TOPIK 1~2급 듣기와 읽기를 연습합니다.'],
         audience: ['ဟန်ဂူးလ် ဖတ်တတ်ပြီး ဝါကျတိုတွေကို နားလည်တဲ့သူ', 'People who read Hangul and understand short sentences', '한글을 읽고 짧은 문장을 이해하는 분'],
         goals: [
-          'မေးခွန်းပါ စကားလုံးကို ကြည့်ပြီး ဘာဖြေရမလဲ သိမယ်\nကြေညာစာတိုတွေကို ဖတ်တတ်မယ်\nစာပိုဒ်တိုရဲ့ အဓိကအချက်ကို ရှာတတ်မယ်',
+          'မေးခွန်းစကားလုံးကို ကြည့်ပြီး ဘာဖြေရမလဲ သိမယ်\nကြေညာစာတိုတွေကို ဖတ်တတ်မယ်\nစာပိုဒ်တိုရဲ့ အဓိကအချက်ကို ရှာတတ်မယ်',
           'Know what to answer from the question word\nRead short notices\nFind the main point of a short passage',
           '의문사를 보고 무엇을 답할지 알 수 있습니다\n짧은 안내문을 읽을 수 있습니다\n짧은 글의 중심 내용을 찾을 수 있습니다',
         ],
@@ -100,14 +100,14 @@ export const SAMPLES = [
         intro: ['Writing နဲ့ Speaking မှာ မှားတတ်တဲ့ သဒ္ဒါကို ဥပမာတွေနဲ့ လေ့လာပါမယ်။', 'The grammar people get wrong in Writing and Speaking, with examples.', 'Writing과 Speaking에서 자주 틀리는 문법을 예문으로 배웁니다.'],
         audience: ['အခြေခံအင်္ဂလိပ်စာ ရပြီးသား IELTS ဖြေမယ့်သူ', 'IELTS candidates who know basic English', '기초 영어를 알고 IELTS를 준비하는 분'],
         goals: [
-          'အတိတ်ကာလပြ ဝါကျတွေကို မှန်မှန်ရွေးတတ်မယ်\nဝါကျရှည်တွေကို ရှင်းရှင်းလင်းလင်း ရေးတတ်မယ်\nဂရပ်အကြောင်း ရေးတဲ့အခါ နှိုင်းယှဉ်တတ်မယ်',
+          'အတိတ်ကာလ (past tense) ကို မှန်အောင် ရွေးတတ်မယ်\nဝါကျရှည်တွေကို ရှင်းရှင်းလင်းလင်း ရေးတတ်မယ်\nဂရပ်ဖ်အကြောင်း ရေးတဲ့အခါ နှိုင်းယှဉ်တတ်မယ်',
           'Choose the right past tense\nWrite long sentences clearly\nCompare numbers when you describe a graph',
           '과거 시제를 바르게 고를 수 있습니다\n긴 문장을 분명하게 쓸 수 있습니다\n그래프를 설명할 때 수치를 비교할 수 있습니다',
         ],
         lessons: [
           { title: ['Past simple လား၊ Present perfect လား', 'Past simple or present perfect?', '과거형일까, 현재완료일까?'], minutes: 1, video: '/samples/ielts.mp4' },
-          { title: ['ဝါကျရှည်တွေကို ဆက်ရေးကြမယ်', 'Joining sentences', '문장 이어 쓰기'], minutes: 1, video: '/samples/ielts.mp4' },
-          { title: ['ဂရပ်ထဲက ကိန်းဂဏန်းတွေကို နှိုင်းယှဉ်ကြမယ်', 'Comparing numbers in a graph', '그래프의 수치 비교하기'], minutes: 1, video: '/samples/ielts.mp4' },
+          { title: ['ဝါကျတွေကို ချိတ်ဆက်ရေးကြမယ်', 'Joining sentences', '문장 이어 쓰기'], minutes: 1, video: '/samples/ielts.mp4' },
+          { title: ['ဂရပ်ဖ်ထဲက ကိန်းဂဏန်းတွေကို နှိုင်းယှဉ်ကြမယ်', 'Comparing numbers in a graph', '그래프의 수치 비교하기'], minutes: 1, video: '/samples/ielts.mp4' },
         ],
       },
     ],

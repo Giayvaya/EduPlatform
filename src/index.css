@@ -12,6 +12,8 @@
   --color-light-gray: #f5f7fa;
 
   /* The other two colours of the logo. Teal: progress and what is done. Gold: what comes next. */
+  --color-blue: #1d5fc4;
+  --color-blue-dark: #174c9e;
   --color-teal: #12806f;
   --color-teal-dark: #0f6a5d;
   --color-teal-soft: #dff2ee;
@@ -209,6 +211,15 @@ input:focus-visible {
 
 .btn-primary:hover {
   background-color: var(--color-navy-hover);
+}
+
+.btn-blue {
+  background-color: var(--color-blue);
+  color: var(--color-white);
+}
+
+.btn-blue:hover {
+  background-color: var(--color-blue-dark);
 }
 
 .btn-secondary {

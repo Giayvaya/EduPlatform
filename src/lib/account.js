@@ -135,6 +135,14 @@ export async function refreshSession({ signedOut = session.signedOut } = {}) {
   listeners.forEach((listener) => listener())
 }
 
+/** Typed in the sign-in form, these open the example student. Only where payments are tests: a real server refuses `/sample-student`. */
+export const TRIAL = { id: '123456', password: '123456' }
+
+export async function enterTrial() {
+  await call('/sample-student', {})
+  await refreshSession({ signedOut: 0 })
+}
+
 export async function signOut() {
   await call('/logout', {})
   session = NOBODY

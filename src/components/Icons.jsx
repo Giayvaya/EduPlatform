@@ -39,6 +39,25 @@ export function MenuIcon({ size = 22 }) {
   )
 }
 
+export function UserIcon({ size = 18 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 20.5C5.5 16.5 8.5 15 12 15S18.5 16.5 19.5 20.5" />
+    </svg>
+  )
+}
+
 export function CloseIcon({ size = 22 }) {
   return (
     <svg

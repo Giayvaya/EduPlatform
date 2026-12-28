@@ -7,6 +7,7 @@ import { SHARED, categoryOf, priceOf, timeLeft } from '../data/catalogue'
 import { call, refreshSession, useApi, useSession } from '../lib/account'
 import { L, fill, useLang } from '../lib/lang'
 import { findPaymentMethod } from '../lib/payment'
+import FirstSteps from './FirstSteps'
 import { ErrorNote, Loaded } from './Form'
 import MyCourse from './MyCourse'
 import Receipt from './Receipt'
@@ -73,24 +74,29 @@ export function LearnPage({ route }) {
   }
   return (
     <DashboardFrame title={t(title)} intro={t(intro)} sidebar={{ ...person, active: tab, items: MENU }}>
-      {waiting ? <CardsLoading label={t(TEXT.opening)} /> : <Loaded from={list}>{(data) => <View data={data} />}</Loaded>}
+      {waiting ? <CardsLoading label={t(TEXT.opening)} /> : <Loaded from={list}>{(data) => <View data={data} user={user} />}</Loaded>}
     </DashboardFrame>
   )
 }
 
-function Courses({ data: { courses, questions } }) {
+function Courses({ data, user }) {
   const { t, n } = useLang()
+  const { courses, questions } = data
+  const guide = user.role === 'student' && <FirstSteps data={data} user={user} />
   if (courses.length === 0) {
     return (
-      <section className="dashboard__panel">
-        <h2>{t(TEXT.mine)}</h2>
-        <p className="empty">{t(TEXT.none)}</p>
-        <div className="actions">
-          <a className="button" href="#/courses">
-            {t(TEXT.browse)}
-          </a>
-        </div>
-      </section>
+      <>
+        {guide}
+        <section className="dashboard__panel">
+          <h2>{t(TEXT.mine)}</h2>
+          <p className="empty">{t(TEXT.none)}</p>
+          <div className="actions">
+            <a className="button" href="#/courses">
+              {t(TEXT.browse)}
+            </a>
+          </div>
+        </section>
+      </>
     )
   }
   // The course studied last comes first, and the ended ones stay at the end.
@@ -108,7 +114,12 @@ function Courses({ data: { courses, questions } }) {
       ended: !course.active,
       fresh: questions.filter((row) => row.fresh && row.lesson.slug === course.slug).length,
     }))
-  return <CourseCards courses={cards} />
+  return (
+    <>
+      {guide}
+      <CourseCards courses={cards} />
+    </>
+  )
 }
 
 function PurchaseReceipt({ data: { purchases, courses }, id }) {

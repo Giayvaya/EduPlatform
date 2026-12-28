@@ -111,7 +111,7 @@ const ENROLLED_TEXT = [
 ]
 
 const FINAL_REVIEW = {
-  title: L('နောက်ဆုံး ပြန်လှန်လေ့လာခြင်းနှင့် စာမေးပွဲ မဖြေခင် စစ်ဆေးရန်', 'Final Review & Exam Readiness Checklist', '최종 복습과 시험 준비 점검표'),
+  title: L('နောက်ဆုံး ပြန်လှန်လေ့လာခြင်းနဲ့ စာမေးပွဲ မဖြေခင် စစ်ဆေးရန်', 'Final Review & Exam Readiness Checklist', '최종 복습과 시험 준비 점검표'),
   minutes: 20,
   // Intentionally null on the final review lesson to demonstrate graceful unavailable video handling
   videoUrl: null,

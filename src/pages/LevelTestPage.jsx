@@ -15,7 +15,7 @@ const TEXT = {
   ),
   question: L('မေးခွန်း', 'Question', '문제'),
   unknown: L('မသိပါ', 'I don’t know', '모르겠어요'),
-  score: L('မှန်ကန်မှု', 'Correct answers', '맞힌 문제'),
+  score: L('မှန်တဲ့အဖြေ', 'Correct answers', '맞힌 문제'),
   suggest: L('စတင်ဖို့ သင့်တော်တဲ့ သင်တန်း', 'A good place to start', '추천 시작 강좌'),
   note: L(
     'ဒီရလဒ်က TOPIK အဆင့် မဟုတ်ပါဘူး။ သင်တန်းရွေးဖို့ အကြမ်းဖျင်း လမ်းညွှန်ပါပဲ။',

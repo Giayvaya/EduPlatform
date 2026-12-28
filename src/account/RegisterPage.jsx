@@ -19,8 +19,8 @@ const TEXT = {
   name: L('အမည်', 'Name', '이름'),
   phone: L('ဖုန်းနံပါတ်', 'Phone number', '전화번호'),
   abroad: L(
-    'မြန်မာပြည်ပက နံပါတ်ဆိုရင် + နဲ့ နိုင်ငံကုဒ်ကို အရှေ့မှာ ထည့်ပါ။',
-    'For a number outside Myanmar, start with + and the country code.',
+    'မြန်မာပြည်ပက နံပါတ်ဆိုရင် + နဲ့ နိုင်ငံကုဒ်ကို အရှေ့မှာ ထည့်ပါ။ ဥပမာ - +82 10…',
+    'For a number outside Myanmar, start with + and the country code, for example +82 10…',
     '미얀마 밖의 번호는 +와 국가번호로 시작하세요. 예: +82 10…',
   ),
   password: L('စကားဝှက်', 'Password', '비밀번호'),
@@ -33,7 +33,11 @@ const TEXT = {
 
 // When this changes, raise PRIVACY_VERSION in server/workflow.js.
 const NOTICE = [
-  L('ကိုယ့်အမည်၊ ဖုန်းနံပါတ်၊ သင်တန်းတွေနဲ့ ဉာဏ်စမ်းရမှတ်တွေကို သိမ်းထားပါမယ်။', 'We keep your name, phone number, courses and quiz scores.', '이름, 전화번호, 강좌, 퀴즈 점수를 저장합니다.'),
+  L(
+    'ကိုယ့်အမည်၊ ဖုန်းနံပါတ်၊ ဝယ်ထားတဲ့ သင်တန်းတွေ၊ ကြည့်ပြီးသမျှ သင်ခန်းစာ၊ ဉာဏ်စမ်းနဲ့ စာမေးပွဲရမှတ်၊ မှတ်စုနဲ့ မေးခွန်းတွေကို သိမ်းထားပါမယ်။',
+    'We keep your name, phone number, purchases, the lessons you watched, quiz and test scores, notes and questions.',
+    '이름, 전화번호, 구매한 강좌, 들은 강의, 퀴즈와 시험 점수, 노트, 질문을 저장합니다.',
+  ),
   L('အကောင့်ဝင်ဖို့၊ သင်တန်းဖွင့်ပေးဖို့နဲ့ ဆက်သွယ်ဖို့ပဲ သုံးပါမယ်။', 'We use them only to sign you in, open your courses and contact you.', '로그인, 강좌 제공, 연락에만 씁니다.'),
   L('စကားဝှက်ကို ဝန်ထမ်းတွေတောင် မမြင်နိုင်ပါဘူး။', 'Nobody can read your password, not even our staff.', '비밀번호는 직원도 볼 수 없습니다.'),
   L('အသက် ၁၈ နှစ် မပြည့်သေးရင် မိဘ ဒါမှမဟုတ် အုပ်ထိန်းသူဆီက အရင် ခွင့်တောင်းပါ။', 'If you are under 18, ask a parent or guardian first.', '만 18세 미만이면 먼저 보호자의 허락을 받으세요.'),

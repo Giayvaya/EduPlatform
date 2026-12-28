@@ -44,7 +44,7 @@ export const DEMO_QUIZZES = [
   {
     id: 'quiz-kor-101-hangul',
     ...getCourseInfo('enrolled-kor-101'),
-    title: L('ဟန်ဂူးလ် အသံထွက်နှင့် အခြေခံဝိဘတ် ဉာဏ်စမ်း', 'Hangul Pronunciation & Core Particles Quiz', '한글 발음과 기본 조사 퀴즈'),
+    title: L('ဟန်ဂူးလ် အသံထွက်နဲ့ အခြေခံဝိဘတ် ဉာဏ်စမ်း', 'Hangul Pronunciation & Core Particles Quiz', '한글 발음과 기본 조사 퀴즈'),
     difficulty: 'Beginner',
     durationMinutes: 5,
     passingPercentage: 70,
@@ -83,7 +83,7 @@ export const DEMO_QUIZZES = [
         type: 'mcq',
         marks: 2,
         prompt:
-          L('가다 (သွားသည်) ကို ယဉ်ကျေးတဲ့ ပစ္စုပ္ပန်ပုံစံ (-아/어요) ပြောင်းရင် ဘယ်လိုဖြစ်မလဲ။', 'What is the polite present-tense (-아/어요) form of the verb 가다 (to go)?', '동사 가다의 높임 현재형(-아/어요)은 무엇일까요?'),
+          L('가다 (သွားတယ်) ကို ယဉ်ကျေးတဲ့ ပစ္စုပ္ပန်ပုံစံ (-아/어요) ပြောင်းရင် ဘယ်လိုဖြစ်မလဲ။', 'What is the polite present-tense (-아/어요) form of the verb 가다 (to go)?', '동사 가다의 높임 현재형(-아/어요)은 무엇일까요?'),
         options: ['가요', '가어요', '가아요', '갔어요'],
         correctAnswer: '가요',
         explanation:
@@ -116,7 +116,7 @@ export const DEMO_QUIZZES = [
   {
     id: 'quiz-ielts-201-reading',
     ...getCourseInfo('enrolled-ielts-201'),
-    title: L('IELTS Academic Reading နှင့် Writing ဖြေနည်း ဉာဏ်စမ်း', 'IELTS Academic Reading & Writing Strategy Check', 'IELTS Academic 읽기·쓰기 전략 점검'),
+    title: L('IELTS Academic Reading နဲ့ Writing ဖြေနည်း ဉာဏ်စမ်း', 'IELTS Academic Reading & Writing Strategy Check', 'IELTS Academic 읽기·쓰기 전략 점검'),
     difficulty: 'Intermediate',
     durationMinutes: 6,
     passingPercentage: 70,
@@ -198,7 +198,7 @@ export const DEMO_QUIZZES = [
   {
     id: 'quiz-ged-101-algebra',
     ...getCourseInfo('enrolled-ged-101'),
-    title: L('GED သင်္ချာ - မျဉ်းဖြောင့်ညီမျှခြင်းနှင့် slope', 'GED Mathematical Reasoning — Linear Equations & Slope', 'GED 수학: 일차방정식과 기울기'),
+    title: L('GED သင်္ချာ - မျဉ်းဖြောင့်ညီမျှခြင်းနဲ့ slope', 'GED Mathematical Reasoning — Linear Equations & Slope', 'GED 수학: 일차방정식과 기울기'),
     difficulty: 'Beginner',
     durationMinutes: 8,
     passingPercentage: 75,

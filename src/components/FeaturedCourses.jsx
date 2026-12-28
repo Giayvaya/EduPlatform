@@ -7,7 +7,7 @@ import { ArrowRightIcon } from './Icons'
 import './FeaturedCourses.css'
 
 const TEXT = {
-  eyebrow: L('အကြံပြု သင်ခန်းစာများ', 'Featured Curriculum', '추천 과정'),
+  eyebrow: L('အကြံပြု သင်ရိုးများ', 'Featured Curriculum', '추천 과정'),
   title: L('အကြံပြု သင်တန်းများ', 'Featured Courses', '추천 강좌'),
   subtitle: L(
     'ဘာသာရပ်တစ်ခုစီအတွက် စလေ့လာဖို့ ကောင်းတဲ့ သင်တန်းတွေပါ။ ကျန်တာတွေကို သင်တန်းစာရင်းမှာ ကြည့်နိုင်ပါတယ်။',

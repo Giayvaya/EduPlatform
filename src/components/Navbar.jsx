@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ACCOUNTS, homeOf, useSession } from '../lib/account'
 import { L, LANGUAGES, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
-import { CloseIcon, MenuIcon } from './Icons'
+import { CloseIcon, MenuIcon, UserIcon } from './Icons'
 import Logo from './Logo'
 import './Navbar.css'
 
@@ -24,7 +24,6 @@ const TEXT = {
   signIn: L('အကောင့်ဝင်ရန်', 'Sign In', '로그인'),
   register: L('အကောင့်ဖွင့်ရန်', 'Register', '회원가입'),
   account: L('အကောင့်', 'Account', '계정'),
-  browse: L('သင်တန်းများ ကြည့်ရန်', 'Browse Courses', '강좌 보기'),
 }
 
 function LanguageSelect() {
@@ -85,9 +84,26 @@ export default function Navbar({ route, onNavigate }) {
     : LINKS
   const isCurrent = (link) =>
     link.page ? link.page === route.page && !link.section : hash.startsWith(link.href)
-  // Visitors who can register see that button. Everyone else sees the courses.
-  const main = ACCOUNTS && !user && (registering || closed || !ready) ? { href: '#/register', label: TEXT.register } : { ...LINKS[1], label: TEXT.browse }
-  const signIn = t(ACCOUNTS && user ? TEXT.account : TEXT.signIn)
+  // A signed-in person has only the account, in blue. A visitor signs in, or registers where that is possible.
+  const canRegister = ACCOUNTS && !user && (registering || closed || !ready)
+  const renderActions = (quiet) => (
+    <>
+      <a
+        href="#/login"
+        className={`btn ${canRegister ? quiet : 'btn-blue'}`}
+        aria-current={route.name === 'login' ? 'page' : undefined}
+        onClick={closeMenus}
+      >
+        {ACCOUNTS && user && <UserIcon />}
+        {t(ACCOUNTS && user ? TEXT.account : TEXT.signIn)}
+      </a>
+      {canRegister && (
+        <a href="#/register" className="btn btn-primary" onClick={closeMenus}>
+          {t(TEXT.register)}
+        </a>
+      )}
+    </>
+  )
 
   const renderLink = (link, className) => (
     <li key={link.href}>
@@ -122,16 +138,7 @@ export default function Navbar({ route, onNavigate }) {
 
         <div className="navbar__actions">
           <LanguageSelect />
-          <a href="#/login" className="btn btn-ghost" onClick={closeMenus}>
-            {signIn}
-          </a>
-          <a
-            href={main.href}
-            className={`btn btn-primary ${main.page ? 'navbar__browse' : ''}`}
-            onClick={(event) => follow(event, main)}
-          >
-            {t(main.label)}
-          </a>
+          {renderActions('btn-ghost')}
         </div>
 
         <button
@@ -154,18 +161,7 @@ export default function Navbar({ route, onNavigate }) {
               {links.map((link) => renderLink(link, 'navbar__mobile-link'))}
             </ul>
             <LanguageSelect />
-            <div className="navbar__mobile-actions">
-              <a href="#/login" className="btn btn-secondary" onClick={closeMenus}>
-                {signIn}
-              </a>
-              <a
-                href={main.href}
-                className="btn btn-primary"
-                onClick={(event) => follow(event, main)}
-              >
-                {t(main.label)}
-              </a>
-            </div>
+            <div className="navbar__mobile-actions">{renderActions('btn-secondary')}</div>
           </div>
         </div>
       )}

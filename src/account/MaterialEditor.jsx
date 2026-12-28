@@ -9,7 +9,7 @@ const LABELS = {
   keyPoints: L('အရေးကြီးအချက်များ (၃–၇ ခု)', 'Key points (3–7)', '핵심 내용 (3~7개)'),
   point: L('အချက်', 'Point', '내용'),
   detail: L('ရှင်းလင်းချက်', 'Detail', '설명'),
-  mistakes: L('မှားတတ်သောအချက်များ', 'Common mistakes', '자주 하는 실수'),
+  mistakes: L('မှားတတ်တဲ့အချက်များ', 'Common mistakes', '자주 하는 실수'),
   wrong: L('အမှား', 'Mistake', '실수'),
   right: L('အမှန်', 'Correction', '바른 내용'),
   terms: L('ဝေါဟာရများ', 'Terms', '용어'),
@@ -33,7 +33,7 @@ const LABELS = {
   examQuestions: L('မေးခွန်းများ (၅–၅၀ ခု)', 'Questions (5–50)', '문제 (5~50개)'),
   options: L('ရွေးစရာ ၄ ခု', 'Four options', '보기 4개'),
   answer: L('အဖြေ', 'Answer', '정답'),
-  evidence: L('သင်ခန်းစာစာသားမှ အထောက်အထား', 'Proof from the transcript', '강의 내용 속 근거'),
+  evidence: L('သင်ခန်းစာစာသားထဲက အထောက်အထား', 'Proof from the transcript', '강의 내용 속 근거'),
   reviewNotes: L('စစ်ဆေးသူအတွက် မှတ်ချက် (ကျောင်းသား မမြင်ရပါ)', 'Reviewer notes (students do not see these)', '검토 메모 (학생에게 안 보임)'),
 }
 

@@ -12,7 +12,7 @@ export const SHARED = {
   courses: L('သင်တန်းများ', 'Courses', '강좌'),
   lessons: L('သင်ခန်းစာ {count} ခု', '{count} {count|lesson|lessons}', '강의 {count}개'),
   free: L('အခမဲ့', 'Free', '맛보기'),
-  taster: L('နမူနာ ကြည့်ရန်', 'Free lesson', '맛보기'),
+  taster: L('အခမဲ့ ကြည့်ရန်', 'Free lesson', '맛보기'),
   daysLeft: L('{count} ရက် ကျန်ပါသေးတယ်', '{count} {count|day|days} left', '{count}일 남음'),
   noEnd: L('ရက်ကန့်သတ်ချက် မရှိပါ', 'No end date', '기간 제한 없음'),
   ended: L('ကြည့်လို့ရတဲ့ရက် ကုန်သွားပါပြီ', 'Your access has ended', '수강 기간이 끝났습니다'),

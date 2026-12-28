@@ -10,7 +10,7 @@ import Icon from '../study/Icons'
 import './catalogue.css'
 
 const TEXT = {
-  taster: L('နမူနာသင်ခန်းစာ', 'Free lesson', '맛보기 강의'),
+  taster: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '맛보기 강의'),
   tasterNote: L('အကောင့်မလိုဘဲ အခုပဲ ကြည့်လို့ရပါတယ်။', 'Watch it now, without an account.', '가입하지 않아도 바로 볼 수 있습니다.'),
   openTaster: L('ဉာဏ်စမ်းပါ လုပ်ကြည့်ရန်', 'Watch it with its quiz', '퀴즈까지 풀어 보기'),
   curriculum: L('သင်ရိုးအစီအစဉ်', 'Curriculum', '커리큘럼'),

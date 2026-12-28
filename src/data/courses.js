@@ -68,7 +68,7 @@ export const COURSES = [
     ),
     units: [
       {
-        title: L('အက္ခရာနှင့် အသံထွက်', 'Letters and sounds', '글자와 발음'),
+        title: L('အက္ခရာနဲ့ အသံထွက်', 'Letters and sounds', '글자와 발음'),
         lessons: [
           lesson(L('ဟန်ဂူးလ် စာလုံးတည်ဆောက်ပုံ', 'How Hangul syllables are built', '한글 글자가 만들어지는 방법'), true),
           lesson(L('သရများ', 'Vowels', '모음')),
@@ -81,7 +81,7 @@ export const COURSES = [
         lessons: [
           lesson(L('ကိုယ့်ကိုယ်ကို မိတ်ဆက်ခြင်း', 'Introducing yourself', '자기소개')),
           lesson(L('은/는၊ 이/가၊ 을/를', '은/는, 이/가, 을/를', '은/는, 이/가, 을/를')),
-          lesson(L('ဂဏန်းနှင့် အချိန်', 'Numbers and time', '숫자와 시간')),
+          lesson(L('ဂဏန်းနဲ့ အချိန်', 'Numbers and time', '숫자와 시간')),
           lesson(L('ဈေးဝယ်ခြင်း', 'Shopping', '물건 사기')),
         ],
       },
@@ -121,7 +121,7 @@ export const COURSES = [
       {
         title: L('ဖတ်ခြင်း', 'Reading', '읽기'),
         lessons: [
-          lesson(L('ကြော်ငြာနှင့် အသိပေးစာ', 'Notices and signs', '안내문과 광고')),
+          lesson(L('ကြော်ငြာနဲ့ အသိပေးစာ', 'Notices and signs', '안내문과 광고')),
           lesson(L('စာပိုဒ်တိုများ', 'Short passages', '짧은 글')),
         ],
       },
@@ -214,15 +214,15 @@ export const COURSES = [
       'GED Ready 145점을 목표로 하는 사람',
     ),
     notFor: L(
-      'GED အခြားဘာသာရပ်များကို ရှာနေသူများ',
+      'GED ရဲ့ တခြားဘာသာရပ်တွေကို ရှာနေသူများ',
       'People looking for the other GED subjects',
       'GED 다른 과목을 찾는 사람',
     ),
     units: [
       {
-        title: L('အခြေခံမှ GED Ready အထိ', 'From basics to GED Ready', '기초부터 GED Ready까지'),
+        title: L('အခြေခံကနေ GED Ready အထိ', 'From basics to GED Ready', '기초부터 GED Ready까지'),
         lessons: [
-          lesson(L('အချိုးနှင့် ရာခိုင်နှုန်း', 'Ratios and percentages', '비율과 퍼센트'), true),
+          lesson(L('အချိုးနဲ့ ရာခိုင်နှုန်း', 'Ratios and percentages', '비율과 퍼센트'), true),
           lesson(L('ညီမျှခြင်းများ', 'Equations', '방정식')),
           lesson(L('ဂရပ်ဖ် ဖတ်ခြင်း', 'Reading graphs', '그래프 읽기')),
           lesson(L('GED Ready မဖြေခင် စစ်ဆေးရန်', 'Checklist before GED Ready', 'GED Ready 응시 전 점검')),
@@ -260,7 +260,7 @@ export const COURSES = [
       {
         title: L('အဓိက ခေါင်းစဉ်များ', 'Main topics', '주요 단원'),
         lessons: [
-          lesson(L('Core နှင့် Extended ကွာခြားချက်', 'Core and Extended compared', 'Core와 Extended 비교'), true),
+          lesson(L('Core နဲ့ Extended ကွာခြားချက်', 'Core and Extended compared', 'Core와 Extended 비교'), true),
           lesson(L('အက္ခရာသင်္ချာ', 'Algebra', '대수')),
           lesson(L('တြီဂိုနိုမေတြီ', 'Trigonometry', '삼각비')),
           lesson(L('ဗက်တာများ', 'Vectors', '벡터')),

@@ -10,7 +10,7 @@ const MOVES = {
 export const KINDS = ['summary', 'handout', 'workbook', 'quiz']
 export const TERMS_VERSION = '2026-12-draft'
 // Raise it when the text on the register page (src/account/RegisterPage.jsx) changes.
-export const PRIVACY_VERSION = '2026-12-draft'
+export const PRIVACY_VERSION = '2026-12-draft-2'
 
 export const canMove = (from, to) => MOVES[from]?.includes(to) ?? false
 

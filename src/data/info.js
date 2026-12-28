@@ -105,7 +105,7 @@ export const REFUND_RULES = [
 
 export const FAQS = [
   {
-    q: L('ယခု စာရင်းသွင်းလို့ ရပြီလား။', 'Can I enrol now?', '지금 수강 신청할 수 있나요?'),
+    q: L('အခု စာရင်းသွင်းလို့ ရပြီလား။', 'Can I enrol now?', '지금 수강 신청할 수 있나요?'),
     a: L('မရသေးပါဘူး။ ဒါက စမ်းသပ်ဝဘ်ဆိုက် ဖြစ်လို့ ကျောင်းသားလက်ခံတာ၊ ငွေလက်ခံတာ မလုပ်သေးပါဘူး။', 'Not yet. This is a preview site. We are not recruiting students or taking payments.', '아직 안 됩니다. 이 사이트는 시안이며 학생 모집과 결제를 하지 않습니다.'),
   },
   {
@@ -117,7 +117,7 @@ export const FAQS = [
     a: L('အရည်အသွေးနိမ့် ဗီဒီယိုနဲ့ အသံသီးသန့် ရွေးလို့ရအောင် စီစဉ်ထားပါတယ်။ မြန်မာနိုင်ငံမှာ စမ်းသပ်ပြီးမှ အတည်ပြုပါမယ်။', 'Low-quality video and audio-only options are planned. We will confirm them after testing in Myanmar.', '저화질 영상과 음성 전용 옵션을 계획하고 있으며, 미얀마에서 시험한 뒤 확정합니다.'),
   },
   {
-    q: L('စာမေးပွဲအောင်ရန် အာမခံပါသလား။', 'Do you guarantee a pass?', '합격을 보장하나요?'),
+    q: L('စာမေးပွဲအောင်မယ်လို့ အာမခံပါသလား။', 'Do you guarantee a pass?', '합격을 보장하나요?'),
     a: L('အာမမခံပါဘူး။ ရလဒ်က ကိုယ့်လေ့လာမှုနဲ့ စာမေးပွဲအခြေအနေပေါ် မူတည်ပါတယ်။', 'No. Results depend on your study and on the exam.', '보장하지 않습니다. 결과는 공부와 시험에 따라 달라집니다.'),
   },
 ]
@@ -132,7 +132,7 @@ export const LEVEL_TEST = [
   },
   {
     q: L('안녕하세요 ကို ဘယ်အချိန်မှာ သုံးပါသလဲ။', 'When do you say 안녕하세요?', '안녕하세요는 언제 쓰나요?'),
-    options: [L('နှုတ်ဆက်သောအခါ', 'When greeting someone', '인사할 때'), L('တောင်းပန်သောအခါ', 'When apologising', '사과할 때'), L('ဈေးမေးသောအခါ', 'When asking a price', '가격을 물을 때'), L('ငြင်းသောအခါ', 'When refusing', '거절할 때')],
+    options: [L('နှုတ်ဆက်တဲ့အခါ', 'When greeting someone', '인사할 때'), L('တောင်းပန်တဲ့အခါ', 'When apologising', '사과할 때'), L('ဈေးမေးတဲ့အခါ', 'When asking a price', '가격을 물을 때'), L('ငြင်းတဲ့အခါ', 'When refusing', '거절할 때')],
     answer: 0,
   },
   { q: L('저는 학생___. ကွက်လပ်ဖြည့်ပါ။', 'Complete: 저는 학생___.', '빈칸: 저는 학생___.'), options: ['예요', '이에요', '를', '에서'], answer: 1 },

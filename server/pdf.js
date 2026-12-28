@@ -13,10 +13,10 @@ const CHROME_PLACES = [
 
 const LABEL = {
   my: {
-    goals: 'သင်ယူရမည့်အချက်များ', core: 'အဓိက မှတ်ရန်', points: 'အရေးကြီးအချက်များ', mistakes: 'မှားတတ်သောအချက်များ',
+    goals: 'သင်ယူရမယ့်အချက်များ', core: 'အဓိက မှတ်ရန်', points: 'အရေးကြီးအချက်များ', mistakes: 'မှားတတ်တဲ့အချက်များ',
     terms: 'ဝေါဟာရများ', example: 'ဥပမာ', solution: 'ဖြေရှင်းပုံ', exercises: 'လေ့ကျင့်ခန်း', answers: 'အဖြေများ',
     summary: 'အနှစ်ချုပ်', handout: 'သင်ခန်းစာ စာရွက်', workbook: 'လေ့ကျင့်ခန်းစာအုပ်', quiz: 'ဉာဏ်စမ်း',
-    book: 'ဖတ်စာအုပ်', exam: 'သင်တန်းအဆုံး စာမေးပွဲ', contents: 'မာတိကာ', minutes: 'မိနစ်', pass: 'အောင်မှတ်',
+    book: 'သင်တန်းစာအုပ်', exam: 'သင်တန်းအဆုံး စာမေးပွဲ', contents: 'မာတိကာ', minutes: 'မိနစ်', pass: 'အောင်မှတ်',
   },
   en: {
     goals: 'Goals', core: 'Remember this', points: 'Key points', mistakes: 'Common mistakes', terms: 'Terms',

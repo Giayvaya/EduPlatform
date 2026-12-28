@@ -25,7 +25,7 @@ const TEXT = {
   parts: L('လေ့လာစရာများ', 'Study materials', '학습 자료'),
   summary: L('အနှစ်ချုပ်', 'Summary', '핵심 요약'),
   core: L('အဓိက မှတ်ရန်', 'Remember this', '이것만 기억하세요'),
-  mistakes: L('မှားတတ်သောအချက်များ', 'Common mistakes', '자주 하는 실수'),
+  mistakes: L('မှားတတ်တဲ့အချက်များ', 'Common mistakes', '자주 하는 실수'),
   terms: L('ဝေါဟာရများ', 'Terms', '용어'),
   files: L('ဒေါင်းလုဒ်', 'Downloads', '내려받기'),
   book: L('သင်တန်းစာအုပ် PDF', 'Course textbook PDF', '강좌 교재 PDF'),

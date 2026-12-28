@@ -115,7 +115,7 @@ test('the example student buys every course with every method, and studies as on
   assert.equal((await answer(`/courses/${COURSE}/questions`)).questions.length, 0)
 
   // Accounts of real people stay closed, and signing out forgets everything.
-  await refused('/login', { phone: '1', password: 'x' }, 'not_open')
+  await refused('/login', { phone: '1', password: 'x' }, 'trial_only')
   await refused('/manage', undefined, 'not_open')
   await answer('/logout', {})
   assert.equal((await answer('/me')).user, null)

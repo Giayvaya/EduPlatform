@@ -25,7 +25,7 @@ const TEXT = {
   ),
   tasterNow: L('အခမဲ့ သင်ခန်းစာကိုတော့ ကြည့်နိုင်ပါတယ်။', 'You can watch the free lesson now.', '맛보기 강의는 지금 볼 수 있습니다.'),
   again: L('ပြန်ဝယ်ရန်', 'Buy again', '다시 구매하기'),
-  taster: L('နမူနာသင်ခန်းစာ ကြည့်ရန်', 'Watch the free lesson', '맛보기 강의 보기'),
+  taster: L('အခမဲ့သင်ခန်းစာ ကြည့်ရန်', 'Watch the free lesson', '맛보기 강의 보기'),
   owned: L('လေ့လာနေပါတယ်', 'Your course', '수강 중'),
   resume: L('ဆက်ကြည့်ရန်', 'Continue', '이어서 듣기'),
   start: L('သင်ခန်းစာ ကြည့်ရန်', 'Watch the lessons', '강의 듣기'),

@@ -720,6 +720,29 @@
     margin-top: 16px;
   }
 
+  .demo-student dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin: 14px 0;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--white);
+  }
+
+  .demo-student dl div {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+  }
+
+  .demo-student dd {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
   /* Used by the course pages and the signed-in pages. */
   .error-note {
     padding: 12px 16px;
