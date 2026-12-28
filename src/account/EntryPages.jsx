@@ -3,10 +3,11 @@ import { EXAMS } from '../data/courses'
 import { SearchIcon } from '../components/Icons'
 import { BookOpenIcon, QuestionIcon, ReceiptIcon } from '../components/dashboard/DashboardIcons'
 import { TRIAL, call, enterTrial, goOn, homeOf, refreshSession, signOut, useApi, useSession } from '../lib/account'
+import Fill from '../components/Fill'
 import { L, fill, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
 import DemoStudent from './DemoStudent'
-import { Action, ErrorNote, Field, Form, Loaded, PasswordInput } from './Form'
+import { Action, EmailInput, ErrorNote, Field, Form, Loaded, NewPassword, PasswordInput } from './Form'
 import Icon from '../study/Icons'
 import { NAMED, ROLES } from './words'
 
@@ -15,11 +16,18 @@ const TEXT = {
   register: L('အကောင့်သစ် ဖွင့်ရန်', 'Create account', '회원가입'),
   either: L('အကောင့်ဝင်မလား၊ အသစ်ဖွင့်မလား', 'Sign in or register', '로그인 또는 회원가입'),
   phone: L('ဖုန်းနံပါတ်', 'Phone number', '전화번호'),
-  loginId: L('ID (ဖုန်းနံပါတ်)', 'ID (phone number)', '아이디 (전화번호)'),
+  email: L('အီးမေးလ်', 'Email', '이메일'),
+  emailOrId: L('အီးမေးလ် (ဒါမှမဟုတ် ယာယီ ID)', 'Email (or the temporary ID)', '이메일 (또는 임시 아이디)'),
+  remember: L('ဒီစက်မှာ အကောင့်ဝင်ထားရန်', 'Keep me signed in', '로그인 상태 유지'),
+  forgotLink: L('စကားဝှက် မေ့နေလား။', 'Forgot your password?', '비밀번호를 잊으셨나요?'),
+  details: L('အကောင့် အချက်အလက်', 'Your details', '내 정보'),
+  birth: L('မွေးသက္ကရာဇ်', 'Date of birth', '생년월일'),
+  phoneOptional: L('ဖုန်းနံပါတ် (မထည့်လည်း ရပါတယ်)', 'Phone number (optional)', '전화번호 (선택)'),
+  saved: L('သိမ်းပြီးပါပြီ။', 'Saved.', '저장되었습니다.'),
+  joinEmail: L('အကောင့်ဝင်တဲ့အခါ {email} ကို သုံးပါ။', 'You will sign in with {email}.', '로그인 이메일: {email}'),
   password: L('စကားဝှက်', 'Password', '비밀번호'),
   newPassword: L('စကားဝှက်အသစ်', 'New password', '새 비밀번호'),
   current: L('လက်ရှိ စကားဝှက်', 'Current password', '현재 비밀번호'),
-  rule: L('အနည်းဆုံး စာလုံး ၁၀ လုံး ထည့်ပါ။ မမေ့နိုင်တဲ့ စာစုလေးတစ်ခု သုံးရင် ကောင်းပါတယ်။', 'At least 10 characters. A short phrase you’ll remember works well.', '10자 이상 입력하세요. 기억하기 쉬운 문장을 추천합니다.'),
   forgot: L('စကားဝှက် မေ့သွားရင် ဝန်ထမ်းဆီက လင့်ခ်အသစ် တောင်းပါ။', 'Forgot your password? Ask our staff for a new link.', '비밀번호를 잊으셨다면 직원에게 새 링크를 요청하세요.'),
   mine: L('ကိုယ့်အကောင့်', 'My account', '내 계정'),
   links: L('အကောင့် မီနူး', 'Account links', '계정 메뉴'),
@@ -66,7 +74,7 @@ const TEXT = {
 const TERMS = [
   L('ဒီသင်ခန်းစာတွေကို ကိုယ်တိုင် ပြုလုပ်ထားတာဖြစ်ပြီး တခြားသူရဲ့ စာအုပ်၊ ဗီဒီယိုတွေကို ခွင့်ပြုချက်မရှိဘဲ မသုံးထားပါဘူး။', 'The lessons are my own work and do not use other people’s books or videos without permission.', '강의는 직접 만든 것이며, 다른 사람의 책이나 영상을 허락 없이 쓰지 않습니다.'),
   L('MiriStudy က သင်ခန်းစာတွေကို ထုတ်ဝေပြီး သင်ခန်းစာ စာရွက်၊ လေ့ကျင့်ခန်းစာအုပ်၊ ဉာဏ်စမ်းနဲ့ အနှစ်ချုပ်တွေ ပြုလုပ်နိုင်ပါတယ်။', 'MiriStudy may publish the lessons and make handouts, workbooks, quizzes and summaries from them.', 'MiriStudy는 강의를 공개하고 이를 바탕으로 자료, 교재, 퀴즈, 요약을 만들 수 있습니다.'),
-  L('မူကြမ်းရေးဖို့ AI ကို သုံးပြီး ဝန်ထမ်းက ပြန်စစ်ပါတယ်။ ကိုယ့်နာမည်နဲ့ ဖုန်းနံပါတ်ကို AI ဆီ မပို့ပါဘူး။', 'AI is used to write drafts, and staff check them. My name and phone number are not sent to the AI.', '초안 작성에 AI를 쓰고 직원이 검토합니다. 이름과 전화번호는 AI에 보내지 않습니다.'),
+  L('မူကြမ်းရေးဖို့ AI ကို သုံးပြီး ဝန်ထမ်းက ပြန်စစ်ပါတယ်။ ကိုယ့်နာမည်၊ အီးမေးလ်နဲ့ ဖုန်းနံပါတ်ကို AI ဆီ မပို့ပါဘူး။', 'AI is used to write drafts, and staff check them. My name, email address and phone number are not sent to the AI.', '초안 작성에 AI를 쓰고 직원이 검토합니다. 이름, 이메일, 전화번호는 AI에 보내지 않습니다.'),
 ]
 
 /** Moves between the two pages. Hidden while nobody can register. */
@@ -94,11 +102,57 @@ const STUDENT_LINKS = [
   { href: '#/help', icon: QuestionIcon, name: TEXT.help, note: TEXT.helpNote },
 ]
 
+/** What the account holds. The email address is the account itself, so it is only shown. */
+function Details({ user }) {
+  const { t, day } = useLang()
+  const account = useApi('/account', user.id)
+  const [saved, setSaved] = useState(false)
+  return (
+    <>
+      <h2>{t(TEXT.details)}</h2>
+      <Loaded from={account}>
+        {({ email, name, phone, birthDate }) => (
+          <Form
+            submit={TEXT.save}
+            onSend={async (values) => {
+              setSaved(false)
+              await call('/account', values)
+              await refreshSession()
+              setSaved(true)
+            }}
+          >
+            <dl className="account-facts">
+              <div>
+                <dt>{t(TEXT.email)}</dt>
+                <dd className="address">{email}</dd>
+              </div>
+              {birthDate && (
+                <div>
+                  <dt>{t(TEXT.birth)}</dt>
+                  <dd>{day(birthDate)}</dd>
+                </div>
+              )}
+            </dl>
+            <Field label={TEXT.name}>
+              <input name="name" autoComplete="name" required maxLength={80} defaultValue={name} />
+            </Field>
+            <Field label={TEXT.phoneOptional}>
+              <input name="phone" type="tel" autoComplete="tel" placeholder="09…" maxLength={40} defaultValue={phone} />
+            </Field>
+            {saved && <p role="status">{t(TEXT.saved)}</p>}
+          </Form>
+        )}
+      </Loaded>
+    </>
+  )
+}
+
 /** The account page: what a signed-in person sees in place of the two forms. */
 export function SignedIn({ user }) {
   const { t } = useLang()
   const { closed } = useSession()
-  const [changed, setChanged] = useState(false)
+  // When it was changed. A new value also empties the form.
+  const [changed, setChanged] = useState(0)
   return (
     <div className="wrap page account">
       <h1>{t(TEXT.mine)}</h1>
@@ -133,25 +187,24 @@ export function SignedIn({ user }) {
           </a>
         </div>
       )}
+      <Details user={user} />
       {!closed && (
         <>
           <h2>{t(TEXT.change)}</h2>
-          {changed && <p role="status">{t(TEXT.changed)}</p>}
+          {changed > 0 && <p role="status">{t(TEXT.changed)}</p>}
           <Form
+            key={changed}
             submit={TEXT.save}
-            onSend={async (values, form) => {
-              setChanged(false)
+            onSend={async (values) => {
+              setChanged(0)
               await call('/password', values)
-              form.reset()
-              setChanged(true)
+              setChanged(Date.now())
             }}
           >
             <Field label={TEXT.current}>
               <PasswordInput name="current" autoComplete="current-password" />
             </Field>
-            <Field label={TEXT.newPassword} hint={TEXT.rule}>
-              <PasswordInput name="next" autoComplete="new-password" />
-            </Field>
+            <NewPassword label={TEXT.newPassword} name="next" email="" />
           </Form>
         </>
       )}
@@ -161,7 +214,8 @@ export function SignedIn({ user }) {
 
 export function LoginPage({ route }) {
   const { t } = useLang()
-  const { ready, user, payments } = useSession()
+  const { ready, user, payments, mail, closed } = useSession()
+  const next = route.query.get('next')
   if (!ready) return <div className="wrap page" />
   if (user) return <SignedIn user={user} />
   const trial = payments === 'test'
@@ -173,23 +227,34 @@ export function LoginPage({ route }) {
       <Form
         submit={TEXT.login}
         onSend={async (values) => {
-          if (trial && values.phone.trim() === TRIAL.id && values.password === TRIAL.password) {
+          if (trial && values.email.trim() === TRIAL.id && values.password === TRIAL.password) {
             await enterTrial()
             return goOn(route, 'student')
           }
-          const { user: found, signedOut } = await call('/login', values)
+          const { user: found, signedOut } = await call('/login', { ...values, remember: values.remember === 'on' })
           await refreshSession({ signedOut })
           goOn(route, found.role)
         }}
       >
-        <Field label={TEXT.loginId}>
-          <input name="phone" type="tel" autoComplete="username" placeholder="09…" required maxLength={40} />
+        <Field label={trial ? TEXT.emailOrId : TEXT.email}>
+          <EmailInput type={trial ? 'text' : 'email'} />
         </Field>
         <Field label={TEXT.password}>
           <PasswordInput name="password" autoComplete="current-password" />
         </Field>
+        <div className="entry-row">
+          <label className="check">
+            <input type="checkbox" name="remember" defaultChecked />
+            {t(TEXT.remember)}
+          </label>
+          {(mail || closed) && (
+            <a className="text-link" href={`#/forgot${next ? `?next=${encodeURIComponent(next)}` : ''}`}>
+              {t(TEXT.forgotLink)}
+            </a>
+          )}
+        </div>
       </Form>
-      <p className="small">{t(TEXT.forgot)}</p>
+      {!mail && !closed && <p className="small">{t(TEXT.forgot)}</p>}
     </div>
   )
 }
@@ -201,12 +266,14 @@ export function JoinPage({ route }) {
     <div className="wrap page account">
       <h1>{t(invite.data?.purpose === 'reset' ? TEXT.reset : TEXT.join)}</h1>
       <Loaded from={invite}>
-        {({ purpose, role, name }) => {
+        {({ purpose, role, name, email }) => {
           const teacher = purpose === 'join' && role === 'instructor'
           return (
             <>
               <p className="lead">
                 {name} ({t(ROLES[role])})
+                <br />
+                <Fill text={t(TEXT.joinEmail)} values={{ email: <strong className="address">{email}</strong> }} />
               </p>
               <Form
                 submit={TEXT.save}
@@ -219,9 +286,7 @@ export function JoinPage({ route }) {
                   window.location.hash = homeOf(reply.role)
                 }}
               >
-                <Field label={TEXT.newPassword} hint={TEXT.rule}>
-                  <PasswordInput name="password" autoComplete="new-password" />
-                </Field>
+                <NewPassword label={TEXT.newPassword} name="password" email={email} />
                 {teacher && (
                   <fieldset className="terms">
                     <legend>{t(TEXT.terms)}</legend>
@@ -260,6 +325,9 @@ export function ApplicationForm({ onDone }) {
     >
       <Field label={TEXT.name}>
         <input name="name" required maxLength={80} autoComplete="off" />
+      </Field>
+      <Field label={TEXT.email}>
+        <EmailInput autoComplete="off" />
       </Field>
       <Field label={TEXT.phone}>
         <input name="phone" type="tel" required maxLength={40} autoComplete="off" />

@@ -1,7 +1,7 @@
 import { hashPassword, newToken } from './passwords.js'
 
-/** Not a number that anyone can have. */
-export const SAMPLE_STUDENT = '+95000000001'
+/** Not an address that anyone can have. */
+export const SAMPLE_STUDENT = 'sample.student@miristudy.invalid'
 
 // The three courses this student has; the other samples can be bought. Lessons finished, where the next one stopped, wrong answers in the quiz
 // and in each attempt at the test, and what the student wrote and was told.
@@ -27,8 +27,8 @@ const answersWith = (wrong, questions) => questions.map(({ answer }, at) => (at 
  */
 export async function makeSampleStudent(tx) {
   const [{ id }] = await tx.query(
-    `INSERT INTO users (phone, display_name, role, password_hash) VALUES ($1, 'Kyle', 'student', $2)
-     ON CONFLICT (phone) DO UPDATE SET active = true RETURNING id`,
+    `INSERT INTO users (email, display_name, role, password_hash) VALUES ($1, 'Kyle', 'student', $2)
+     ON CONFLICT (email) DO UPDATE SET active = true RETURNING id`,
     [SAMPLE_STUDENT, await hashPassword(newToken())],
   )
   const courses = await tx.query(

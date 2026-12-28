@@ -19,7 +19,7 @@ export function createQuestions({ db, audit, openLesson }) {
     )
     return rows.map((row) => ({
       id: row.id,
-      // A name, never a phone number.
+      // A name, never an email address or a phone number.
       name: row.name,
       text: row.body,
       at: row.created_at,

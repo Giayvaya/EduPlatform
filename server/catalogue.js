@@ -202,7 +202,7 @@ export function createCatalogue({ db, audit }) {
         `SELECT id, course_slug, submission_id, title, title_my, title_ko, position, is_free, live, minutes, video_embed, sample_video, ${REMOVABLE} AS removable
          FROM lessons ORDER BY position, published_at, id`,
       ),
-      db.query(`SELECT id, display_name AS name, phone FROM users WHERE role = 'instructor' AND active ORDER BY display_name`),
+      db.query(`SELECT id, display_name AS name, email FROM users WHERE role = 'instructor' AND active ORDER BY display_name`),
     ])
     return { teachers: teachers.map((row) => ({ ...row, photo: showTeacher(row).photo })), stages, courses, lessons, accounts }
   }

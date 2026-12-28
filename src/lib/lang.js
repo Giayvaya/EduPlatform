@@ -122,5 +122,7 @@ export function useLang() {
   }
   // Burmese text uses Burmese digits, so counts follow the same style.
   const n = (value) => (lang === 'my' ? burmeseDigits(value) : String(value))
-  return { lang, setLang, t, n, date: (value) => formatDate(value, lang), day: (value) => formatDay(value, lang) }
+  // A month's name in a list, such as "January" or "1월".
+  const month = (number) => (lang === 'my' ? BURMESE_MONTHS[number - 1] : new Intl.DateTimeFormat(lang === 'ko' ? 'ko-KR' : 'en-US', { month: 'long' }).format(new Date(2000, number - 1, 1)))
+  return { lang, setLang, t, n, month, date: (value) => formatDate(value, lang), day: (value) => formatDay(value, lang) }
 }

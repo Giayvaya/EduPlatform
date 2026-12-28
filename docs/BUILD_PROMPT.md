@@ -31,9 +31,10 @@ student answering the quiz, and automated tests prove it.
    Education Law has not been answered by a lawyer. Until it is, public sign-up, public teacher
    recruitment, payments and advertising stay off. Build the features, and keep them behind switches that
    are off by default.
-4. **Privacy.** Leaked school data has led to arrests in Myanmar. Collect the least that works: a phone
-   number, a display name and a role. Do not collect national ID numbers, addresses, birth dates, school
-   names or photos.
+4. **Privacy.** Leaked school data has led to arrests in Myanmar. Collect the least that works: an email
+   address, a display name, a birth date and a role. A phone number is optional. Do not collect national ID
+   numbers, postal addresses, school names or photos. The birth date is there because a student under 18
+   needs the agreement of a parent or guardian.
 5. **Honesty.** Never invent student numbers, ratings, pass rates, teacher names, prices, reviews or
    countdown offers. An empty state says plainly that it is empty.
 6. **The operator is not a developer.** Screens and error messages say what happened and what to do next.
@@ -67,21 +68,23 @@ someone asks for a record they may not see, answer "not found", so that its exis
 
 ## 5. Accounts and passwords
 
-1. Sign in with phone number and password. Normalise Myanmar numbers: `09…`, `959…` and `+959…` are the
-   same account.
+1. Sign in with email address and password. The email address is the account ID. Compare it without regard
+   to upper and lower case.
 2. **Never store a password.** Store a scrypt hash with a random salt for each user. No screen, log,
-   export or admin tool may reveal a password. If someone forgets it, staff issue a one-time reset link.
-3. Passwords are at least 10 characters. Do not demand symbols. Reject the phone number itself and a
+   export or admin tool may reveal a password. If someone forgets it, a 6-digit code goes to
+   their email address. Staff can also issue a one-time reset link.
+3. Passwords are at least 10 characters. Do not demand symbols. Reject the email name, the phone number and a
    short list of very common passwords.
 4. A session is a random 256-bit token in an `HttpOnly`, `SameSite=Lax` cookie, also `Secure` in
    production. The database stores only the SHA-256 of the token. Sessions last 30 days.
 5. Setting a new password, or disabling an account, ends all of its sessions.
-6. Students may register themselves with a name, phone number, password and agreement to the privacy
-   notice. Registering always creates a student, whatever role is sent. Their number is marked as not
-   checked until they use a link from staff. Instructors, staff and admins are created only from an invite
-   link. The link works once, expires after 7 days, and is stored as a hash.
-7. Record every sign-in attempt, successful or not. Store the phone number and the IP address of an
-   attempt only as keyed hashes. After 5 failures for one phone number, or 30 from one address, within
+6. Students may register themselves with an email address, password, name, birth date and agreement to the
+   terms of use and the privacy notice. The account is created only after they enter the 6-digit code from
+   the email. A code lasts 10 minutes and allows 5 tries. It is stored only as a keyed hash. Registering
+   always creates a student, whatever role is sent. Instructors, staff and admins are created only from an
+   invite link. The link works once, expires after 7 days, and is stored as a hash.
+7. Record every sign-in attempt, successful or not. Store the email address and the IP address of an
+   attempt only as keyed hashes. After 5 failures for one email address, or 30 from one address, within
    15 minutes, refuse further attempts.
 8. Failed sign-in gives the same message and takes about the same time whether or not the account exists.
 9. A request that changes data must come from the site's own origin.
@@ -114,7 +117,7 @@ Rules:
 
 `new → reviewing → approved | rejected`
 
-The form asks for name, phone number, exam, teaching experience and an optional link to a sample lesson.
+The form asks for name, email address, phone number, exam, teaching experience and an optional link to a sample lesson.
 Approving creates an instructor invite link that staff send by Telegram or Viber. The instructor sets a
 password and must accept the content terms: the recording is their own work, they give us the right to
 publish it and make materials from it, and they know that AI is used to draft those materials. Store which
@@ -153,7 +156,7 @@ is never changed in place. Publishing uses only the latest approved version.
 ## 8. AI drafting
 
 1. Input is the transcript or notes, the lesson title, the course and the target language. The model does
-   not receive video or audio, and it never receives the instructor's name or phone number.
+   not receive video or audio, and it never receives the instructor's name, email address or phone number.
 2. Generate each kind with its own request, so that one can be redone without paying for the others.
 3. Tell the model:
    - Use only what the lesson teaches. If something needed is missing, list it in `reviewNotes`. Do not

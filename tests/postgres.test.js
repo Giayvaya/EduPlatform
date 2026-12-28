@@ -25,8 +25,8 @@ test('the server goes on after the database closed its connections', async (t) =
 
 test('a transaction is undone when it fails, and tells the first error when the connection is lost', async (t) => {
   t.mock.method(console, 'error', () => {})
-  const add = (tx) => tx.query("INSERT INTO login_attempts (phone_key, address_key, succeeded) VALUES ('undo', 'x', false)")
+  const add = (tx) => tx.query("INSERT INTO login_attempts (login_key, address_key, succeeded) VALUES ('undo', 'x', false)")
   await assert.rejects(db.tx(async (tx) => { await add(tx); throw new Error('stop') }), /stop/)
   await assert.rejects(db.tx(async (tx) => { await add(tx); postgres.cut(); await tx.query('SELECT 1') }), /terminated|ECONNRESET/)
-  assert.deepEqual(await db.query("SELECT 1 FROM login_attempts WHERE phone_key = 'undo'"), [])
+  assert.deepEqual(await db.query("SELECT 1 FROM login_attempts WHERE login_key = 'undo'"), [])
 })

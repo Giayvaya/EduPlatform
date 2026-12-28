@@ -24,12 +24,12 @@ const ok = async (request) => {
 const newStudent = () => app.member(admin, 'student', { courseSlug: 'ged-math' })
 const page = (who) => ok(who.get(`/courses/${COURSE}`))
 const daysLeft = (endsAt) => Math.round((new Date(endsAt) - Date.now()) / 86400000)
-const endNow = (phone) =>
-  app.db.query("UPDATE enrollments SET ends_at = now() - interval '1 hour' WHERE course_slug = $1 AND user_id = (SELECT id FROM users WHERE phone = $2)", [COURSE, phone])
+const endNow = (email) =>
+  app.db.query("UPDATE enrollments SET ends_at = now() - interval '1 hour' WHERE course_slug = $1 AND user_id = (SELECT id FROM users WHERE email = $2)", [COURSE, email])
 /** The same person on one more device. */
 async function device(person) {
   const other = app.visitor()
-  const { signedOut } = await ok(other.post('/login', { phone: person.phone, password: person.password }))
+  const { signedOut } = await ok(other.post('/login', { email: person.email, password: person.password }))
   return Object.assign(other, { signedOut })
 }
 
@@ -47,7 +47,7 @@ test('buying opens every lesson at once, for the days of the course', async () =
   assert.deepEqual([courses[0].slug, courses[0].lessons, courses[0].done, courses[0].active], [COURSE, 3, 0, true])
   assert.deepEqual([purchases.length, purchases[0].status, purchases[0].method], [1, 'paid', 'test'])
   const all = (await ok(staff.get('/purchases'))).purchases
-  assert.equal(all.filter((item) => item.phone === student.phone).length, 1)
+  assert.equal(all.filter((item) => item.email === student.email).length, 1)
 })
 
 test('the way to pay is kept with the purchase, and an unknown one is refused', async () => {
@@ -71,7 +71,7 @@ test('after the last day the lessons close, and buying again starts a new period
   const student = await newStudent()
   await ok(student.post(`/courses/${COURSE}/buy`))
   await ok(student.post(`/lessons/${lessons[1]}/progress`, { done: true }))
-  await endNow(student.phone)
+  await endNow(student.email)
   for (const url of [`/lessons/${lessons[1]}`, `/lessons/${lessons[1]}/video`]) assert.equal((await student.get(url)).code, 'course_needed')
   assert.equal((await student.post(`/lessons/${lessons[1]}/progress`, { seconds: 5 })).code, 'course_needed')
   const closed = await page(student)
@@ -125,10 +125,10 @@ test('the place, the finished mark and the notes are kept', async () => {
   assert.deepEqual((await ok(other.get(`/lessons/${third}`))).progress, { seconds: 0, done: false })
 })
 
-test('the phone number is on paid lessons only, and visitors see no personal data', async () => {
+test('the email address is on paid lessons only, and visitors see no personal data', async () => {
   const student = await newStudent()
   await ok(student.post(`/courses/${COURSE}/buy`))
-  assert.equal((await ok(student.get(`/lessons/${lessons[1]}`))).mark, student.phone)
+  assert.equal((await ok(student.get(`/lessons/${lessons[1]}`))).mark, student.email)
   assert.equal((await ok(student.get(`/lessons/${lessons[0]}`))).mark, null)
   const seen = await ok(app.visitor().get(`/lessons/${lessons[0]}`))
   assert.deepEqual([seen.mark, seen.progress, seen.note], [null, null, ''])
@@ -139,7 +139,7 @@ test('a student uses two devices, and the third signs out the one not used for l
   const first = await newStudent()
   const second = await device(first)
   assert.equal(second.signedOut, 0)
-  await app.db.query("UPDATE sessions SET last_seen_at = now() - interval '1 day' WHERE user_id = (SELECT id FROM users WHERE phone = $1)", [first.phone])
+  await app.db.query("UPDATE sessions SET last_seen_at = now() - interval '1 day' WHERE user_id = (SELECT id FROM users WHERE email = $1)", [first.email])
   await ok(first.get('/learn')) // Used just now, so the second one is the older.
   const third = await device(first)
   assert.equal(third.signedOut, 1)
@@ -170,7 +170,7 @@ test('a paid lesson plays on one device at a time, and the newest one wins', asy
 
 test('staff give a course for its own days, other days or no limit, and can end it', async () => {
   const student = await newStudent()
-  const [{ id }] = await app.db.query('SELECT id FROM users WHERE phone = $1', [student.phone])
+  const [{ id }] = await app.db.query('SELECT id FROM users WHERE email = $1', [student.email])
   const give = (period) => staff.post(`/people/${id}/courses`, { courseSlug: COURSE, period })
   for (const [period, days] of [['', 120], ['30', 30], ['none', null]]) {
     await ok(give(period))

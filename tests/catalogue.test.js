@@ -69,7 +69,7 @@ test('a hidden teacher or course cannot be opened by its address, except by staf
   assert.equal((await visitor.get(`/lessons/${free}`)).status, 200)
   assert.equal((await visitor.get(`/lessons/${paid}`)).code, 'course_needed')
 
-  const [{ id }] = await app.db.query('SELECT id FROM users WHERE phone = $1', [student.phone])
+  const [{ id }] = await app.db.query('SELECT id FROM users WHERE email = $1', [student.email])
   await ok(staff.post(`/people/${id}/courses`, { courseSlug: slug }))
   assert.equal((await ok(student.get(`/courses/${slug}`))).owned, true)
 

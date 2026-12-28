@@ -5,7 +5,7 @@ import { request } from 'node:http'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
 import { Problem } from '../server/problem.js'
-import { SAMPLE, TRANSCRIPT, fakeDraft, makePhone, startTestApp } from './helpers.js'
+import { SAMPLE, TRANSCRIPT, fakeDraft, makeEmail, makePhone, startTestApp } from './helpers.js'
 
 let app, admin, staff, teacher, student, outsider
 let draft = fakeDraft
@@ -56,10 +56,10 @@ async function readyLesson({ upload = true } = {}) {
 
 test('from application to quiz: the whole path', async () => {
   // Recruitment
-  const phone = makePhone()
-  await ok(staff.post('/applications', { name: 'Applicant', phone, exam: 'korean', experience: 'Two years' }))
+  const email = makeEmail()
+  await ok(staff.post('/applications', { name: 'Applicant', email, phone: makePhone(), exam: 'korean', experience: 'Two years' }))
   const { applications } = await ok(staff.get('/applications'))
-  const application = applications.find((item) => item.phone === phone)
+  const application = applications.find((item) => item.email === email)
   const { invite } = await ok(staff.post(`/applications/${application.id}/review`, { status: 'approved' }))
   assert.equal((await staff.post(`/applications/${application.id}/review`, { status: 'rejected' })).code, 'already_done')
   const joined = await app.join(invite.token)

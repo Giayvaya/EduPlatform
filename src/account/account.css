@@ -21,7 +21,8 @@
   }
 
   .account-card p {
-    flex: 1;
+    /* A narrow phone puts the button below, so that the name is not broken in the middle of a word. */
+    flex: 1 1 150px;
     min-width: 0;
     margin: 0;
     color: var(--muted);
@@ -264,6 +265,175 @@
     background: var(--white);
     color: var(--ink);
     box-shadow: var(--resting);
+  }
+
+  .form[hidden] {
+    display: none;
+  }
+
+  .entry-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 16px 0 24px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .entry-steps li {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin: 0;
+    padding-top: 10px;
+    border-top: 3px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .entry-steps b {
+    display: grid;
+    flex: none;
+    place-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--tint);
+  }
+
+  .entry-steps [aria-current] {
+    border-color: var(--color-blue);
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .entry-steps [aria-current] b {
+    background: var(--color-blue);
+    color: var(--white);
+  }
+
+  .entry-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 20px;
+  }
+
+  .entry-more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 16px;
+  }
+
+  .entry-more .error-note {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .entry-back {
+    margin-top: 16px;
+  }
+
+  .address {
+    overflow-wrap: anywhere;
+  }
+
+  .demo-code {
+    margin: 0 0 16px;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    background: var(--color-gold-soft);
+    color: var(--ink);
+  }
+
+  .form .demo-code {
+    margin: 0;
+  }
+
+  .demo-code strong {
+    font-size: 1.25em;
+    letter-spacing: 0.12em;
+  }
+
+  .page .form .code-input {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.3em;
+    text-align: center;
+  }
+
+  .form__group {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+  }
+
+  .form__group > .form__field {
+    width: 100%;
+  }
+
+  .form__field .form__good {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    color: var(--color-teal-dark);
+    font-weight: 700;
+  }
+
+  .birth {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .birth legend {
+    margin-bottom: 4px;
+    padding: 0;
+  }
+
+  .form .birth select {
+    padding-inline: 10px 26px;
+    background-position: right 8px center;
+    text-overflow: ellipsis;
+  }
+
+  .agreement summary {
+    min-height: 44px;
+    color: var(--action);
+    font-weight: 700;
+  }
+
+  .agreement details {
+    padding-left: 34px;
+  }
+
+  .agreement + :is(.agreement, .check) {
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+
+  .account-facts {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .account-facts dt {
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+
+  .account-facts dd {
+    margin: 0;
+    color: var(--ink);
+    font-weight: 700;
   }
 
   .password {

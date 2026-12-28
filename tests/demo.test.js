@@ -115,10 +115,33 @@ test('the example student buys every course with every method, and studies as on
   assert.equal((await answer(`/courses/${COURSE}/questions`)).questions.length, 0)
 
   // Accounts of real people stay closed, and signing out forgets everything.
-  await refused('/login', { phone: '1', password: 'x' }, 'trial_only')
+  await refused('/login', { email: 'kyaw@example.com', password: 'x' }, 'trial_only')
   await refused('/manage', undefined, 'not_open')
   await answer('/logout', {})
   assert.equal((await answer('/me')).user, null)
   await answer('/sample-student', {})
   assert.equal((await answer('/learn')).courses.length, 0)
+})
+
+test('without a server, registering can be tried to the end, and the password is not kept', async () => {
+  await answer('/logout', {})
+  const form = { name: ' Su Su ', email: 'Su@Example.com', password: 'a quiet morning', phone: '09 123 456 789', birthDate: '2001-02-03', acceptTerms: true, acceptPrivacy: true }
+  await refused('/register', { ...form, name: '' }, 'field_missing')
+  await refused('/register', { ...form, password: 'short' }, 'password_short')
+  await refused('/register/confirm', { id: 'demo', code: '123456' }, 'code_expired')
+  const { demo } = await answer('/register', form)
+  await refused('/register/confirm', { id: 'demo', code: '000000' }, 'code_wrong')
+  assert.equal((await answer('/me')).user, null)
+  assert.equal((await answer('/register/confirm', { id: 'demo', code: demo })).user.name, 'Su Su')
+  assert.equal((await answer('/me')).user.name, 'Su Su')
+  assert.deepEqual(await answer('/account'), { email: 'su@example.com', name: 'Su Su', phone: '+959123456789', birthDate: '2001-02-03' })
+  await answer('/account', { name: 'Su', phone: '' })
+  assert.deepEqual([(await answer('/me')).user.name, (await answer('/account')).phone], ['Su', ''])
+
+  await answer('/logout', {})
+  await refused('/password/forgot', { email: 'su' }, 'email_wrong')
+  const asked = await answer('/password/forgot', { email: 'su@example.com' })
+  await refused('/password/reset', { id: asked.id, code: '1', password: 'a quiet morning' }, 'code_wrong')
+  assert.equal((await answer('/password/reset', { id: asked.id, code: asked.demo, password: 'a quiet morning' })).user.name, 'Kyle')
+  await answer('/logout', {})
 })

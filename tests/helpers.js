@@ -12,6 +12,7 @@ import { startPostgres } from './postgres.js'
 /** Made fresh for every run, so no usable password is written in this repository. */
 export const makePassword = () => `t-${randomBytes(12).toString('hex')}`
 export const makePhone = () => `+9500${randomInt(10 ** 7, 10 ** 8)}`
+export const makeEmail = () => `t${randomBytes(6).toString('hex')}@example.com`
 
 export const TRANSCRIPT = `ဟန်ဂူးလ် စာလုံးတစ်လုံးကို ဗျည်းနှင့် သရ ပေါင်းပြီး ရေးပါသည်။ ㅎ နှင့် ㅏ ကို ပေါင်းလျှင် 하 ဖြစ်သည်။
 အောက်ဗျည်း ㄴ ထည့်လျှင် 한 ဖြစ်သည်။ ㄱ နှင့် ㅏ ကို ပေါင်းလျှင် 가 ဖြစ်သည်။ ㄴ နှင့် ㅏ ကို ပေါင်းလျှင် 나 ဖြစ်သည်။
@@ -91,6 +92,8 @@ export async function startTestApp(overrides = {}) {
   const postgres = process.env.TEST_DRIVER === 'pg' ? await startPostgres() : null
   const db = await openDatabase({ url: postgres?.url })
   let address = '10.0.0.1'
+  // In place of a mail service: every letter that was sent, the newest last.
+  const mails = []
   const deps = {
     db,
     storage: openDiskStorage(folder),
@@ -98,6 +101,7 @@ export async function startTestApp(overrides = {}) {
     printPdf: async () => Buffer.from('%PDF-1.7 test'),
     secret: newToken(),
     registering: true,
+    sendMail: async (mail) => mails.push(mail),
     payments: 'test',
     addressOf: () => address,
     ...overrides,
@@ -142,29 +146,32 @@ export async function startTestApp(overrides = {}) {
   /** The first admin, made the same way as `npm run admin`. */
   async function admin() {
     const token = newToken()
-    const phone = makePhone()
+    const email = makeEmail()
     await db.query(
-      `INSERT INTO invites (token_hash, purpose, role, phone, display_name, expires_at)
+      `INSERT INTO invites (token_hash, purpose, role, email, display_name, expires_at)
        VALUES ($1, 'join', 'admin', $2, 'Admin', now() + interval '1 day')`,
-      [hashToken(token), phone],
+      [hashToken(token), email],
     )
-    return Object.assign(await join(token), { phone })
+    return Object.assign(await join(token), { email })
   }
 
   async function invite(by, role, extra = {}) {
-    const phone = makePhone()
-    const reply = await by.post('/people', { role, name: `Test ${role}`, phone, ...extra })
+    const email = makeEmail()
+    const reply = await by.post('/people', { role, name: `Test ${role}`, email, ...extra })
     if (reply.status !== 200) throw new Error(`invite failed: ${reply.code}`)
-    return { phone, token: reply.data.token }
+    return { email, token: reply.data.token }
   }
 
   const member = async (by, role, extra) => {
-    const { phone, token } = await invite(by, role, extra)
-    return Object.assign(await join(token), { phone })
+    const { email, token } = await invite(by, role, extra)
+    return Object.assign(await join(token), { email })
   }
 
+  /** The code in the newest letter to this address. */
+  const codeFor = (email) => mails.findLast((mail) => mail.to === email)?.subject.slice(0, 6)
+
   return {
-    db, storage: deps.storage, origin, folder, visitor, join, admin, invite, member,
+    mails, codeFor, db, storage: deps.storage, origin, folder, visitor, join, admin, invite, member,
     setAddress: (value) => (address = value),
     async close() {
       server.closeAllConnections()

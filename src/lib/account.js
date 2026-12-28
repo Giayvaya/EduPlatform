@@ -117,10 +117,11 @@ export function useAction(action) {
 }
 
 // Who is signed in, shared by every component. `closed` means this site has no database yet: then src/lib/demo.js answers.
+// `mail`: the site can send a code, so a forgotten password can be changed alone.
 // `payments` is 'off' until a payment service is connected, or 'test' where no money moves.
 // `signedOut` counts the devices that this sign-in closed.
 // `may` is what staff have opened for a teacher: { materials, answers }.
-const NOBODY = { ready: false, user: null, may: {}, recruiting: false, registering: false, payments: 'off', signedOut: 0, closed: false, error: null }
+const NOBODY = { ready: false, user: null, may: {}, recruiting: false, registering: false, mail: false, payments: 'off', signedOut: 0, closed: false, error: null }
 let session = NOBODY
 // Someone was signed in here the last time, so the menu keeps their place free until the answer comes.
 const MEMBER = 'miristudy-member'
@@ -131,8 +132,8 @@ let started = false
 /** Asks who is signed in. A lost connection is kept as `error`; it does not sign anyone out. */
 export async function refreshSession({ signedOut = session.signedOut } = {}) {
   try {
-    const { user, may, recruiting, registering, payments } = await call('/me')
-    session = { ready: true, user, may, recruiting, registering, payments, signedOut, closed: demo !== null, error: null }
+    const { user, may, recruiting, registering, mail, payments } = await call('/me')
+    session = { ready: true, user, may, recruiting, registering, mail, payments, signedOut, closed: demo !== null, error: null }
     save(MEMBER, user ? true : null)
   } catch (error) {
     session = { ...session, ready: true, closed: error.code === 'not_open', error }

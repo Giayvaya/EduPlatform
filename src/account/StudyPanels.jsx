@@ -167,7 +167,7 @@ export function AnsweringPanel({ teacher, accounts, reload }) {
             <option value="">{t(TEXT.noAccount)}</option>
             {accounts.map((account) => (
               <option key={account.id} value={account.id}>
-                {account.name} ({account.phone})
+                {account.name} ({account.email})
               </option>
             ))}
           </select>

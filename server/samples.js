@@ -31,7 +31,7 @@ async function insert(tx, table, values) {
 export async function removeSamples(db) {
   return db.tx(async (tx) => {
     const mine = 'SELECT slug FROM courses WHERE teacher_id IN (SELECT id FROM teachers WHERE sample)'
-    await tx.query('DELETE FROM users WHERE phone = $1', [SAMPLE_STUDENT])
+    await tx.query('DELETE FROM users WHERE email = $1', [SAMPLE_STUDENT])
     await tx.query(`DELETE FROM lessons WHERE course_slug IN (${mine})`)
     await tx.query(`DELETE FROM enrollments WHERE course_slug IN (${mine})`)
     await tx.query(`DELETE FROM purchases WHERE method = 'test' AND course_slug IN (${mine})`)

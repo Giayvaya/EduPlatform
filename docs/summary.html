@@ -62,7 +62,7 @@
     <h2>Accounts</h2>
     <ul>
       <li>Four roles: student, instructor, staff, admin</li>
-      <li>Students register themselves. Instructors and staff need an invitation</li>
+      <li>Students register themselves with an email address and a 6-digit code. Instructors and staff need an invitation</li>
       <li>Passwords are stored only as scrypt hashes. Nobody, including the admin, can read them</li>
       <li>Repeated wrong passwords are blocked for a time</li>
       <li>Sensitive actions are written to an audit log</li>
@@ -73,7 +73,7 @@
 <section>
   <h2>Where everything is kept</h2>
   <table>
-    <tr><th>Accounts (SQL)</th><td>users, sessions, invites, login_attempts, audit_log</td></tr>
+    <tr><th>Accounts (SQL)</th><td>users, sessions, invites, email_codes, login_attempts, audit_log</td></tr>
     <tr><th>Recruitment (SQL)</th><td>applications, instructors</td></tr>
     <tr><th>Production (SQL)</th><td>submissions, files, materials, ai_runs</td></tr>
     <tr><th>Learning (SQL)</th><td>courses, lessons, enrollments, quiz_attempts</td></tr>

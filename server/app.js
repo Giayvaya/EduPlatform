@@ -11,14 +11,14 @@ import {
   hashToken,
   keyed,
   newToken,
-  normalisePhone,
-  passwordProblem,
 } from './passwords.js'
 import { materialHtml } from './pdf.js'
 import { Problem } from './problem.js'
 import { createQuestions } from './questions.js'
+import { normaliseEmail, normalisePhone, passwordProblem } from './rules.js'
 import { makeSampleStudent } from './sample-student.js'
-import { EMBED_HOSTS, EXAMS, KINDS, LANGS, PRIVACY_VERSION, STAFF, TERMS_VERSION, canMove, isStaff } from './workflow.js'
+import { createSignup, optionalPhone } from './signup.js'
+import { EMBED_HOSTS, EXAMS, KINDS, LANGS, STAFF, TERMS_VERSION, canMove, isStaff } from './workflow.js'
 
 const COOKIE = 'edu_session'
 const SESSION_DAYS = 30
@@ -26,11 +26,10 @@ const INVITE_DAYS = 7
 // A student can stay signed in on this many devices.
 const MAX_DEVICES = 2
 // From one address in 15 minutes. A whole class may share one connection.
-const MAX_REGISTRATIONS = 40
 const MAX_APPLICATIONS = 40
 // Sign-ins that are still being checked count as wrong ones, so this is far above one class.
 const MAX_LOGINS = 120
-const MAX_LOGINS_PER_PHONE = 5
+const MAX_LOGINS_PER_EMAIL = 5
 const MAX_VIDEO_BYTES = 4 * 1024 ** 3
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 
@@ -40,11 +39,13 @@ const COURSE_END = 'now() + make_interval(days => (SELECT days FROM courses WHER
 
 /**
  * Builds the request handler.
- * deps: { db, storage, draft, printPdf, secret, secure, recruiting, registering, payments, addressOf }
+ * deps: { db, storage, draft, printPdf, secret, secure, recruiting, registering, sendMail, answerAfter, payments, addressOf }
+ * Without `sendMail` nobody can register or ask for a new password alone, because the code cannot reach them.
  */
 export async function createApp(deps) {
-  const { db, storage, draft, printPdf, secret, secure = false, recruiting = false, registering = false, payments = 'off', addressOf } = deps
-  // Checked when the phone number is unknown, so both cases take the same time.
+  const { db, storage, draft, printPdf, secret, secure = false, recruiting = false, sendMail = null, answerAfter = 0, payments = 'off', addressOf } = deps
+  const registering = Boolean(deps.registering && sendMail)
+  // Checked when the email address is unknown, so both cases take the same time.
   const decoy = await hashPassword(newToken())
 
   const audit = (tx, user, action, target, detail = {}) =>
@@ -57,8 +58,9 @@ export async function createApp(deps) {
 
   // ------------------------------------------------------------- accounts
 
+  /** Without `seconds` the browser forgets it when it is closed. */
   const cookie = (value, seconds) =>
-    `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${seconds}${secure ? '; Secure' : ''}`
+    `${COOKIE}=${value}; Path=/; HttpOnly; SameSite=Lax${seconds === undefined ? '' : `; Max-Age=${seconds}`}${secure ? '; Secure' : ''}`
 
   /** Who is asking, and from which session (device). */
   async function currentUser(req) {
@@ -78,15 +80,16 @@ export async function createApp(deps) {
     return { user, session }
   }
 
-  async function startSession(tx, res, userId) {
+  /** `keep`: stays signed in on this device. Otherwise until the browser is closed, and a day at most. */
+  async function startSession(tx, res, userId, keep = true) {
     const token = newToken()
     await tx.query('DELETE FROM sessions WHERE expires_at < now()')
     await tx.query(
       `INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + make_interval(days => $3))`,
-      [hashToken(token), userId, SESSION_DAYS],
+      [hashToken(token), userId, keep ? SESSION_DAYS : 1],
     )
     const [{ role }] = await tx.query('UPDATE users SET last_login_at = now() WHERE id = $1 RETURNING role', [userId])
-    res.setHeader('Set-Cookie', cookie(token, SESSION_DAYS * 86400))
+    res.setHeader('Set-Cookie', cookie(token, keep ? SESSION_DAYS * 86400 : undefined))
     if (role !== 'student') return 0
     // The device that was used longest ago is signed out.
     const removed = await tx.query(
@@ -104,38 +107,39 @@ export async function createApp(deps) {
     may: { materials: user?.materials ?? false, answers: user?.answers ?? false },
     recruiting,
     registering,
+    mail: Boolean(sendMail),
     payments,
   })
 
   async function login({ req, res, body }) {
-    const phone = normalisePhone(body.phone)
+    const email = normaliseEmail(body.email)
     const password = typeof body.password === 'string' ? body.password.slice(0, 200) : ''
-    const phoneKey = keyed(secret, phone ?? (typeof body.phone === 'string' ? body.phone.slice(0, 40) : ''))
+    const loginKey = keyed(secret, email ?? (typeof body.email === 'string' ? body.email.slice(0, 254) : ''))
     const addressKey = keyed(secret, addressOf(req))
     // The attempt is written first, so many guesses sent at once are all counted.
     const [{ id }] = await db.query(
-      'INSERT INTO login_attempts (phone_key, address_key, succeeded) VALUES ($1, $2, false) RETURNING id',
-      [phoneKey, addressKey],
+      'INSERT INTO login_attempts (login_key, address_key, succeeded) VALUES ($1, $2, false) RETURNING id',
+      [loginKey, addressKey],
     )
     const [count] = await db.query(
-      `SELECT count(*) FILTER (WHERE phone_key = $1)::int AS phone,
+      `SELECT count(*) FILTER (WHERE login_key = $1)::int AS email,
               count(*) FILTER (WHERE address_key = $2)::int AS address
        FROM login_attempts
        WHERE kind = 'login' AND NOT succeeded AND created_at > now() - interval '15 minutes'
-         AND (phone_key = $1 OR address_key = $2)`,
-      [phoneKey, addressKey],
+         AND (login_key = $1 OR address_key = $2)`,
+      [loginKey, addressKey],
     )
-    if (count.phone > MAX_LOGINS_PER_PHONE || count.address > MAX_LOGINS) {
+    if (count.email > MAX_LOGINS_PER_EMAIL || count.address > MAX_LOGINS) {
       // Not counted, or a stranger could keep someone locked out for ever.
       await db.query('DELETE FROM login_attempts WHERE id = $1', [id])
       throw new Problem(429, 'too_many_attempts')
     }
-    const [found] = await db.query('SELECT id, password_hash, active FROM users WHERE phone = $1', [phone])
+    const [found] = await db.query('SELECT id, password_hash, active FROM users WHERE email = $1', [email])
     const correct = await checkPassword(password, found?.password_hash ?? decoy)
     if (!found || !correct || !found.active) throw new Problem(401, 'login_wrong')
     const signedOut = await db.tx(async (tx) => {
       await tx.query('UPDATE login_attempts SET succeeded = true, user_id = $2 WHERE id = $1', [id, found.id])
-      return startSession(tx, res, found.id)
+      return startSession(tx, res, found.id, body.remember !== false)
     })
     const [user] = await db.query('SELECT id, display_name AS name, role FROM users WHERE id = $1', [found.id])
     return { user, signedOut }
@@ -148,12 +152,12 @@ export async function createApp(deps) {
     return {}
   }
 
-  /** Written before the answer, so nobody can test a long list of numbers. Returns the id of the attempt. */
-  async function countAttempt(req, kind, phone, max) {
+  /** Written before the answer, so nobody can test a long list of addresses. */
+  async function countAttempt(req, kind, email, max) {
     const addressKey = keyed(secret, addressOf(req))
     const [{ id }] = await db.query(
-      'INSERT INTO login_attempts (kind, phone_key, address_key, succeeded) VALUES ($1, $2, $3, false) RETURNING id',
-      [kind, keyed(secret, phone), addressKey],
+      'INSERT INTO login_attempts (kind, login_key, address_key, succeeded) VALUES ($1, $2, $3, false) RETURNING id',
+      [kind, keyed(secret, email), addressKey],
     )
     const [{ count }] = await db.query(
       `SELECT count(*)::int AS count FROM login_attempts
@@ -164,42 +168,6 @@ export async function createApp(deps) {
       await db.query('DELETE FROM login_attempts WHERE id = $1', [id])
       throw new Problem(429, 'too_many_attempts')
     }
-    return id
-  }
-
-  /** A student makes an account alone. Everyone else needs a link from staff. */
-  async function register({ req, res, body }) {
-    if (!registering) throw new Problem(403, 'registration_closed')
-    const name = need.text(body, 'name', 80)
-    const phone = normalisePhone(body.phone)
-    if (!phone) throw new Problem(400, 'phone_wrong')
-    const password = typeof body.password === 'string' ? body.password : ''
-    const problem = passwordProblem(password, phone)
-    if (problem) throw new Problem(400, problem)
-    if (body.acceptTerms !== true) throw new Problem(400, 'terms_needed')
-
-    const id = await countAttempt(req, 'register', phone, MAX_REGISTRATIONS)
-    // Otherwise a stranger could take the number of someone staff have just invited.
-    const [invited] = await db.query(
-      `SELECT 1 FROM invites WHERE phone = $1 AND purpose = 'join' AND used_at IS NULL AND expires_at > now()`,
-      [phone],
-    )
-    if (invited) throw new Problem(409, 'invite_waiting')
-
-    const hash = await hashPassword(password)
-    return db.tx(async (tx) => {
-      const [user] = await tx.query(
-        `INSERT INTO users (phone, display_name, role, password_hash, phone_confirmed, privacy_version, privacy_agreed_at)
-         VALUES ($1, $2, 'student', $3, false, $4, now())
-         ON CONFLICT (phone) DO NOTHING RETURNING id, display_name AS name, role`,
-        [phone, name, hash, PRIVACY_VERSION],
-      )
-      if (!user) throw new Problem(409, 'phone_taken')
-      await tx.query('UPDATE login_attempts SET succeeded = true, user_id = $2 WHERE id = $1', [id, user.id])
-      await audit(tx, user, 'registered', user.id)
-      await startSession(tx, res, user.id)
-      return { user }
-    })
   }
 
   async function logout({ req, res }) {
@@ -209,12 +177,12 @@ export async function createApp(deps) {
   }
 
   async function changePassword({ user, res, body }) {
-    const [row] = await db.query('SELECT phone, password_hash FROM users WHERE id = $1', [user.id])
+    const [row] = await db.query('SELECT email, phone, password_hash FROM users WHERE id = $1', [user.id])
     if (!(await checkPassword(String(body.current ?? '').slice(0, 200), row.password_hash))) {
       throw new Problem(401, 'password_current')
     }
     const next = String(body.next ?? '')
-    const problem = passwordProblem(next, row.phone)
+    const problem = passwordProblem(next, row.email, row.phone)
     if (problem) throw new Problem(400, problem)
     const hash = await hashPassword(next)
     await db.tx(async (tx) => {
@@ -226,15 +194,34 @@ export async function createApp(deps) {
     return {}
   }
 
+  async function showAccount({ user }) {
+    const [account] = await db.query(
+      `SELECT email, display_name AS name, coalesce(phone, '') AS phone, to_char(birth_date, 'YYYY-MM-DD') AS "birthDate" FROM users WHERE id = $1`,
+      [user.id],
+    )
+    return account
+  }
+
+  /** The email address is the account itself, so it is not changed here. */
+  async function saveAccount({ user, body }) {
+    const name = need.text(body, 'name', 80)
+    const phone = optionalPhone(body)
+    await db.tx(async (tx) => {
+      await tx.query('UPDATE users SET display_name = $2, phone = $3 WHERE id = $1', [user.id, name, phone])
+      await audit(tx, user, 'account_changed', user.id)
+    })
+    return {}
+  }
+
   async function makeInvite(tx, user, fields) {
     const token = newToken()
-    const { purpose = 'join', role, phone, name, userId = null, applicationId = null, courseSlug = null } = fields
+    const { purpose = 'join', role, email, phone = null, name, userId = null, applicationId = null, courseSlug = null } = fields
     // A newer link replaces older unused ones for the same person.
-    await tx.query('UPDATE invites SET expires_at = now() WHERE phone = $1 AND used_at IS NULL AND expires_at > now()', [phone])
+    await tx.query('UPDATE invites SET expires_at = now() WHERE email = $1 AND used_at IS NULL AND expires_at > now()', [email])
     const [{ id }] = await tx.query(
-      `INSERT INTO invites (token_hash, purpose, role, phone, display_name, user_id, application_id, course_slug, created_by, expires_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now() + make_interval(days => $10)) RETURNING id`,
-      [hashToken(token), purpose, role, phone, name, userId, applicationId, courseSlug, user?.id ?? null, INVITE_DAYS],
+      `INSERT INTO invites (token_hash, purpose, role, email, phone, display_name, user_id, application_id, course_slug, created_by, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, now() + make_interval(days => $11)) RETURNING id`,
+      [hashToken(token), purpose, role, email, phone, name, userId, applicationId, courseSlug, user?.id ?? null, INVITE_DAYS],
     )
     await audit(tx, user, `invite_${purpose}`, id, { role })
     return { token, days: INVITE_DAYS }
@@ -251,13 +238,13 @@ export async function createApp(deps) {
 
   async function showInvite({ params }) {
     const invite = await openInvite(db, params[0])
-    return { purpose: invite.purpose, role: invite.role, name: invite.display_name }
+    return { purpose: invite.purpose, role: invite.role, name: invite.display_name, email: invite.email }
   }
 
   async function acceptInvite({ params, body, res }) {
     const waiting = await openInvite(db, params[0])
     const password = typeof body.password === 'string' ? body.password : ''
-    const problem = passwordProblem(password, waiting.phone)
+    const problem = passwordProblem(password, waiting.email, waiting.phone)
     if (problem) throw new Problem(400, problem)
     const teacher = waiting.purpose === 'join' && waiting.role === 'instructor'
     if (teacher && body.acceptTerms !== true) throw new Problem(400, 'terms_needed')
@@ -268,20 +255,20 @@ export async function createApp(deps) {
       await tx.query('UPDATE invites SET used_at = now() WHERE id = $1', [invite.id])
       let userId = invite.user_id
       if (invite.purpose === 'reset') {
-        await tx.query('UPDATE users SET password_hash = $2, phone_confirmed = true WHERE id = $1', [userId, hash])
+        await tx.query('UPDATE users SET password_hash = $2 WHERE id = $1', [userId, hash])
         await tx.query('DELETE FROM sessions WHERE user_id = $1', [userId])
       } else {
         if (userId) {
           // A student who becomes an instructor or staff keeps the same account.
           await tx.query(
-            'UPDATE users SET display_name = $2, role = $3, password_hash = $4, phone_confirmed = true WHERE id = $1',
-            [userId, invite.display_name, invite.role, hash],
+            'UPDATE users SET display_name = $2, role = $3, password_hash = $4, phone = coalesce($5, phone) WHERE id = $1',
+            [userId, invite.display_name, invite.role, hash, invite.phone],
           )
           await tx.query('DELETE FROM sessions WHERE user_id = $1', [userId])
         } else {
           const [created] = await tx.query(
-            'INSERT INTO users (phone, display_name, role, password_hash) VALUES ($1, $2, $3, $4) RETURNING id',
-            [invite.phone, invite.display_name, invite.role, hash],
+            'INSERT INTO users (email, phone, display_name, role, password_hash) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+            [invite.email, invite.phone, invite.display_name, invite.role, hash],
           )
           userId = created.id
         }
@@ -310,7 +297,7 @@ export async function createApp(deps) {
 
   // --------------------------------------------------------------- people
 
-  /** The newest accounts, or with `text` those whose name or phone number has it. */
+  /** The newest accounts, or with `text` those whose name, email address or phone number has it. */
   const people = ({ body }) => {
     const text = body ? need.text(body, 'text', 80) : ''
     // A name can hold a number too ("Kyaw 7"), and that is not a part of a phone number.
@@ -319,38 +306,38 @@ export async function createApp(deps) {
     const numbers = [typed, typed.replace(/^0+/, ''), (normalisePhone(text) ?? '').slice(1)].filter(Boolean)
     return db
       .query(
-        `SELECT u.id, u.display_name AS name, u.phone, u.role, u.active, u.phone_confirmed, u.can_see_materials AS materials,
+        `SELECT u.id, u.display_name AS name, u.email, u.phone, u.role, u.active, u.can_see_materials AS materials,
                 coalesce(json_agg(json_build_object('slug', e.course_slug, 'endsAt', e.ends_at) ORDER BY e.starts_at)
                   FILTER (WHERE e.course_slug IS NOT NULL), '[]') AS courses
          FROM users u LEFT JOIN enrollments e ON e.user_id = u.id
-         WHERE strpos(lower(u.display_name), lower($1)) > 0 OR EXISTS (SELECT 1 FROM unnest($2::text[]) AS part WHERE strpos(u.phone, part) > 0)
+         WHERE strpos(lower(u.display_name), lower($1)) > 0 OR strpos(u.email, lower($1)) > 0 OR EXISTS (SELECT 1 FROM unnest($2::text[]) AS part WHERE strpos(u.phone, part) > 0)
          GROUP BY u.id ORDER BY u.created_at DESC LIMIT 500`,
         [text, numbers],
       )
       .then((list) => ({ people: list }))
   }
 
-  /** The student account this number already has, when it may become another role. */
-  async function studentWith(tx, phone, role) {
-    const [found] = await tx.query('SELECT id, role FROM users WHERE phone = $1', [phone])
-    if (found && (found.role !== 'student' || role === 'student')) throw new Problem(409, 'phone_taken')
+  /** The student account this address already has, when it may become another role. */
+  async function studentWith(tx, email, role) {
+    const [found] = await tx.query('SELECT id, role FROM users WHERE email = $1', [email])
+    if (found && (found.role !== 'student' || role === 'student')) throw new Problem(409, 'email_taken')
     return found?.id ?? null
   }
 
   async function invitePerson({ user, body }) {
     const role = need.oneOf(body, 'role', user.role === 'admin' ? ['student', 'instructor', 'staff'] : ['student', 'instructor'])
     const name = need.text(body, 'name', 80)
-    const phone = normalisePhone(body.phone)
-    if (!phone) throw new Problem(400, 'phone_wrong')
+    const email = normaliseEmail(body.email)
+    if (!email) throw new Problem(400, 'email_wrong')
     const courseSlug = role === 'student' ? await existingCourse(body) : null
     return db.tx(async (tx) =>
-      makeInvite(tx, user, { role, name, phone, courseSlug, userId: await studentWith(tx, phone, role) }),
+      makeInvite(tx, user, { role, name, email, courseSlug, userId: await studentWith(tx, email, role) }),
     )
   }
 
   /** Staff manage students and instructors. Only an admin manages staff. */
   async function managedPerson(user, id) {
-    const [person] = await db.query('SELECT id, phone, display_name AS name, role FROM users WHERE id = $1', [id])
+    const [person] = await db.query('SELECT id, email, phone, display_name AS name, role FROM users WHERE id = $1', [id])
     if (!person) throw missing()
     if (person.id === user.id || person.role === 'admin' || (person.role === 'staff' && user.role !== 'admin')) {
       throw new Problem(403, 'not_allowed')
@@ -420,20 +407,23 @@ export async function createApp(deps) {
 
   async function apply({ user, req, body }) {
     if (!recruiting && !isStaff(user)) throw new Problem(403, 'recruiting_closed')
+    const email = normaliseEmail(body.email)
+    if (!email) throw new Problem(400, 'email_wrong')
     const phone = normalisePhone(body.phone)
     if (!phone) throw new Problem(400, 'phone_wrong')
     const values = [
       need.text(body, 'name', 80),
+      email,
       phone,
       need.oneOf(body, 'exam', EXAMS),
       need.text(body, 'experience', 4000),
       need.link(body, 'sampleUrl'),
     ]
-    if (!isStaff(user)) await countAttempt(req, 'apply', phone, MAX_APPLICATIONS)
-    const [open] = await db.query(`SELECT 1 FROM applications WHERE phone = $1 AND status IN ('new', 'reviewing')`, [phone])
+    if (!isStaff(user)) await countAttempt(req, 'apply', email, MAX_APPLICATIONS)
+    const [open] = await db.query(`SELECT 1 FROM applications WHERE email = $1 AND status IN ('new', 'reviewing')`, [email])
     // The same answer as a new application, so nobody can test who has applied.
     if (open) return {}
-    await db.query('INSERT INTO applications (name, phone, exam, experience, sample_url) VALUES ($1, $2, $3, $4, $5)', values)
+    await db.query('INSERT INTO applications (name, email, phone, exam, experience, sample_url) VALUES ($1, $2, $3, $4, $5, $6)', values)
     return {}
   }
 
@@ -456,9 +446,10 @@ export async function createApp(deps) {
         invite: await makeInvite(tx, user, {
           role: 'instructor',
           name: application.name,
+          email: application.email,
           phone: application.phone,
           applicationId: application.id,
-          userId: await studentWith(tx, application.phone, 'instructor'),
+          userId: await studentWith(tx, application.email, 'instructor'),
         }),
       }
     })
@@ -884,14 +875,16 @@ export async function createApp(deps) {
     ['GET', '/me', anyone, me],
     ['POST', '/login', anyone, login],
     ['POST', '/sample-student', anyone, sampleStudent],
-    ['POST', '/register', anyone, register],
+    ...createSignup({ db, secret, sendMail, registering, answerAfter, audit, startSession, countAttempt }),
     ['POST', '/logout', anyone, logout],
     ['POST', '/password', signedIn, changePassword],
+    ['GET', '/account', signedIn, showAccount],
+    ['POST', '/account', signedIn, saveAccount],
     ['GET', '/invites/([\\w-]{43})', anyone, showInvite],
     ['POST', '/invites/([\\w-]{43})', anyone, acceptInvite],
 
     ['GET', '/people', STAFF, people],
-    // Sent as a body, because an address with a phone number would stay in logs.
+    // Sent as a body, because a web address with someone's name or email would stay in logs.
     ['POST', '/people/search', STAFF, people],
     ['POST', '/people', STAFF, invitePerson],
     ['POST', `/people/${id}/reset`, STAFF, resetPerson],

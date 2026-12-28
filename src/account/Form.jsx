@@ -1,18 +1,18 @@
 import { useState } from 'react'
+import { PASSWORD_MIN, passwordProblem } from '../../server/rules.js'
 import Icon from '../study/Icons'
 import { refreshSession, useAction, useSession } from '../lib/account'
 import { errorText } from '../lib/errors'
-import { L, useLang } from '../lib/lang'
+import { L, fill, useLang } from '../lib/lang'
 
 const TEXT = {
   show: L('စကားဝှက် ပြရန်', 'Show password', '비밀번호 보기'),
   hide: L('စကားဝှက် ဖျောက်ရန်', 'Hide password', '비밀번호 숨기기'),
   wait: L('ခဏစောင့်ပါ…', 'Please wait…', '잠시만 기다리세요…'),
-  closed: L(
-    'အကောင့်စနစ် မဖွင့်သေးပါဘူး။ ဒါက နမူနာစာမျက်နှာမို့ ဖြည့်လိုက်တာတွေကို ဘယ်ကိုမှ မပို့ပါဘူး။',
-    'Accounts aren’t open yet. This is a preview, so nothing you type is sent.',
-    '아직 계정 서비스를 열지 않았습니다. 미리보기 화면이라 입력한 내용은 전송되지 않습니다.',
-  ),
+  rule: L('အနည်းဆုံး စာလုံး {count} လုံး ထည့်ပါ။ မမေ့နိုင်တဲ့ စာစုလေးတစ်ခု သုံးရင် ကောင်းပါတယ်။', 'At least {count} characters. A short phrase you’ll remember works well.', '{count}자 이상 입력하세요. 기억하기 쉬운 문장을 추천합니다.'),
+  more: L('နောက်ထပ် {count} လုံး လိုပါသေးတယ်။', '{count} more to go.', '{count}자 더 입력하세요.'),
+  good: L('ဒီစကားဝှက်ကို သုံးလို့ရပါတယ်။', 'This password works.', '사용할 수 있는 비밀번호입니다.'),
+  forgot: L('စကားဝှက် ပြန်သတ်မှတ်ရန်', 'Reset password', '비밀번호 재설정'),
   loading: L('ဖွင့်နေပါတယ်…', 'Loading…', '불러오는 중…'),
   copy: L('လင့်ခ်ကူးရန်', 'Copy link', '링크 복사'),
   login: L('အကောင့်ဝင်ရန်', 'Sign in', '로그인'),
@@ -37,6 +37,16 @@ export function ErrorNote({ error }) {
           {t(TEXT.login)}
         </button>
       )}
+      {error.code === 'email_taken' && !user && (
+        <span className="actions">
+          <a className="button button--quiet" href="#/login">
+            {t(TEXT.login)}
+          </a>
+          <a className="button button--quiet" href="#/forgot">
+            {t(TEXT.forgot)}
+          </a>
+        </span>
+      )}
     </div>
   )
 }
@@ -53,24 +63,24 @@ export function Loaded({ from, children }) {
   )
 }
 
-/** A form that calls `onSend(values)` and shows progress and errors. When `closed` it can only be looked at. `beside`: another button next to the main one. */
-export function Form({ onSend, submit, children, className = '', closed = false, beside }) {
+/** A form that calls `onSend(values)` and shows progress and errors. `beside`: another button next to the main one. */
+export function Form({ onSend, submit, children, className = '', hidden = false, beside }) {
   const { t } = useLang()
   const { busy, error, run } = useAction(onSend)
   const send = (
-    <button className="button" disabled={busy || closed}>
+    <button className="button" disabled={busy}>
       {t(busy ? TEXT.wait : submit)}
     </button>
   )
   return (
     <form
       className={`form ${className}`}
+      hidden={hidden}
       onSubmit={(event) => {
         event.preventDefault()
         run(Object.fromEntries(new FormData(event.currentTarget)), event.currentTarget)
       }}
     >
-      {closed && <p className="error-note">{t(TEXT.closed)}</p>}
       {children}
       <ErrorNote error={error} />
       {beside ? (
@@ -96,17 +106,44 @@ export function Field({ label, hint, children }) {
   )
 }
 
+/** `value` and `onChange` may be left out. `type`: text where a temporary ID is accepted too. */
+export function EmailInput({ type = 'email', ...rest }) {
+  return <input name="email" type={type} inputMode="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="name@example.com" required maxLength={254} {...rest} />
+}
+
 /** A password with a button that shows what was typed. */
-export function PasswordInput({ name, autoComplete }) {
+export function PasswordInput(props) {
   const { t } = useLang()
   const [shown, setShown] = useState(false)
   return (
     <span className="password">
-      <input name={name} type={shown ? 'text' : 'password'} autoComplete={autoComplete} autoCapitalize="none" spellCheck={false} required maxLength={200} />
+      <input type={shown ? 'text' : 'password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} required maxLength={200} {...props} />
       <button type="button" aria-label={t(shown ? TEXT.hide : TEXT.show)} onClick={() => setShown(!shown)}>
         <Icon name={shown ? 'hide' : 'show'} />
       </button>
     </span>
+  )
+}
+
+/** A password that is chosen now. The line below says at once whether it can be used, by the server's own rules. */
+export function NewPassword({ label, name, email }) {
+  const { t, n } = useLang()
+  const [value, setValue] = useState('')
+  const problem = passwordProblem(value, email.trim().toLowerCase())
+  const line = () => {
+    if (!value) return fill(t(TEXT.rule), { count: n(PASSWORD_MIN) })
+    if (problem === 'password_short') return fill(t(TEXT.more), { count: n(PASSWORD_MIN - value.length) })
+    return t(problem ? errorText({ code: problem }) : TEXT.good)
+  }
+  return (
+    <label className="form__field">
+      <span className="form__label">{t(label)}</span>
+      <PasswordInput name={name} autoComplete="new-password" value={value} onChange={(event) => setValue(event.target.value)} />
+      <span className={`small ${value && !problem ? 'form__good' : ''}`}>
+        {value && !problem && <Icon name="check" size={16} />}
+        {line()}
+      </span>
+    </label>
   )
 }
 

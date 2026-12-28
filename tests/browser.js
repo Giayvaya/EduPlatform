@@ -12,7 +12,7 @@ import puppeteer from 'puppeteer-core'
 import { makeBook } from '../server/books.js'
 import { printPdf } from '../server/pdf.js'
 import { addSamples } from '../server/samples.js'
-import { TRANSCRIPT, makePassword, makePhone, startTestApp } from './helpers.js'
+import { TRANSCRIPT, makeEmail, makePassword, makePhone, startTestApp } from './helpers.js'
 
 const SITE = process.argv[2] ?? 'http://127.0.0.1:5173'
 const OUT = path.resolve(process.argv[3] ?? '.data/screenshots')
@@ -30,6 +30,7 @@ const faults = []
 let checks = 0
 const app = await startTestApp({ port: 5210, printPdf })
 await addSamples(app.db)
+await app.db.query("INSERT INTO users (email, display_name, role, password_hash) VALUES ('taken@example.com', 'Someone', 'student', 'scrypt$x')")
 await makeBook({ db: app.db, storage: app.storage, printPdf }, 'sample-ielts-grammar')
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true })
 
@@ -45,7 +46,7 @@ async function visitor(lang) {
   })
   for (const kind of ['requestfinished', 'requestfailed']) page.on(kind, (request) => page.loading.delete(request))
   page.on('pageerror', (error) => faults.push(`script error: ${error.stack?.split('\n').slice(0, 4).join(' ')} ${page.url()}`))
-  const refused = /status of (401|403|409)/ // Logged by Chrome; `refusals` marks a window where they are part of the test.
+  const refused = /status of (400|401|403|409|410)/ // Logged by Chrome; `refusals` marks a window where they are part of the test.
   page.on('console', (message) => message.type() === 'error' && !(page.refusals && refused.test(message.text())) && faults.push(`console: ${message.text()} ${page.url()}`))
   page.on('request', (request) => {
     const url = new URL(request.url())
@@ -560,7 +561,17 @@ async function join(page, token) {
   return password
 }
 
-/** Without a database the two forms can be looked at, and nothing is sent. An example student can buy and study everything inside the browser. */
+/** The registration form, filled in but not sent. */
+async function fillRegistration(page, { email, password, year = '2001' }) {
+  await page.waitForSelector('main [name=year]')
+  await fill(page, 'email', email)
+  await fill(page, 'password', password)
+  await fill(page, 'name', 'Test Student')
+  for (const [name, value] of Object.entries({ year, month: '05', day: '17' })) await page.select(`main [name=${name}]`, value)
+  for (const name of ['terms', 'privacy']) await page.click(`main [name=${name}]`)
+}
+
+/** Without a database everything can be tried, and nothing is sent. An example student can buy and study everything inside the browser. */
 async function closedFlow(lang) {
   const page = await visitor(lang)
   const sent = []
@@ -583,14 +594,27 @@ async function closedFlow(lang) {
   }
   await page.setViewport({ width: 1280, height: 900 })
   await page.click('.navbar__actions a[href="#/register"]')
-  await page.waitForSelector('main .error-note')
+  await page.waitForSelector('main form .demo-code')
   await inspect(page, lang, 'register while closed')
   await shot(page, `closed-register-${lang}`, 1280)
   await page.setViewport({ width: 1280, height: 900 })
-  await fill(page, 'phone', '09000000000')
-  await fill(page, 'password', makePassword())
-  await page.keyboard.press('Enter')
-  if (!(await page.$eval('main form > .button', (item) => item.disabled))) faults.push(`${lang} register: can be sent while closed`)
+  await fillRegistration(page, { email: 'su@gmial.com', password: makePassword() })
+  await page.click('.form__group > button')
+  if ((await page.$eval('main [name=email]', (item) => item.value)) !== 'su@gmail.com') faults.push(`${lang} register: a slip in the address is not corrected`)
+  await page.click('main form > .button')
+  await page.waitForSelector('main [name=code]')
+  await inspect(page, lang, 'code while closed')
+  await shot(page, `closed-code-${lang}`, 1280)
+  await shot(page, `closed-code-${lang}-phone`, 390)
+  await page.setViewport({ width: 1280, height: 900 })
+  await fill(page, 'code', await page.$eval('.demo-code strong', (item) => item.textContent))
+  await page.click('main form:not([hidden]) > .button')
+  await page.waitForSelector('.first-steps')
+  if (!(await page.$eval('.user-menu__name', (item) => item.textContent)).includes('Test Student')) faults.push(`${lang}: the menu does not show the name from the form`)
+  await open(page, 'login')
+  await page.waitForSelector('.account-facts')
+  await page.click('.account-card button')
+  await page.waitForSelector('main form [name=email]')
 
   // The temporary ID and password that the page shows open the example student. Nothing else does.
   await open(page, 'login')
@@ -599,12 +623,12 @@ async function closedFlow(lang) {
   await shot(page, `closed-login-${lang}`, 1280)
   await shot(page, `closed-login-${lang}-phone`, 390)
   await page.setViewport({ width: 1280, height: 900 })
-  await fill(page, 'phone', '123456')
+  await fill(page, 'email', '123456')
   await fill(page, 'password', '654321')
   await page.click('main form > .button')
   await page.waitForSelector('main form .error-note')
   const [trialId, trialPassword] = await page.$$eval('.demo-student dd', (items) => items.map((item) => item.textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' ')))
-  await fill(page, 'phone', trialId)
+  await fill(page, 'email', trialId)
   await fill(page, 'password', trialPassword)
   await page.click('main form > .button')
   await page.waitForSelector('.first-steps')
@@ -640,13 +664,13 @@ async function closedFlow(lang) {
   await page.setViewport({ width: 1280, height: 900 })
   await page.click('.user-menu__button')
   await page.click('.user-menu__panel a[href="#/login"]')
-  await page.waitForSelector('.account-links')
+  await page.waitForSelector('.account-facts')
   await inspect(page, lang, 'account page')
   await shot(page, `closed-account-${lang}`, 1280)
   await shot(page, `closed-account-${lang}-phone`, 390)
   await page.setViewport({ width: 1280, height: 900 })
   await page.click('.account-card button')
-  await page.waitForSelector('main form [name=phone]')
+  await page.waitForSelector('main form [name=email]')
 
   // From the buy button to the example student, then every course with every way to pay.
   const expect = (right, text) => right || faults.push(`${lang} demo purchase: ${text}`)
@@ -761,30 +785,49 @@ async function closedFlow(lang) {
 async function registerFlow(lang) {
   const page = await visitor(lang)
   const expect = (right, text) => right || faults.push(`${lang} register: ${text}`)
-  const submit = () => page.click('main form .button')
+  const submit = () => page.click('main form:not([hidden]) > .button')
   await page.click('.navbar__actions a[href="#/register"]')
-  await page.waitForSelector('main [name=again]')
+  await page.waitForSelector('main [name=year]')
   await inspect(page, lang, 'register')
   await shot(page, `register-${lang}`, 1280)
   await shot(page, `register-${lang}-phone`, 390)
   await page.setViewport({ width: 1280, height: 900 })
 
-  const phone = makePhone().slice(1)
+  const email = makeEmail()
   const password = makePassword()
-  await fill(page, 'name', 'Test Student')
-  await fill(page, 'phone', phone)
-  await fill(page, 'password', password)
-  await fill(page, 'again', `${password}x`)
+  page.refusals = true
+  await fillRegistration(page, { email: 'taken@example.com', password, year: String(new Date().getFullYear() - 12) })
   await submit()
-  expect(!(await page.$('.error-note')), 'the notice can be skipped')
-  await page.click('main [name=accept]')
+  expect(!(await page.$('main [name=code]')) && (await page.$('main [name=guardian]:invalid')), 'someone below 18 can go on without a guardian')
+  await page.click('main [name=guardian]')
+  await inspect(page, lang, 'register, filled in')
+  await shot(page, `register-filled-${lang}-phone`, 390)
+  await page.setViewport({ width: 1280, height: 900 })
   await submit()
-  await page.waitForSelector('.error-note')
-  expect((await page.$eval('main [name=phone]', (item) => item.value)) === phone, 'a mistake empties the form')
+  await page.waitForSelector('main .error-note a[href="#/forgot"]')
+  expect((await page.$eval('main [name=password]', (item) => item.value)) === password, 'a mistake empties the form')
+  await inspect(page, lang, 'register, address taken')
+  await shot(page, `register-taken-${lang}-phone`, 390)
+  await page.setViewport({ width: 1280, height: 900 })
   await page.click('.password button')
   expect((await page.$eval('main [name=password]', (item) => item.type)) === 'text', 'the password cannot be shown')
-  await fill(page, 'again', password)
+  await fill(page, 'email', email)
   await submit()
+  await page.waitForSelector('main [name=code]')
+  await inspect(page, lang, 'code')
+  await shot(page, `code-${lang}`, 1280)
+  await shot(page, `code-${lang}-phone`, 390)
+  await page.setViewport({ width: 1280, height: 900 })
+  expect(await page.$eval('.entry-more button', (item) => item.disabled), 'a new code can be asked for at once')
+  // A phone may close the page while its owner reads the letter.
+  await page.reload({ waitUntil: 'networkidle0' })
+  await page.waitForSelector('main [name=code]')
+  expect(await page.evaluate((secret) => !JSON.stringify([{ ...localStorage }, { ...sessionStorage }]).includes(secret), password), 'the password is kept in the browser')
+  await fill(page, 'code', app.codeFor(email) === '000000' ? '000001' : '000000')
+  await page.click('main form:not([hidden]) > .button')
+  await page.waitForSelector('main .error-note')
+  await fill(page, 'code', app.codeFor(email))
+  await page.click('main form:not([hidden]) > .button')
   await page.waitForFunction(() => window.location.hash === '#/learn' && document.querySelector('.empty'))
   await inspect(page, lang, 'learn without courses')
   await shot(page, `learn-new-${lang}`, 1280)
@@ -792,21 +835,51 @@ async function registerFlow(lang) {
 
   await open(page, 'register')
   await page.waitForSelector('main [name=current]') // Signed in, so there is no second form.
+  await page.waitForSelector('.account-facts')
+  await inspect(page, lang, 'account')
+  await shot(page, `account-${lang}-phone`, 390)
+  await page.setViewport({ width: 1280, height: 900 })
+  await fill(page, 'name', 'Other Name')
+  await fill(page, 'phone', '09 123 456 789')
+  await page.click('main form .button')
+  await page.waitForSelector('main form [role=status]')
+  expect((await page.$eval('.user-menu__name', (item) => item.textContent)).includes('Other Name'), 'the menu keeps the old name')
   await page.click('.account-card button')
-  await page.waitForSelector('main [name=again]')
+  await page.waitForSelector('main [name=year]')
   await open(page, 'learn')
   await page.click('main a.button')
   await page.waitForSelector('.entry-tabs')
   await inspect(page, lang, 'login')
   await shot(page, `login-${lang}`, 1280)
   await page.setViewport({ width: 1280, height: 900 })
-  await fill(page, 'phone', phone)
+  await fill(page, 'email', email)
   await fill(page, 'password', password)
   await submit()
   await page.waitForFunction(() => window.location.hash === '#/learn' && document.querySelector('.empty'))
   await page.goBack()
   await settle(page)
   expect(!page.url().includes('#/login'), 'Back after signing in shows the sign-in page')
+
+  // A forgotten password.
+  await open(page, 'login')
+  await page.waitForSelector('.account-card button')
+  await page.click('.account-card button')
+  await page.waitForSelector('.entry-row a')
+  await page.click('.entry-row a')
+  await page.waitForFunction(() => window.location.hash === '#/forgot' && !document.querySelector('.entry-tabs'))
+  await inspect(page, lang, 'forgot')
+  await shot(page, `forgot-${lang}-phone`, 390)
+  await page.setViewport({ width: 1280, height: 900 })
+  await fill(page, 'email', email)
+  await submit()
+  await page.waitForSelector('main [name=code]')
+  await inspect(page, lang, 'forgot, code')
+  await shot(page, `forgot-code-${lang}-phone`, 390)
+  await page.setViewport({ width: 1280, height: 900 })
+  await fill(page, 'code', app.codeFor(email))
+  await fill(page, 'password', makePassword())
+  await submit()
+  await page.waitForFunction(() => window.location.hash === '#/learn' && document.querySelector('.empty'))
 }
 
 /** A new person buys a course, watches it on two devices, comes back to the same place, and the time runs out. */
@@ -816,17 +889,16 @@ async function buyFlow(lang) {
   page.refusals = true
   const wide = (window) => window.setViewport({ width: 1280, height: 900 })
   const slug = 'sample-ielts-grammar'
-  const phone = makePhone().slice(1)
+  const email = makeEmail()
   const password = makePassword()
   await open(page, `courses/${slug}/buy`)
   await page.waitForSelector('.buy-page a[href^="#/register"]')
   await page.click('.buy-page a[href^="#/register"]')
-  await fill(page, 'name', 'Test Student')
-  await fill(page, 'phone', phone)
-  await fill(page, 'password', password)
-  await fill(page, 'again', password)
-  await page.click('main [name=accept]')
+  await fillRegistration(page, { email, password })
   await page.click('main form .button')
+  await page.waitForSelector('main [name=code]')
+  await fill(page, 'code', app.codeFor(email))
+  await page.click('main form:not([hidden]) > .button')
   await page.waitForSelector('.buy-page__pay') // Straight back to the order.
   await inspect(page, lang, 'buy')
   await shot(page, `buy-${lang}`, 1280)
@@ -871,7 +943,7 @@ async function buyFlow(lang) {
   }, at)
   const { time, length } = await play(page, 3)
   expect(time > 3 && length > 5, `the paid lesson did not play (${time} of ${length})`)
-  expect((await page.$eval('.player-box__mark', (item) => item.textContent)).includes(phone.slice(-4)), 'the picture does not show whose copy it is')
+  expect((await page.$eval('.player-box__mark', (item) => item.textContent)).includes(email), 'the picture does not show whose copy it is')
   await page.click('#tab-notes')
   await page.type('#lesson-note', 'my own note')
   await inspect(page, lang, 'paid lesson')
@@ -948,7 +1020,7 @@ async function buyFlow(lang) {
   // A second device takes over the picture, and the first one says so and can take it back.
   const signIn = async (window) => {
     await open(window, 'login')
-    await fill(window, 'phone', phone)
+    await fill(window, 'email', email)
     await fill(window, 'password', password)
     await window.click('main form .button')
     await window.waitForSelector('.my-card')
@@ -984,7 +1056,7 @@ async function buyFlow(lang) {
   await third.click('.class__done')
   await third.waitForSelector('.class__done[aria-pressed=true]')
   await third.waitForNetworkIdle({ idleTime: 120 })
-  await app.db.query("UPDATE enrollments SET ends_at = now() - interval '1 minute' WHERE user_id = (SELECT id FROM users WHERE phone LIKE '%' || $1)", [phone.slice(-8)])
+  await app.db.query("UPDATE enrollments SET ends_at = now() - interval '1 minute' WHERE user_id = (SELECT id FROM users WHERE email = $1)", [email])
   await open(third, 'learn')
   await third.waitForSelector('.my-card--ended')
   await inspect(third, lang, 'learn after the end')
@@ -998,7 +1070,7 @@ async function buyFlow(lang) {
   await third.waitForSelector(`main a.button[href="#/courses/${slug}"]`)
   await inspect(third, lang, 'lesson after the end')
   // Signed out on the server while the page is open: it offers to sign in.
-  await app.db.query("DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE phone LIKE '%' || $1)", [phone.slice(-8)])
+  await app.db.query("DELETE FROM sessions WHERE user_id = (SELECT id FROM users WHERE email = $1)", [email])
   await open(third, `courses/${slug}`)
   await open(third, lesson)
   await third.waitForSelector('main a.button[href^="#/login"]')
@@ -1017,10 +1089,10 @@ async function accountPages() {
   await open(staff, 'login')
   await shot(staff, 'account', 1280)
   await press(staff, 'အကောင့်ထွက်ရန်')
-  await staff.waitForSelector('main [name=phone]')
+  await staff.waitForSelector('main [name=email]')
   await inspect(staff, 'my', 'login')
   await shot(staff, 'login', 390)
-  await fill(staff, 'phone', invited.phone)
+  await fill(staff, 'email', invited.email)
   await fill(staff, 'password', 'wrong-password')
   const before = faults.length
   await press(staff, 'အကောင့်ဝင်ရန်')
@@ -1035,6 +1107,7 @@ async function accountPages() {
   // Recruitment: an application becomes an instructor link.
   await open(staff, 'staff/applications')
   await fill(staff, 'name', 'Test Teacher')
+  await fill(staff, 'email', makeEmail())
   await fill(staff, 'phone', makePhone())
   await fill(staff, 'experience', 'TOPIK 5, two years of teaching')
   await press(staff, 'ပို့ရန်')
@@ -1128,7 +1201,7 @@ async function accountPages() {
   // Staff invite a student, who watches and takes the quiz.
   await open(staff, 'staff/people')
   await fill(staff, 'name', 'Test Student')
-  await fill(staff, 'phone', makePhone())
+  await fill(staff, 'email', makeEmail())
   await staff.select('main [name=courseSlug]', COURSE)
   await press(staff, 'လင့်ခ် ပြုလုပ်ရန်')
   await staff.waitForSelector('.invite-link code')
@@ -1140,7 +1213,7 @@ async function accountPages() {
   await press(staff, 'လင့်ခ်ကူးရန်')
   await staff.waitForFunction(() => document.querySelector('.invite-link button').textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' ') === 'ကူးပြီးပါပြီ')
   await fill(staff, 'name', 'Second Student')
-  await fill(staff, 'phone', makePhone())
+  await fill(staff, 'email', makeEmail())
   await press(staff, 'လင့်ခ် ပြုလုပ်ရန်')
   await staff.waitForFunction((old) => document.querySelector('.invite-link code').textContent !== old, {}, studentLink)
   if ((await staff.$eval('.invite-link button', (item) => item.textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' '))) !== 'လင့်ခ်ကူးရန်') faults.push('a new link says it was already copied')
@@ -1376,7 +1449,7 @@ async function sampleStudent(lang) {
   await page.waitForFunction(() => window.location.hash === '#/' && document.querySelector('.navbar__actions a[href="#/login"]'))
   await page.click('.navbar__actions a[href="#/login"]')
   await page.waitForSelector('.demo-student dd')
-  await fill(page, 'phone', '123456')
+  await fill(page, 'email', '123456')
   await fill(page, 'password', '123456')
   await page.click('main form > .button')
   await page.waitForSelector('.my-card[href^="#/learn/"]')

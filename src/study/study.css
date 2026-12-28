@@ -769,6 +769,10 @@
     color: #8c1d33;
   }
 
+  .error-note .actions {
+    margin-top: 12px;
+  }
+
   .pre {
     white-space: pre-line;
   }

@@ -7,7 +7,7 @@ import HelpPage from '../pages/HelpPage'
 import LevelTestPage from '../pages/LevelTestPage'
 import './study.css'
 
-const ACCOUNT_PAGES = ['login', 'register', 'join', 'apply', 'learn', 'sample-student', 'lesson', 'test', 'studio', 'staff', 'work']
+const ACCOUNT_PAGES = ['login', 'register', 'forgot', 'join', 'apply', 'learn', 'sample-student', 'lesson', 'test', 'studio', 'staff', 'work']
 
 const TEXT = {
   title: L('အကောင့် မဖွင့်သေးပါ', 'Accounts aren’t open yet', '아직 계정 서비스를 열지 않았습니다'),

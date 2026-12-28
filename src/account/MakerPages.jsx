@@ -6,7 +6,7 @@ import { L, fill, useLang } from '../lib/lang'
 import { findPaymentMethod } from '../lib/payment'
 import CataloguePanel from './CataloguePanel'
 import { ApplicationForm } from './EntryPages'
-import { Action, ErrorNote, Field, Form, InviteLink, Loaded } from './Form'
+import { Action, EmailInput, ErrorNote, Field, Form, InviteLink, Loaded } from './Form'
 import { QuestionDesk } from './Questions'
 import { APPLICATION, ROLES, STATUS, courseTitle } from './words'
 
@@ -25,7 +25,6 @@ const TEXT = {
   catalogue: L('ဆရာနဲ့ သင်တန်းများ', 'Teachers and courses', '선생님·강좌'),
   lessons: L('သင်ခန်းစာ ပြုလုပ်ခြင်း', 'Lesson production', '강의 제작'),
   applications: L('ဆရာလျှောက်လွှာများ', 'Applications', '선생님 지원'),
-  unchecked: L('ဖုန်းနံပါတ် မစစ်ရသေး', 'Phone not checked', '전화번호 미확인'),
   people: L('အကောင့်များ', 'Accounts', '계정'),
   approvedCount: L('အတည်ပြုပြီး', 'approved', '승인'),
   noApplications: L('လျှောက်လွှာ မရှိသေးပါဘူး။', 'No applications yet.', '아직 지원서가 없습니다.'),
@@ -36,11 +35,11 @@ const TEXT = {
   invite: L('အကောင့်ဖိတ်ရန်', 'Invite a person', '계정 초대'),
   role: L('အခန်းကဏ္ဍ', 'Role', '역할'),
   name: L('အမည်', 'Name', '이름'),
-  phone: L('ဖုန်းနံပါတ်', 'Phone number', '전화번호'),
+  email: L('အီးမေးလ်', 'Email', '이메일'),
   makeLink: L('လင့်ခ် ပြုလုပ်ရန်', 'Make the link', '링크 만들기'),
   search: L('ရှာရန်', 'Search', '찾기'),
-  searchBy: L('နာမည် ဒါမှမဟုတ် ဖုန်းနံပါတ်', 'Name or phone number', '이름 또는 전화번호'),
-  nobody: L('ဒီနာမည် ဒါမှမဟုတ် ဖုန်းနံပါတ်နဲ့ အကောင့် မတွေ့ပါဘူး။', 'No account has this name or number.', '이 이름이나 번호의 계정이 없습니다.'),
+  searchBy: L('နာမည်၊ အီးမေးလ် ဒါမှမဟုတ် ဖုန်းနံပါတ်', 'Name, email or phone number', '이름, 이메일 또는 전화번호'),
+  nobody: L('အဲဒီလို အကောင့် မတွေ့ပါဘူး။', 'No account matches this.', '맞는 계정이 없습니다.'),
   reset: L('စကားဝှက် ပြန်သတ်မှတ်ရန်', 'Reset password', '비밀번호 재설정'),
   disable: L('ပိတ်ရန်', 'Disable', '사용 중지'),
   enable: L('ပြန်ဖွင့်ရန်', 'Enable', '다시 사용'),
@@ -158,7 +157,7 @@ function Applications() {
                     <strong>{item.name}</strong>{' '}
                     <span className="status">{t(APPLICATION[item.status])}</span>
                     <p className="small">
-                      {t(EXAMS.find((exam) => exam.id === item.exam).name)} | {item.phone}
+                      {t(EXAMS.find((exam) => exam.id === item.exam).name)} | <span className="address">{item.email}</span> | {item.phone}
                     </p>
                     <p className="pre">{item.experience}</p>
                     {item.sample_url && (
@@ -230,8 +229,8 @@ function People() {
           <Field label={TEXT.name}>
             <input name="name" required maxLength={80} autoComplete="off" />
           </Field>
-          <Field label={TEXT.phone}>
-            <input name="phone" type="tel" required maxLength={40} autoComplete="off" />
+          <Field label={TEXT.email}>
+            <EmailInput autoComplete="off" />
           </Field>
           {role === 'student' && (
             <Field label={TEXT.course}>
@@ -256,11 +255,11 @@ function People() {
               <li key={person.id}>
                 <div>
                   <strong>{person.name}</strong> <span className="status">{t(ROLES[person.role])}</span>{' '}
-                  {!person.phone_confirmed && <span className="status">{t(TEXT.unchecked)}</span>}{' '}
                   {!person.active && <span className="status status--off">{t(TEXT.disabled)}</span>}
                   {person.materials && <span className="status status--approved">{t(TEXT.hasMaterials)}</span>}
                   <p className="small">
-                    {person.phone}
+                    <span className="address">{person.email}</span>
+                    {person.phone && ` · ${person.phone}`}
                   </p>
                   {person.courses.map(({ slug, endsAt }) => (
                     <p key={slug} className="small">
@@ -331,7 +330,7 @@ function Sales() {
                 <span>
                   <strong>{t(courseTitle(row))}</strong>
                   <span className="small">
-                    {[row.name, row.phone, date(row.created_at), findPaymentMethod(row.paid_with)?.name, row.method === 'test' && t(TEXT.test)].filter(Boolean).join(' · ')}
+                    {[row.name, row.email, date(row.created_at), findPaymentMethod(row.paid_with)?.name, row.method === 'test' && t(TEXT.test)].filter(Boolean).join(' · ')}
                   </span>
                 </span>
                 <span className="history__price">{row.amount_mmk > 0 && priceOf(row.amount_mmk, { t, n })}</span>

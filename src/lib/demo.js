@@ -1,6 +1,7 @@
 import { forStudent } from '../../server/content.js'
 import { ABOUT, COURSE_DAYS, SAMPLES, STAGES, TEST_RULES } from '../../server/sample-courses.js'
 import { SAMPLE_EXAMS, SAMPLE_MATERIALS } from '../../server/sample-materials.js'
+import { codeDigits, normaliseEmail, normalisePhone, passwordProblem, registrationProblem } from '../../server/rules.js'
 import { nextLesson, results, shown } from '../../server/shapes.js'
 import { PAYMENT_METHODS } from './payment.js'
 import { load, save } from './storage.js'
@@ -15,8 +16,11 @@ const KEY = 'miristudy-demo'
 const DAY = 86400000
 const LATE = 15000 // A test closes this long after its end, as on the server.
 const USER = { id: 'demo', name: 'Kyle', role: 'student' }
-const PHONE = '09000000000'
-const NOBODY = { user: false, courses: {}, purchases: [], progress: {}, notes: {}, quizzes: {}, exams: [], questions: [] }
+const PROFILE = { email: 'kyle@example.com', name: USER.name, phone: '', birthDate: '2004-03-15' }
+// No letter is sent, so the page shows the code.
+const CODE = '123456'
+// `profile`: what was typed in the registration form. Never the password.
+const NOBODY = { user: false, waiting: null, profile: PROFILE, courses: {}, purchases: [], progress: {}, notes: {}, quizzes: {}, exams: [], questions: [] }
 
 // Kept here too, because private browsing can block the storage.
 let memory = NOBODY
@@ -149,7 +153,7 @@ function lessonPage(state, id) {
     member: owned,
     book: false,
     exam: owned,
-    mark: state.user && !lesson.free ? PHONE : null,
+    mark: state.user && !lesson.free ? state.profile.email : null,
     materials: lesson.free ? KINDS.map((kind) => ({ kind, lang: 'my', content: forStudent(kind, SAMPLE_MATERIALS[course.slug][kind]), pdf: false })) : [],
     best: top && { score: top.score, total: top.total },
   }
@@ -325,16 +329,16 @@ function submitExam(state, id, body) {
 // ------------------------------------------------------------ questions
 
 // Nobody is there to answer, so these stay the student's own.
-const question = ({ id, text: body, at }) => ({ id, name: USER.name, text: body, at, hidden: false, mine: true, answers: [] })
+const question = (state) => ({ id, text: body, at }) => ({ id, name: state.profile.name, text: body, at, hidden: false, mine: true, answers: [] })
 
 function lessonQuestions(state, id) {
   ownCourse(state, openLesson(state, id).slug)
-  return { questions: state.questions.filter((row) => row.lesson === id).map(question) }
+  return { questions: state.questions.filter((row) => row.lesson === id).map(question(state)) }
 }
 function courseQuestions(state, slug) {
   ownCourse(state, slug)
   const rows = state.questions.map((row) => ({ row, lesson: place(state, row.lesson) })).filter(({ lesson }) => lesson.slug === slug)
-  return { questions: rows.map(({ row, lesson }) => ({ ...question(row), lesson: { id: lesson.id, title: lesson.title } })) }
+  return { questions: rows.map(({ row, lesson }) => ({ ...question(state)(row), lesson: { id: lesson.id, title: lesson.title } })) }
 }
 function ask(state, lesson, body) {
   ownCourse(state, openLesson(state, lesson).slug)
@@ -355,11 +359,44 @@ function removeQuestion(state, id) {
 
 // --------------------------------------------------------------- routes
 
-const me = (state) => ({ user: state.user ? USER : null, may: { materials: false, answers: false }, recruiting: false, registering: false, payments: 'test' })
+const userOf = ({ profile }) => ({ ...USER, name: profile.name })
+const me = (state) => ({ user: state.user ? userOf(state) : null, may: { materials: false, answers: false }, recruiting: false, registering: false, mail: false, payments: 'test' })
 /** One press makes the example student. Signing out forgets everything it did. */
 function enter(state) {
-  write({ ...state, user: true })
+  write({ ...state, user: true, profile: PROFILE })
   return { user: USER }
+}
+
+const asked = () => ({ id: 'demo', seconds: 60, minutes: 10, demo: CODE })
+const checkCode = ({ code }) => codeDigits(code) === CODE || fail('code_wrong')
+
+/** Registering can be tried to the end. It opens the same example student, under the name that was typed. */
+function register(state, body) {
+  const name = String(body.name ?? '').trim() || fail('field_missing', { field: 'name' })
+  const problem = registrationProblem(body)
+  if (problem) fail(problem)
+  write({ ...state, waiting: { email: normaliseEmail(body.email), name, phone: normalisePhone(body.phone) ?? '', birthDate: body.birthDate } })
+  return asked()
+}
+function confirm(state, body) {
+  checkCode(body)
+  const next = { ...NOBODY, user: true, profile: state.waiting ?? fail('code_expired') }
+  write(next)
+  return { user: userOf(next) }
+}
+const forgot = (_state, { email }) => (normaliseEmail(email) ? asked() : fail('email_wrong'))
+function reset(state, body) {
+  const problem = passwordProblem(String(body.password ?? ''), '')
+  if (problem) fail(problem)
+  checkCode(body)
+  write({ ...state, user: true })
+  return { user: userOf(state) }
+}
+function saveAccount(state, { name, phone }) {
+  if (!String(name ?? '').trim()) fail('field_missing', { field: 'name' })
+  if (String(phone ?? '').trim() && !normalisePhone(phone)) fail('phone_wrong')
+  write({ ...state, profile: { ...state.profile, name: name.trim(), phone: normalisePhone(phone) ?? '' } })
+  return {}
 }
 function leave() {
   write(NOBODY)
@@ -372,6 +409,13 @@ const ROUTES = [
   ['GET', '/me', me, visitor],
   ['POST', '/sample-student', enter, visitor],
   ['POST', '/login', () => fail('trial_only'), visitor],
+  ['POST', '/register', register, visitor],
+  ['POST', '/register/confirm', confirm, visitor],
+  ['POST', '/codes/resend', asked, visitor],
+  ['POST', '/password/forgot', forgot, visitor],
+  ['POST', '/password/reset', reset, visitor],
+  ['GET', '/account', (state) => state.profile],
+  ['POST', '/account', saveAccount],
   ['POST', '/logout', leave, visitor],
   ['GET', '/catalogue', catalogue, visitor],
   ['GET', '/teachers/([^/]+)', teacherPage, visitor],

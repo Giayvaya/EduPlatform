@@ -120,7 +120,7 @@ test('staff write the test, and a hidden one is not there for students', async (
 
 // ----------------------------------------------------- questions and answers
 
-test('a question: the course sees it with a name and no phone, and it is new until the student looks', async () => {
+test('a question: the course sees it with a name and no address, and it is new until the student looks', async () => {
   const url = `/lessons/${lessons[0]}/questions`
   const [asker, reader] = await Promise.all([student(COURSE), student(COURSE)])
   assert.equal((await outsider.get(url)).code, 'course_needed', 'a free lesson is not enough')
@@ -141,7 +141,7 @@ test('a question: the course sees it with a name and no phone, and it is new unt
   const raw = await reader.get(url)
   const seen = raw.data.questions.find((item) => item.id === id)
   assert.deepEqual([seen.text, seen.mine, seen.answers.length, seen.answers[0].name], ['Why is it 임니다?', false, 1, null])
-  assert.ok(!raw.raw.toString().includes(asker.phone.slice(3)))
+  assert.ok(!raw.raw.toString().includes(asker.email))
   assert.equal(await fresh(), true, 'another reader does not count')
   await ok(asker.get(url))
   assert.equal(await fresh(), false)
@@ -185,7 +185,7 @@ test('the Q&A of a course: every lesson in one list, and reading it marks the an
   const find = (id) => list.find((item) => item.id === id)
   assert.deepEqual([find(first.id).lesson.id, find(second.id).lesson.id, find(elsewhere.id)], [lessons[0], lessons[1], undefined])
   assert.deepEqual([find(first.id).mine, find(first.id).answers.length], [false, 1])
-  assert.ok(!raw.raw.toString().includes(asker.phone.slice(3)))
+  assert.ok(!raw.raw.toString().includes(asker.email))
   assert.equal(await isFresh(), true, 'another reader does not count')
   const own = (await ok(asker.get(url))).questions
   assert.deepEqual(own.slice(0, 2).map((item) => item.id), [second.id, first.id], 'the own questions come first')

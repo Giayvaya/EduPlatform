@@ -59,7 +59,7 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
 
   const purchases = async () => ({
     purchases: await db.query(
-      `SELECT p.id, p.course_slug, p.amount_mmk, p.days, p.method, p.paid_with, p.status, p.created_at, u.display_name AS name, u.phone,
+      `SELECT p.id, p.course_slug, p.amount_mmk, p.days, p.method, p.paid_with, p.status, p.created_at, u.display_name AS name, u.email,
               c.title_my, c.title_en, c.title_ko
        FROM purchases p JOIN users u ON u.id = p.user_id JOIN courses c ON c.slug = p.course_slug
        ORDER BY p.created_at DESC LIMIT 500`,
@@ -247,7 +247,7 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
         [lesson.course_slug, user?.id ?? null],
       ),
       db.query(
-        `SELECT u.phone, p.seconds, p.done, n.body AS note FROM users u
+        `SELECT u.email, p.seconds, p.done, n.body AS note FROM users u
          LEFT JOIN lesson_progress p ON p.user_id = u.id AND p.lesson_id = $2
          LEFT JOIN lesson_notes n ON n.user_id = u.id AND n.lesson_id = $2 WHERE u.id = $1`,
         [user?.id ?? null, lesson.id],
@@ -275,7 +275,7 @@ export function createLearning({ db, audit, openLesson, closeLate, payments = 'o
       book: all && course.book,
       exam: all && course.exam,
       // Moves over the picture, so a copy shows who made it. Free lessons are for everyone.
-      mark: user?.role === 'student' && !lesson.is_free ? mine.phone : null,
+      mark: user?.role === 'student' && !lesson.is_free ? mine.email : null,
     }
   }
 

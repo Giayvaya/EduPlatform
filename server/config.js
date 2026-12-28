@@ -2,6 +2,7 @@ import path from 'node:path'
 import { createAi } from './ai.js'
 import { createApp } from './app.js'
 import { openDatabase } from './db/index.js'
+import { printLetter } from './mail.js'
 import { printPdf } from './pdf.js'
 import { openDiskStorage } from './storage.js'
 
@@ -37,6 +38,9 @@ export async function startApp() {
     payments: paymentMode(process.env),
     recruiting: process.env.RECRUITING_OPEN === '1',
     registering: process.env.REGISTRATION_OPEN !== '0',
+    // No mail service is chosen yet, so on the public site nobody can register or ask for a new password alone.
+    sendMail: production ? null : printLetter,
+    answerAfter: 1500,
     // On Vercel every request comes through its proxy, which sets this header itself.
     addressOf: (req) => (process.env.VERCEL && req.headers['x-real-ip']) || req.socket.remoteAddress || '',
   })
