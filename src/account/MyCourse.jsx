@@ -1,3 +1,4 @@
+import Facts from '../components/Facts'
 import CourseRoom, { RoomLessons, RoomPanel, RoomRow } from '../components/dashboard/CourseRoom'
 import { BookOpenIcon, NotesIcon, QuestionIcon, QuizIcon } from '../components/dashboard/DashboardIcons'
 import { SHARED, categoryName, timeLeft } from '../data/catalogue'
@@ -67,7 +68,7 @@ export default function MyCourse({ course, data, part, person, reload }) {
       id={course.slug}
       part={part}
       title={t(course.title)}
-      intro={[t(categoryName(course.exam)), t(course.teacher), course.active ? timeLeft(course.endsAt, { t, n }) : t(SHARED.ended)].filter(Boolean).join(' · ')}
+      intro={<Facts items={[t(categoryName(course.exam)), t(course.teacher), course.active ? timeLeft(course.endsAt, { t, n }) : t(SHARED.ended)]} />}
       progress={{ done: course.done, total: course.lessons }}
       person={person}
       fresh={fresh.length}

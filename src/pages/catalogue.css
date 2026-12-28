@@ -1,12 +1,4 @@
 /* The teacher page, the course page and the teacher row on Courses. */
-.teacher-photo {
-  flex: none;
-  width: 96px;
-  height: 96px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
 .teacher-row {
   margin-bottom: 36px;
 }
@@ -117,6 +109,26 @@
     width: 132px;
     height: 132px;
     border: 5px solid rgb(255 255 255 / 22%);
+  }
+
+  /* On a narrow screen the photo stands in the corner, beside the subject. */
+  @media (max-width: 899px) {
+    .band--tall .band__inner {
+      position: relative;
+    }
+
+    .band--tall .teacher-photo {
+      position: absolute;
+      top: 4px;
+      right: 24px;
+      width: 88px;
+      height: 88px;
+      border-width: 3px;
+    }
+
+    .band--tall .tags {
+      padding-right: 104px;
+    }
   }
 
   .band__teacher {
@@ -381,6 +393,20 @@
 
   .path [aria-current] .small {
     color: var(--gold);
+  }
+
+  /* On a phone the steps are one list: the number, then the name. */
+  @media (max-width: 640px) {
+    .path {
+      flex-direction: column;
+    }
+
+    .path li {
+      flex: none;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: baseline;
+      gap: 14px;
+    }
   }
 
   .ticks {

@@ -1,3 +1,5 @@
+import './TeacherPhoto.css'
+
 /** The teacher's photo, or a plain figure while there is none. The name is always written next to it. */
 export default function TeacherPhoto({ teacher }) {
   if (teacher.photo) return <img className="teacher-photo" src={teacher.photo} alt="" width={96} height={96} loading="lazy" />

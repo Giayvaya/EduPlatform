@@ -1,4 +1,5 @@
 import { ErrorNote } from '../account/Form'
+import Facts from '../components/Facts'
 import LessonPlayer from '../components/LessonPlayer'
 import PageBand, { PageParts } from '../components/PageBand'
 import TeacherPhoto from '../components/TeacherPhoto'
@@ -112,7 +113,7 @@ function Teacher({ teacher, stages, courses, taster, hidden }) {
                       <a key={course.slug} className="curriculum__course" href={`#/courses/${course.slug}`}>
                         <strong>{t(course.title)}</strong>
                         <span className="small">
-                          {[t(DIFFICULTY_NAMES[course.level]), fill(t(SHARED.lessons), { count: n(course.lessons) }), priceOf(course.price, { t, n })].join(' · ')}
+                          <Facts items={[t(DIFFICULTY_NAMES[course.level]), fill(t(SHARED.lessons), { count: n(course.lessons) }), priceOf(course.price, { t, n })]} />
                         </span>
                         <Icon name="arrow" size={18} />
                       </a>

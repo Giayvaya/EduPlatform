@@ -1,5 +1,6 @@
 import { L, fill, useLang } from '../../lib/lang'
 import Icon from '../../study/Icons'
+import Facts from '../Facts'
 import { BookOpenIcon, NotesIcon, QuestionIcon, QuizIcon, VideoIcon } from './DashboardIcons'
 import DashboardFrame from './DashboardFrame'
 import './CourseRoom.css'
@@ -105,12 +106,12 @@ export function RoomLessons({ next, lessons, children }) {
   )
 }
 
-/** One box: a heading and its lines. When there are none: an icon, the sentence in `empty`, and `action`, a way to go on. */
-export function RoomPanel({ title, empty, icon: EmptyIcon = NotesIcon, action, children }) {
+/** One box: a heading and its lines. When there are none: an icon, the sentence in `empty`, and `action`, a way to go on. `only`: the page has nothing else, so its own title is enough. */
+export function RoomPanel({ title, only, empty, icon: EmptyIcon = NotesIcon, action, children }) {
   const { t } = useLang()
   return (
     <section className="dashboard__panel">
-      <h2>{t(title)}</h2>
+      <h2 className={only ? 'sr-only' : undefined}>{t(title)}</h2>
       {empty ? (
         <div className="room-empty">
           <span aria-hidden="true">
@@ -143,7 +144,7 @@ export function RoomRow({ mark, look, title, href, download, facts = [], state, 
       )}
       <div className="room-row__text">
         <p>{href ? <a href={href} download={download} {...beside} aria-label={action && `${action}: ${title}`}>{title}</a> : title}</p>
-        <p className="dashboard__code">{facts.filter(Boolean).join(' · ')}</p>
+        <p className="dashboard__code"><Facts items={facts} /></p>
       </div>
       {state && <span className={`room-row__state ${tone ? `room-row__state--${tone}` : ''}`}>{state}</span>}
       {href && action && (

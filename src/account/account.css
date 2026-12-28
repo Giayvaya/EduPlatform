@@ -764,6 +764,29 @@
     font-weight: 400;
   }
 
+  /* On a phone each fact is one line, and the button that starts the test is easy to reach. */
+  @media (max-width: 480px) {
+    .test__facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .test__facts > div {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .test__facts dd {
+      text-align: right;
+    }
+
+    .test > .button {
+      width: 100%;
+    }
+  }
+
   .test .ticks {
     margin-bottom: 28px;
   }
@@ -916,6 +939,18 @@
     margin-top: 16px;
   }
 
+  /* On a phone: the mark over the full width, and the two directions side by side below it. */
+  @media (max-width: 640px) {
+    .class__bar .button {
+      flex: 1 1 0;
+    }
+
+    .class__bar .class__done {
+      flex-basis: 100%;
+      order: -1;
+    }
+  }
+
   .class__done[aria-pressed='true'] {
     background: var(--ged-soft);
     color: var(--ged);
@@ -1046,6 +1081,10 @@
 
   .parts .core {
     background: var(--korean-soft);
+  }
+
+  .parts .form + .empty {
+    margin-top: 24px;
   }
 
   .parts section > h3 {

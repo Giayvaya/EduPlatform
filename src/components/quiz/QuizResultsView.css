@@ -289,6 +289,19 @@
   color: var(--qz-navy);
 }
 
+/* Both buttons stay on one line of a phone when they fit, and otherwise share the full width. */
+@media (max-width: 640px) {
+  .quiz-results__nav-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .quiz-results__nav-row > * {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
 @media (max-width: 768px) {
   .quiz-results-hero {
     flex-direction: column;

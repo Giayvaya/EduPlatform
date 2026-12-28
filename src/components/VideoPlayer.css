@@ -43,7 +43,8 @@
   height: 76px;
   margin: auto;
   border-radius: 50%;
-  background: rgb(20 43 77 / 82%);
+  background: rgb(20 43 77 / 88%);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 70%);
   pointer-events: none;
 }
 
@@ -124,7 +125,7 @@
   white-space: nowrap;
 }
 
-.study .page .player-box__controls input[type='range'] {
+:is(.study .page, .classroom-page) .player-box__controls input[type='range'] {
   flex: 1 0 100%;
   min-height: 0;
   height: 44px;
@@ -177,6 +178,11 @@
 @media (max-width: 480px) {
   .player-box__sound {
     display: none !important;
+  }
+
+  .player-box__controls {
+    gap: 0;
+    padding-inline: 4px;
   }
 
   .player-box__time {

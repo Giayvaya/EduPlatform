@@ -100,7 +100,7 @@ body:lang(ko) {
 }
 
 /* Burmese digits hang below the line, so large numbers need the height too. */
-:lang(my) :is(.quiz-results-hero__pct, .curriculum-stat__num, .courses-page__count-number) {
+:lang(my) :is(.quiz-results-hero__pct, .courses-page__count-number) {
   line-height: 1.6;
 }
 
@@ -118,6 +118,15 @@ h4 {
   color: var(--color-navy);
   line-height: 1.25;
   text-wrap: balance;
+}
+
+h1,
+h2 {
+  font-family: var(--font-serif);
+}
+
+.fact {
+  display: inline-block;
 }
 
 p {

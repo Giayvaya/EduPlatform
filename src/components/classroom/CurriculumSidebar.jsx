@@ -6,11 +6,8 @@ import './CurriculumSidebar.css'
 
 const TEXT = {
   label: L('သင်ခန်းစာ စာရင်း', 'Lesson list', '강의 목록'),
-  progress: L('သင်တန်း တိုးတက်မှု', 'Course progress', '강좌 진도'),
-  total: L('စုစုပေါင်း', 'Total', '전체'),
   completed: L('ပြီးပါပြီ', 'Completed', '완료'),
   notCompleted: L('မပြီးသေးပါ', 'Not completed', '미완료'),
-  remaining: L('ကျန်', 'Remaining', '남음'),
   curriculum: L('သင်ခန်းစာများ', 'Course content', '강의 구성'),
   chapters: L('အခန်း {count} ခန်း', '{count} chapters', '총 {count}장'),
   done: L('{total} ခုထဲက {done} ခု ပြီး', '{done}/{total} completed', '{done}/{total} 완료'),
@@ -21,9 +18,6 @@ export default function CurriculumSidebar({
   chapters,
   activeLessonId,
   completedLessonIds,
-  totalLessons,
-  completedCount,
-  progressPercent,
   onSelectLesson,
 }) {
   const { t, n } = useLang()
@@ -31,8 +25,6 @@ export default function CurriculumSidebar({
   const [expandedChapters, setExpandedChapters] = useState(() =>
     chapters.map((chapter) => chapter.id),
   )
-
-  const remainingLessons = Math.max(0, totalLessons - completedCount)
 
   const handleToggleChapter = (chapterId) => {
     setExpandedChapters((prev) =>
@@ -44,44 +36,6 @@ export default function CurriculumSidebar({
 
   return (
     <aside className="curriculum-sidebar" aria-label={t(TEXT.label)}>
-      {/* Course Progress Summary Card */}
-      <div className="curriculum-progress-card">
-        <div className="curriculum-progress-card__top">
-          <h2 className="curriculum-progress-card__title">{t(TEXT.progress)}</h2>
-          <span className="curriculum-progress-card__pct">
-            {n(progressPercent)}%
-          </span>
-        </div>
-
-        <div
-          className="classroom-progress-bar classroom-progress-bar--light"
-          role="progressbar"
-          aria-valuenow={progressPercent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div
-            className="classroom-progress-bar__fill classroom-progress-bar__fill--lavender"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </div>
-
-        <div className="curriculum-progress-card__stats">
-          <div className="curriculum-stat curriculum-stat--powder">
-            <span className="curriculum-stat__num">{n(totalLessons)}</span>
-            <span className="curriculum-stat__label">{t(TEXT.total)}</span>
-          </div>
-          <div className="curriculum-stat curriculum-stat--sage">
-            <span className="curriculum-stat__num">{n(completedCount)}</span>
-            <span className="curriculum-stat__label">{t(TEXT.completed)}</span>
-          </div>
-          <div className="curriculum-stat curriculum-stat--peach">
-            <span className="curriculum-stat__num">{n(remainingLessons)}</span>
-            <span className="curriculum-stat__label">{t(TEXT.remaining)}</span>
-          </div>
-        </div>
-      </div>
-
       {/* Expandable Chapters & Lessons */}
       <div className="curriculum-list-card">
         <div className="curriculum-list-card__header">

@@ -20,15 +20,6 @@ export function PlayIcon({ size = 18 }) {
   )
 }
 
-export function PauseIcon({ size = 18 }) {
-  return (
-    <svg {...iconProps(size)} fill="currentColor" stroke="none">
-      <rect x="6.5" y="5" width="4" height="14" rx="1" />
-      <rect x="13.5" y="5" width="4" height="14" rx="1" />
-    </svg>
-  )
-}
-
 export function ChevronDownIcon({ size = 17 }) {
   return (
     <svg {...iconProps(size)}>

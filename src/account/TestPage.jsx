@@ -140,7 +140,6 @@ function Intro({ exam, open }) {
   return (
     <>
       <h1>{t(TEXT.test)}</h1>
-      <p className="lead">{exam.title}</p>
       <dl className="test__facts">
         {facts.map(([label, text, count]) => (
           <div key={label.en}>

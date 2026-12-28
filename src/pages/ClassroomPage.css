@@ -13,7 +13,7 @@
   --cls-white: #ffffff;
   --cls-border: #dde4ef;
 
-  min-height: 100vh;
+  min-height: calc(100vh - 200px);
   display: flex;
   flex-direction: column;
   background-color: var(--cls-cloud);
@@ -26,14 +26,14 @@
 }
 
 .classroom-main__inner {
-  max-width: 1320px;
+  max-width: var(--container-max);
   margin: 0 auto;
-  padding: 0 28px;
+  padding: 0 24px;
 }
 
 .classroom-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 340px;
   gap: 24px;
   align-items: start;
 }
@@ -51,19 +51,11 @@
   overflow: hidden;
 }
 
-.classroom-progress-bar--light {
-  background-color: var(--cls-lavender);
-}
-
 .classroom-progress-bar__fill {
   height: 100%;
-  background-color: var(--cls-sage);
+  background-color: var(--color-teal-light);
   border-radius: 999px;
   transition: width 0.25s ease;
-}
-
-.classroom-progress-bar__fill--lavender {
-  background-color: var(--color-teal);
 }
 
 /* Shared Content Panel (Materials & Notes) */
@@ -193,10 +185,6 @@
 }
 
 @media (max-width: 768px) {
-  .classroom-main__inner {
-    padding: 0 18px;
-  }
-
   .classroom-panel {
     padding: 18px 16px;
   }

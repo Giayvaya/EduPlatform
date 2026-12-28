@@ -90,6 +90,10 @@
   border-top: 1px solid var(--color-border-subtle);
 }
 
+.dashboard__panel > .sr-only + ul > .room-row:first-child {
+  border-top: 0;
+}
+
 /* A line that can be pressed lights up a little wider than its words. */
 .room-row:has(.room-row__text a):hover {
   background-color: var(--color-light-gray);
@@ -214,11 +218,8 @@
     flex-basis: calc(100% - 48px);
   }
 
-  .room-row__mark ~ .room-row__state:has(+ .btn) {
-    margin-left: 48px;
-  }
-
   .room-row__state + .btn {
     margin-left: auto;
+    padding-inline: 16px;
   }
 }

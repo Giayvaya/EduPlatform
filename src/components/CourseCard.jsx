@@ -2,6 +2,8 @@ import { DIFFICULTY_NAMES } from '../data/coursesData'
 import { SHARED, categoryName, priceOf } from '../data/catalogue'
 import { L, fill, useLang } from '../lib/lang'
 import { ArrowRightIcon, ClockSmallIcon, PlaySmallIcon } from './Icons'
+import Facts from './Facts'
+import TeacherPhoto from './TeacherPhoto'
 import './CourseCard.css'
 
 const TEXT = {
@@ -16,17 +18,13 @@ const ACCENT = { korean: 'navy', ielts: 'slate', ged: 'steel', igcse: 'steel' }
 /** One card for every course. A planned one says that it is coming, and has no teacher or price yet. */
 export default function CourseCard({ course }) {
   const { t, n } = useLang()
-  const category = t(categoryName(course.exam))
-  const difficultyClass = `catalog-card__difficulty catalog-card__difficulty--${course.level.toLowerCase()}`
   const thumbClass = `catalog-card__thumb catalog-card__thumb--${ACCENT[course.exam]}`
 
   return (
     <article className="catalog-card">
-      <div className={thumbClass} aria-hidden="true">
+      <div className={thumbClass}>
         <div className="catalog-card__thumb-top">
-          <span className="catalog-card__thumb-code">
-            {category}
-          </span>
+          <span className="catalog-card__category">{t(categoryName(course.exam))}</span>
           {(course.sample || course.planned) && (
             <span className={`catalog-card__demo-badge ${course.planned ? 'catalog-card__demo-badge--soon' : ''}`}>
               {t(course.planned ? SHARED.soon : TEXT.demo)}
@@ -41,25 +39,16 @@ export default function CourseCard({ course }) {
       </div>
 
       <div className="catalog-card__body">
-        <div className="catalog-card__tags">
-          <span className="catalog-card__category">
-            {category}
-          </span>
-          <span className={difficultyClass}>
-            {t(DIFFICULTY_NAMES[course.level])}
-          </span>
-        </div>
-
         <h3 className="catalog-card__title">{t(course.title)}</h3>
         <p className="catalog-card__description">{t(course.intro)}</p>
 
         <div className="catalog-card__instructor">
-          <span className="catalog-card__instructor-name">
-            {t(course.teacher?.name ?? TEXT.noTeacher)}
-          </span>
-          <span className="catalog-card__instructor-role">
-            {t(TEXT.teacher)}
-          </span>
+          <TeacherPhoto teacher={course.teacher ?? {}} />
+          <p>
+            <span className="catalog-card__instructor-name">{t(course.teacher?.name ?? TEXT.noTeacher)}</span>
+            {course.teacher && <span className="catalog-card__instructor-role">{t(TEXT.teacher)}</span>}
+          </p>
+          <span className="catalog-card__difficulty">{t(DIFFICULTY_NAMES[course.level])}</span>
         </div>
 
         <div className="catalog-card__footer">
@@ -67,7 +56,9 @@ export default function CourseCard({ course }) {
             <strong>{priceOf(course.price, { t, n })}</strong>
             <span className="catalog-card__duration">
               <ClockSmallIcon size={15} />
-              {[fill(t(SHARED.lessons), { count: n(course.lessons) }), course.days && fill(t(SHARED.days), { count: n(course.days) })].filter(Boolean).join(' · ')}
+              <span>
+                <Facts items={[fill(t(SHARED.lessons), { count: n(course.lessons) }), course.days && fill(t(SHARED.days), { count: n(course.days) })]} />
+              </span>
             </span>
           </p>
           {course.taster && (

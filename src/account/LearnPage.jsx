@@ -130,7 +130,7 @@ function PurchaseReceipt({ data: { purchases, courses }, id }) {
 function Purchases({ data: { purchases } }) {
   const { t, n, date } = useLang()
   return (
-    <RoomPanel title={TEXT.history} empty={purchases.length === 0 && TEXT.noHistory} icon={ReceiptIcon} action={{ href: '#/courses', label: TEXT.browse }}>
+    <RoomPanel title={TEXT.history} only empty={purchases.length === 0 && TEXT.noHistory} icon={ReceiptIcon} action={{ href: '#/courses', label: TEXT.browse }}>
       <ul>
         {purchases.map((row) => (
           <RoomRow

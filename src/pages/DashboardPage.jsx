@@ -4,6 +4,7 @@ import CourseRoom, { RoomLessons, RoomPanel, RoomRow } from '../components/dashb
 import DashboardFrame from '../components/dashboard/DashboardFrame'
 import QuestionBoard from '../components/dashboard/QuestionBoard'
 import { BookOpenIcon, QuizIcon } from '../components/dashboard/DashboardIcons'
+import Facts from '../components/Facts'
 import { InfoIcon } from '../components/Icons'
 import { clearLessonNotes, getClassroomCourseById, getFlatLessons, loadLessonNotes } from '../data/classroomData'
 import {
@@ -178,7 +179,7 @@ export default function DashboardPage() {
   )
 
   const open = id === 'course' && COURSES.find((course) => course.id === rest[0])
-  if (open) return <DemoRoom course={open} part={rest[1]} lessonIds={lessonIds} notice={notice} asked={asked} setAsked={setAsked} />
+  if (open) return <DemoRoom course={open} part={rest[1]} lessonIds={lessonIds} asked={asked} setAsked={setAsked} />
 
   const tasksPanel = (
     <section className="dashboard__panel" aria-labelledby="tasks">
@@ -241,7 +242,7 @@ export default function DashboardPage() {
       <h2 id="reset">{t(TEXT.reset)}</h2>
       <p>{t(TEXT.resetBody)}</p>
       <div className="dashboard__reset">
-        <button type="button" className="btn btn-primary" onClick={reset}>
+        <button type="button" className="btn btn-secondary" onClick={reset}>
           {t(TEXT.resetButton)}
         </button>
         <p role="status">{wasReset && t(TEXT.wasReset)}</p>
@@ -288,7 +289,7 @@ const SAMPLE_QUESTIONS = DEMO_QUESTIONS.map(({ name, asked, answered, answer, ..
 }))
 
 /** Inside one demo course. `asked` are the visitor's own questions, kept in this browser. */
-function DemoRoom({ course, part, lessonIds, notice, asked, setAsked }) {
+function DemoRoom({ course, part, lessonIds, asked, setAsked }) {
   const { t, n, date } = useLang()
   const [attempts] = useState(loadQuizAttempts)
   const [written] = useState(loadLessonNotes)
@@ -396,9 +397,8 @@ function DemoRoom({ course, part, lessonIds, notice, asked, setAsked }) {
       id={course.id}
       part={part}
       title={t(course.title)}
-      intro={[course.code, fill(t(TEXT.sample), { name: course.instructor })].join(' · ')}
+      intro={<Facts items={[course.code, fill(t(TEXT.sample), { name: course.instructor })]} />}
       progress={{ done: lessons.filter((lesson) => lesson.done).length, total: lessons.length }}
-      notice={notice}
       views={views}
     />
   )

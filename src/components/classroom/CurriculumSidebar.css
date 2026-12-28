@@ -6,77 +6,11 @@
   top: 94px;
 }
 
-.curriculum-progress-card,
 .curriculum-list-card {
   background-color: var(--cls-white);
   border: 1px solid var(--cls-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
-}
-
-.curriculum-progress-card {
-  padding: 20px;
-}
-
-.curriculum-progress-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-}
-
-.curriculum-progress-card__title {
-  font-family: var(--font-serif);
-  font-size: 1.08rem;
-  font-weight: 700;
-  color: var(--cls-navy);
-}
-
-.curriculum-progress-card__pct {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--cls-navy);
-}
-
-.curriculum-progress-card__stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.curriculum-stat {
-  border-radius: var(--radius-sm);
-  padding: 10px 8px;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.curriculum-stat--powder {
-  background-color: var(--cls-powder-blue);
-}
-
-.curriculum-stat--sage {
-  background-color: var(--cls-sage);
-}
-
-.curriculum-stat--peach {
-  background-color: var(--cls-peach);
-}
-
-.curriculum-stat__num {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--cls-navy);
-  line-height: 1.2;
-}
-
-.curriculum-stat__label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #364c6b;
 }
 
 /* Curriculum List */

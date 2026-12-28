@@ -1,16 +1,14 @@
-import { CheckCircleIcon, ClockMetricIcon } from '../dashboard/DashboardIcons'
-import { L, fill, useLang } from '../../lib/lang'
+import { CheckCircleIcon } from '../dashboard/DashboardIcons'
+import { L, useLang } from '../../lib/lang'
 import { ChevronLeftIcon, ChevronRightIcon } from './ClassroomIcons'
 import './LessonDetails.css'
 
 const TEXT = {
+  about: L('သင်ခန်းစာအကြောင်း', 'About this lesson', '강의 소개'),
   previous: L('အရင်သင်ခန်းစာ', 'Previous lesson', '이전 강의'),
   next: L('နောက်သင်ခန်းစာ', 'Next lesson', '다음 강의'),
   completed: L('ပြီးပါပြီ', 'Completed', '완료'),
   mark: L('ပြီးပြီလို့ မှတ်ရန်', 'Mark as completed', '학습 완료하기'),
-  duration: L('ကြာချိန် - {minutes} မိနစ်', 'Length: {minutes} min', '길이: {minutes}분'),
-  lessonDone: L('သင်ခန်းစာ ပြီးပါပြီ', 'Lesson completed', '강의 완료'),
-  studying: L('လေ့လာဆဲ', 'In progress', '학습 중'),
   objectives: L('ဒီသင်ခန်းစာရဲ့ ရည်ရွယ်ချက်', 'What you’ll learn', '학습 목표'),
   instructor: L('ဆရာ', 'Teacher', '선생님'),
   bio: L(
@@ -30,10 +28,10 @@ export default function LessonDetails({
   onNext,
   onToggleComplete,
 }) {
-  const { t, n } = useLang()
+  const { t } = useLang()
 
   return (
-    <section className="lesson-details-card" aria-labelledby="lesson-info-title">
+    <section className="lesson-details-card" aria-label={t(TEXT.about)}>
       {/* Lesson Navigation & Completion Bar */}
       <div className="lesson-nav-bar">
         <div className="lesson-nav-bar__arrows">
@@ -71,25 +69,8 @@ export default function LessonDetails({
         </button>
       </div>
 
-      {/* Lesson Metadata & Description */}
+      {/* The title and the length stand above the video. */}
       <div className="lesson-details__body">
-        <div className="lesson-details__meta-row">
-          <span className="lesson-details__duration">
-            <ClockMetricIcon size={15} />
-            {fill(t(TEXT.duration), { minutes: n(lesson.minutes) })}
-          </span>
-          <span
-            className={`lesson-details__status-pill ${
-              isCompleted ? 'lesson-details__status-pill--done' : ''
-            }`}
-          >
-            {t(isCompleted ? TEXT.lessonDone : TEXT.studying)}
-          </span>
-        </div>
-
-        <h2 id="lesson-info-title" className="lesson-details__title">
-          {t(lesson.title)}
-        </h2>
         <p className="lesson-details__description">{t(lesson.description)}</p>
 
         {/* Learning Objectives */}

@@ -9,6 +9,11 @@
   flex: 1;
 }
 
+/* A short page keeps its grey down to the footer. */
+.app__main:has(.dashboard) {
+  background-color: var(--color-light-gray);
+}
+
 .app__main:focus {
   outline: none;
 }

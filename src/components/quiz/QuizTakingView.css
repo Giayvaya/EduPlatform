@@ -367,7 +367,7 @@
   margin-bottom: 10px;
 }
 
-.quiz-confirm__sub {
+.quiz-confirm__panel .quiz-confirm__sub {
   font-size: 0.85rem;
   color: var(--color-text-muted);
   margin-bottom: 22px;

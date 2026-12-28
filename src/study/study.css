@@ -633,7 +633,9 @@
 
   .guide {
     display: grid;
-    gap: 16px 48px;
+    grid-template-columns: 84px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px 20px;
     margin-top: 20px;
     padding: 28px 24px;
     border-radius: var(--radius-large);
@@ -647,9 +649,13 @@
   }
 
   .guide .exam-art {
-    height: 88px;
-    margin-top: 16px;
+    width: 100%;
+    height: auto;
     color: var(--exam);
+  }
+
+  .guide__facts {
+    grid-column: 1 / -1;
   }
 
   .guide .exam-art__accent {
@@ -805,9 +811,14 @@
 
   @media (min-width: 900px) {
     .guide {
-      grid-template-columns: 1fr 2fr;
+      grid-template-columns: 104px minmax(0, 1fr) minmax(0, 1.7fr);
+      gap: 36px;
       padding: 36px 40px;
       scroll-margin-top: 130px;
+    }
+
+    .guide__facts {
+      grid-column: auto;
     }
 
     .detail {

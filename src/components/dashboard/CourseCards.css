@@ -18,8 +18,13 @@
 
 .my-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
   gap: 20px;
+}
+
+/* Four courses make two rows of two, not three and one. */
+.my-cards:has(> :nth-child(4):last-child) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
 }
 
 .my-card {
@@ -115,6 +120,7 @@
 
 .my-card .my-card__body h3 {
   margin: 0;
+  font-family: var(--font-serif);
   font-size: 1.125rem;
   line-height: 1.4;
 }

@@ -32,12 +32,12 @@ export default function ExamGuidePage({ route }) {
       </p>
       {EXAM_GUIDES.map((guide) => (
         <section key={guide.id} id={`guide-${guide.id}`} className={`guide tone-${guide.exam}`}>
+          <ExamArt exam={guide.exam} letter={guide.id === 'eps' ? '일' : undefined} />
           <div>
             <h2>{guide.name}</h2>
             <p>{t(guide.about)}</p>
-            <ExamArt exam={guide.exam} letter={guide.id === 'eps' ? '일' : undefined} />
           </div>
-          <div>
+          <div className="guide__facts">
             <ul className="facts">
               {guide.facts.map((fact) => (
                 <li key={fact.en}>{t(fact)}</li>

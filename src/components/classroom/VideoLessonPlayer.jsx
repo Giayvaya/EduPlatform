@@ -1,16 +1,13 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { InfoIcon } from '../Icons'
+import VideoPlayer from '../VideoPlayer'
 import { L, fill, useLang } from '../../lib/lang'
-import { PauseIcon, PlayIcon, VideoOffIcon } from './ClassroomIcons'
+import { VideoOffIcon } from './ClassroomIcons'
 import './VideoLessonPlayer.css'
 
 const TEXT = {
   label: L('သင်ခန်းစာ ဗီဒီယို', 'Lesson video', '강의 영상'),
   minutes: L('{minutes} မိနစ်ခန့်', 'About {minutes} min', '약 {minutes}분'),
-  play: L('ဖွင့်ရန်', 'Play', '재생'),
-  pause: L('ခဏရပ်ရန်', 'Pause', '일시 정지'),
-  seek: L('ဗီဒီယို နေရာရွေးရန်', 'Video position', '재생 위치'),
-  watched: L('{percent}% ကြည့်ပြီး', '{percent}% watched', '{percent}% 시청'),
   notice: L(
     'ဒါက ဖွင့်ကြည့်ပုံကို ပြဖို့ ထည့်ထားတဲ့ နမူနာဗီဒီယိုပါ။ တကယ့် သင်ခန်းစာ ဗီဒီယိုတွေကို နောက်ပိုင်းမှာ ထည့်ပေးပါမယ်။',
     'This sample video only shows how the player works. Real lesson videos will be added later.',
@@ -29,42 +26,11 @@ const TEXT = {
   ),
 }
 
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return '0:00'
-  const mins = Math.floor(seconds / 60)
-  const secs = Math.floor(seconds % 60)
-  return `${mins}:${secs.toString().padStart(2, '0')}`
-}
-
 export default function VideoLessonPlayer({ lesson }) {
   const { t, n } = useLang()
-  const videoRef = useRef(null)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [duration, setDuration] = useState(0)
   const [videoError, setVideoError] = useState(false)
 
   const hasVideoSource = Boolean(lesson?.videoUrl) && !videoError
-
-  const handleTogglePlay = () => {
-    const videoEl = videoRef.current
-    if (!videoEl || !hasVideoSource) return
-
-    // Pausing quickly also ends play() with an error. A broken video is reported by onError.
-    if (videoEl.paused) videoEl.play().catch(() => {})
-    else videoEl.pause()
-  }
-
-  const handleSeek = (event) => {
-    const videoEl = videoRef.current
-    if (!videoEl || !duration) return
-    const nextTime = Number(event.target.value)
-    videoEl.currentTime = nextTime
-    setCurrentTime(nextTime)
-  }
-
-  const progressPercent =
-    duration > 0 ? Math.min(100, Math.round((currentTime / duration) * 100)) : 0
 
   return (
     <section className="video-player-card" aria-label={t(TEXT.label)}>
@@ -82,58 +48,7 @@ export default function VideoLessonPlayer({ lesson }) {
 
       {hasVideoSource ? (
         <div className="video-player-card__stage">
-          <video
-            ref={videoRef}
-            className="video-player-card__video"
-            src={`${import.meta.env.BASE_URL}${lesson.videoUrl}`}
-            preload="metadata"
-            playsInline
-            controls
-            onPlay={() => setIsPlaying(true)}
-            onPause={() => setIsPlaying(false)}
-            onEnded={() => setIsPlaying(false)}
-            onTimeUpdate={(event) => setCurrentTime(event.target.currentTime)}
-            onLoadedMetadata={(event) => {
-              setDuration(event.target.duration || 0)
-            }}
-            onError={() => {
-              setIsPlaying(false)
-              setVideoError(true)
-            }}
-          />
-
-          {/* Clean custom playback control bar */}
-          <div className="video-player-card__controls">
-            <button
-              type="button"
-              className="btn btn-primary video-player-card__play-btn"
-              onClick={handleTogglePlay}
-            >
-              {isPlaying ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
-              <span>{t(isPlaying ? TEXT.pause : TEXT.play)}</span>
-            </button>
-
-            <div className="video-player-card__scrubber">
-              <input
-                type="range"
-                min={0}
-                max={duration || 0}
-                step={0.1}
-                value={currentTime}
-                onChange={handleSeek}
-                disabled={!duration}
-                aria-label={t(TEXT.seek)}
-                className="video-player-card__range"
-              />
-              <div className="video-player-card__time-row">
-                <span>
-                  {n(formatTime(currentTime))} / {n(formatTime(duration))}
-                </span>
-                <span>{fill(t(TEXT.watched), { percent: n(progressPercent) })}</span>
-              </div>
-            </div>
-          </div>
-
+          <VideoPlayer src={`${import.meta.env.BASE_URL}${lesson.videoUrl}`} preload="metadata" onFail={() => setVideoError(true)} />
           <div className="video-player-card__notice">
             <InfoIcon size={15} />
             <span>{t(TEXT.notice)}</span>

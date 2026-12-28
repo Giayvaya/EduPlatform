@@ -64,7 +64,7 @@
   gap: 8px;
 }
 
-.catalog-card__thumb-code {
+.catalog-card__category {
   font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -107,47 +107,15 @@
   flex: 1;
 }
 
-.catalog-card__tags {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-
-.catalog-card__category {
+.catalog-card__difficulty {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background-color: var(--color-soft-blue);
+  color: var(--color-navy);
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--color-navy);
-  background-color: var(--color-soft-blue);
-  padding: 4px 10px;
-  border-radius: 999px;
-}
-
-.catalog-card__difficulty {
-  font-size: 0.76rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid var(--color-border);
-}
-
-.catalog-card__difficulty--beginner {
-  background-color: var(--color-white);
-  color: var(--color-navy);
-  border-color: var(--color-border);
-}
-
-.catalog-card__difficulty--intermediate {
-  background-color: var(--color-light-gray);
-  color: var(--color-navy);
-  border-color: #c5d3e3;
-}
-
-.catalog-card__difficulty--advanced {
-  background-color: var(--color-navy);
-  color: var(--color-white);
-  border-color: var(--color-navy);
 }
 
 .catalog-card__title {
@@ -169,11 +137,21 @@
 
 .catalog-card__instructor {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--color-border-subtle);
   margin-bottom: 16px;
+}
+
+.catalog-card__instructor .teacher-photo {
+  width: 44px;
+  height: 44px;
+}
+
+.catalog-card__instructor p {
+  display: grid;
+  min-width: 0;
 }
 
 .catalog-card__instructor-name {
@@ -197,11 +175,16 @@
 
 .catalog-card__duration {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
   font-size: 0.82rem;
   font-weight: 500;
   color: var(--color-text-muted);
+}
+
+.catalog-card__duration svg {
+  flex: none;
+  align-self: center;
 }
 
 .catalog-card__price {

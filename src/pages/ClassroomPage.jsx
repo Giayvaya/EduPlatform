@@ -260,15 +260,12 @@ export default function ClassroomPage({
               />
             </div>
 
-            {/* Right Column: Course Progress & Expandable Curriculum Sidebar */}
+            {/* Right Column: the lessons of the course */}
             <CurriculumSidebar
               key={course.id}
               chapters={course.chapters}
               activeLessonId={activeLesson.id}
               completedLessonIds={completedLessonIds}
-              totalLessons={totalLessons}
-              completedCount={completedCount}
-              progressPercent={progressPercent}
               onSelectLesson={handleSelectLesson}
             />
           </div>
