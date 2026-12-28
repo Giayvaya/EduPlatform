@@ -14,9 +14,22 @@
   gap: 24px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 899px) {
   .courses__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The third card takes the whole second line of a tablet, with its cover at the side. */
+@media (min-width: 641px) and (max-width: 899px) {
+  .courses__grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+
+  .courses__grid > :last-child:nth-child(odd) > * {
+    flex: 1;
+    height: auto;
   }
 }
 

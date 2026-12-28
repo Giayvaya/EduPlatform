@@ -71,6 +71,24 @@
   color: rgba(234, 241, 248, 0.72);
 }
 
+@media (pointer: coarse) {
+  .footer__brand {
+    min-height: 44px;
+    margin-bottom: 6px;
+  }
+
+  .footer__links {
+    gap: 0;
+  }
+
+  .footer__link {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 900px) {
   .footer__top {
     grid-template-columns: 1fr;

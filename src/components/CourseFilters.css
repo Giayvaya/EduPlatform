@@ -32,7 +32,7 @@
 .catalog-filters__search-input {
   width: 100%;
   padding: 12px 14px 12px 42px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--color-navy);
   background-color: var(--color-light-gray);
   border: 1.5px solid var(--color-border);
@@ -110,6 +110,13 @@
 .filter-pill--active:hover {
   background-color: var(--color-navy-hover);
   color: var(--color-white);
+}
+
+@media (pointer: coarse) {
+  .filter-pill {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 640px) {

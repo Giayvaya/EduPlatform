@@ -12,7 +12,7 @@
 
 .quiz-taking__course-code {
   display: inline-block;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--qz-navy);
   background-color: var(--qz-powder-blue);
@@ -258,12 +258,12 @@
 .quiz-navigator-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 18px;
 }
 
 .quiz-nav-tile {
-  height: 38px;
+  height: 44px;
   border-radius: var(--radius-sm);
   border: 1.5px solid var(--qz-border);
   background-color: var(--qz-cloud);
@@ -419,5 +419,12 @@
 
   .quiz-question-card__footer-right {
     margin-left: auto;
+  }
+}
+
+/* On a low screen the numbers go up with the page, or the last ones could not be reached. */
+@media (max-height: 500px) {
+  .quiz-navigator-card {
+    position: static;
   }
 }

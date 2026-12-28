@@ -23,6 +23,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 44px;
   padding: 7px 13px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(220, 232, 245, 0.3);
@@ -66,7 +67,7 @@
 }
 
 .classroom-header__demo {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--cls-navy);
   background-color: var(--cls-peach);

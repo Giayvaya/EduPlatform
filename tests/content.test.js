@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { test } from 'node:test'
 import Anthropic from '@anthropic-ai/sdk'
@@ -161,4 +162,10 @@ test('the tab icon and the PDFs show the same mark as the logo', async () => {
   const mark = [...logo.matchAll(/<path d="M[^"]+"|<circle cx="\d+" cy="\d+" r="\d+"/g)].map(([shape]) => shape)
   assert.equal(mark.length, 3)
   for (const shape of mark) assert.ok(icon.includes(shape) && pdf.includes(shape), shape)
+})
+
+test('no pattern looks behind, because an iPhone before iOS 16.4 would show an empty page', () => {
+  for (const file of readdirSync('src', { recursive: true })) {
+    if (/\.jsx?$/.test(file)) assert.doesNotMatch(readFileSync(`src/${file}`, 'utf8').replace(/^\s*\/\/.*$/gm, ''), /\(\?<[=!]/, file)
+  }
 })

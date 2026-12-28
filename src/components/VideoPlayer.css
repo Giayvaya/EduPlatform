@@ -84,13 +84,13 @@
   place-content: center;
   min-width: 44px;
   height: 44px;
-  padding: 0 6px;
+  padding: 0 4px;
   border: 0;
   border-radius: var(--radius-sm);
   background: none;
   color: #fff;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -153,6 +153,14 @@
   background: #fff;
 }
 
+/* On a phone on its side the picture and its buttons fit on the screen together. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .player-box__frame {
+    width: 100%;
+    max-height: max(180px, calc(100dvh - 104px));
+  }
+}
+
 .player-box:fullscreen,
 .player-box--cover {
   display: flex;
@@ -164,13 +172,14 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .player-box:fullscreen .player-box__frame,
 .player-box--cover .player-box__frame {
   flex: 1;
   min-height: 0;
+  max-height: none;
   aspect-ratio: auto;
 }
 
@@ -185,18 +194,24 @@
     padding-inline: 4px;
   }
 
+  /* The time stands beside the line, so the buttons keep one row, also in a long lesson. */
+  :is(.study .page, .classroom-page) .player-box__controls input[type='range'] {
+    flex: 0 0 calc(100% - 104px);
+    order: -2;
+    width: auto;
+    margin-bottom: 0;
+  }
+
   .player-box__time {
+    flex: 0 0 104px;
+    order: -1;
+    margin: 0;
+    padding-inline: 4px 6px;
+    text-align: end;
     font-size: 0.8rem;
-    padding-inline: 2px;
-  }
-}
-
-@media (max-width: 350px) {
-  .player-box__controls {
-    padding-inline: 2px;
   }
 
-  .player-box__time {
-    font-size: 0.72rem;
+  .player-box__controls select {
+    margin-left: auto;
   }
 }

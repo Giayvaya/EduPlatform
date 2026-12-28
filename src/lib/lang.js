@@ -17,7 +17,8 @@ export const L = (my, en, ko) => ({ my, en, ko })
 // keeps "Hangul", "website", "equivalent", "or", a leading "not" and the ending of a sentence in one piece.
 const JOINER = '\u2060'
 // The start of a syllable: a consonant that does not close the one before it and is not stacked below another.
-const SYLLABLE = /(?<!^|္)[က-ဪဿ၎](?![့္်])/gu
+// iPhones before iOS 16.4 cannot read a page that has a look behind, (?<=...), in any pattern, so there is none here.
+const SYLLABLE = /(္)?[က-ဪဿ၎](?![့္်])/gu
 // A phrase of this many syllables fits on a line of a phone, so it is never broken. A longer one may be.
 const SHORT_PHRASE = 8
 // The browser's own list of words. A joiner between two of them is safe, but one inside a word with stacked letters makes new breaks.
@@ -28,27 +29,28 @@ const CLOSING = /^[က-အ](?:့?်|့်)(?!္)/u
 function joinPhrase(phrase) {
   // Words without Burmese letters, such as an address, stay as they are, so that they can be copied.
   if (!WORDS || !/[\u1000-\u109f]/.test(phrase)) return phrase
-  const short = (phrase.match(SYLLABLE)?.length ?? 0) < SHORT_PHRASE
+  const short = [...phrase.matchAll(SYLLABLE)].filter(({ index, 1: stacked }) => index > 0 && !stacked).length < SHORT_PHRASE
   return [...WORDS.segment(phrase)].map(({ segment, index }) => (index > 0 && (short || CLOSING.test(segment)) ? JOINER : '') + segment).join('')
 }
 
-const NO_BREAK = /ဟ(?=န်ဂူးလ်)|(?<=ဟန)်(?=ဂူးလ်)|(?<=ဟန်ဂ)ူး(?=လ်)|ဝ(?=ဘ်ဆိုက်)|အဆင့်(?=မီ)|(?<=^|[\s၊။])မ(?=[က-အ](?![့်္]))|ဒါ(?=မှမဟုတ်)|မှ(?=မဟုတ်)|\S(?=(?:ပါ|သေး|လိမ့်|တော့)*(?:ပါ|တယ်|မယ်|ဘူး|ပြီ|ရန်)(?:[။၊”)\s]|$))/gu
+const NO_BREAK = /ဝ(?=ဘ်ဆိုက်)|အဆင့်(?=မီ)|(?:^|[\s၊။])မ(?=[က-အ](?![့်္]))|ဒါ(?=မှမဟုတ်)|မှ(?=မဟုတ်)|\S(?=(?:ပါ|သေး|လိမ့်|တော့)*(?:ပါ|တယ်|မယ်|ဘူး|ပြီ|ရန်)(?:[။၊”)\s]|$))/gu
 const joined = new Map()
 
 // A number stays with the word that it counts.
-const COUNTED = /(?<=[0-9၀-၉]|\{(?:count|total|done|days|hours|minutes)\}) (?=[က-အ])/g
+const COUNTED = /([0-9၀-၉]|\{(?:count|total|done|days|hours|minutes)\}) (?=[က-အ])/g
 
 export function keepWords(text) {
   if (!joined.has(text)) {
     joined.set(
       text,
       text
+        .replace(/(ဟ)(န်)(ဂူး)(?=လ်)/g, `$1${JOINER}$2${JOINER}$3${JOINER}`)
         .replace(NO_BREAK, (part) => part + JOINER)
         .replace(/\S+/g, joinPhrase)
-        .replace(/(?<=EPS-)(?=TOPIK)/g, JOINER)
+        .replace(/EPS-(?=TOPIK)/g, `EPS-${JOINER}`)
         .replace(/\u2060{2,}/g, JOINER)
         .replace(/\{[^}]*\}/g, (place) => place.replaceAll(JOINER, '')) // fill() looks for the plain name.
-        .replace(COUNTED, '\u00a0'),
+        .replace(COUNTED, '$1\u00a0'),
     )
   }
   return joined.get(text)

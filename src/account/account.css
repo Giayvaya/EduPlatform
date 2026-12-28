@@ -1123,7 +1123,7 @@
     .class__side {
       position: sticky;
       top: 96px;
-      max-height: calc(100vh - 116px);
+      max-height: calc(100dvh - 116px);
       overflow-y: auto;
     }
 
@@ -1154,5 +1154,18 @@
     .rows--plain .actions {
       justify-content: flex-end;
     }
+  }
+}
+
+/* On a phone on its side the top bar goes away with the page, so what stays on the screen starts at the top. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .study .test__bar {
+    top: 0;
+    padding-block: 4px;
+  }
+
+  .study .class__side {
+    top: 12px;
+    max-height: calc(100dvh - 24px);
   }
 }

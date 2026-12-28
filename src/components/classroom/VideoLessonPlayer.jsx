@@ -48,7 +48,13 @@ export default function VideoLessonPlayer({ lesson }) {
 
       {hasVideoSource ? (
         <div className="video-player-card__stage">
-          <VideoPlayer src={`${import.meta.env.BASE_URL}${lesson.videoUrl}`} preload="metadata" onFail={() => setVideoError(true)} />
+          <VideoPlayer
+            src={`${import.meta.env.BASE_URL}${lesson.videoUrl}`}
+            // An iPhone shows no picture before the video starts.
+            poster={`${import.meta.env.BASE_URL}${lesson.videoUrl.replace('.mp4', '.jpg')}`}
+            preload="metadata"
+            onFail={() => setVideoError(true)}
+          />
           <div className="video-player-card__notice">
             <InfoIcon size={15} />
             <span>{t(TEXT.notice)}</span>

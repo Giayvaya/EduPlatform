@@ -50,11 +50,12 @@ export default function Navbar({ route, onNavigate }) {
   const { hash } = useRoute()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
+  const bar = useRef(null)
   const toggle = useRef(null)
 
   const closeMenus = () => setMobileMenuOpen(false)
 
-  // Going back or opening another page closes the menu, and so does Escape.
+  // Going back or opening another page closes the menu, and so do Escape and a tap beside it.
   useEffect(() => {
     if (!mobileMenuOpen) return
     const close = () => setMobileMenuOpen(false)
@@ -63,10 +64,15 @@ export default function Navbar({ route, onNavigate }) {
       close()
       toggle.current.focus()
     }
+    const onPress = (event) => {
+      if (!bar.current.contains(event.target)) close()
+    }
     window.addEventListener('hashchange', close)
+    document.addEventListener('pointerdown', onPress)
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('hashchange', close)
+      document.removeEventListener('pointerdown', onPress)
       window.removeEventListener('keydown', onKey)
     }
   }, [mobileMenuOpen])
@@ -122,7 +128,7 @@ export default function Navbar({ route, onNavigate }) {
   )
 
   return (
-    <header className="navbar">
+    <header ref={bar} className="navbar">
       <div className="container navbar__inner">
         <a
           href="#/"

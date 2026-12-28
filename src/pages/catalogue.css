@@ -57,6 +57,19 @@
   color: var(--color-text-muted);
 }
 
+/* On a tablet three teachers fit side by side with the photo above the words. */
+@media (min-width: 560px) and (max-width: 950px) {
+  .teacher-row ul {
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  }
+
+  .teacher-row a {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
+
 .study {
   .player--empty {
     display: grid;
@@ -736,5 +749,12 @@
       gap: 24px;
       padding: 24px;
     }
+  }
+}
+
+/* A phone on its side is lower than this card. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .study .course-page__buy {
+    position: static;
   }
 }
