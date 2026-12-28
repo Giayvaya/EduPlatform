@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import DemoStudent from '../account/DemoStudent'
 import { ErrorNote } from '../account/Form'
 import PaymentMethods from '../components/PaymentMethods'
 import TeacherPhoto from '../components/TeacherPhoto'
@@ -120,7 +121,7 @@ function Order({ course, teacher, lessons, owned, endsAt, next, reload }) {
 /** The way to pay and the button, or what is needed first. */
 function Pay({ course: { slug, sample }, reload }) {
   const { t } = useLang()
-  const { ready, user, payments } = useSession()
+  const { ready, user, payments, closed } = useSession()
   const [method, setMethod] = useState(PAYMENT_METHODS[0].id)
   const { busy, error, run } = useAction(async () => {
     try {
@@ -135,6 +136,7 @@ function Pay({ course: { slug, sample }, reload }) {
   })
   if (!ready) return null
   if (payments === 'off') return <ErrorNote error={{ code: 'payment_closed' }} />
+  if (!user && closed) return <DemoStudent />
   if (!user) {
     const next = `?next=${encodeURIComponent(`#/courses/${slug}/buy`)}`
     return (

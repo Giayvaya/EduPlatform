@@ -15,11 +15,10 @@ import { ROLES } from './words'
 const TEXT = {
   mine: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
   none: L(
-    'သင်တန်း မရှိသေးပါဘူး။ ဝယ်ထားတဲ့ သင်တန်းတွေက ဒီနေရာမှာ ပေါ်လာပါမယ်။ အခုတော့ အခမဲ့သင်ခန်းစာကို စလေ့လာနိုင်ပါတယ်။',
-    'You have no courses yet. The courses you buy appear here. Until then, try the free lesson.',
-    '아직 강좌가 없습니다. 구매한 강좌가 여기에 나타납니다. 그동안 무료 강의를 들어 보세요.',
+    'သင်တန်း မရှိသေးပါဘူး။ ဝယ်ထားတဲ့ သင်တန်းတွေက ဒီနေရာမှာ ပေါ်လာပါမယ်။',
+    'You have no courses yet. The courses you buy appear here.',
+    '아직 강좌가 없습니다. 구매한 강좌가 여기에 나타납니다.',
   ),
-  free: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의'),
   browse: L('သင်တန်းများ ကြည့်ရန်', 'See the courses', '강좌 살펴보기'),
   history: L('ဝယ်ယူမှု မှတ်တမ်း', 'Purchases', '구매 내역'),
   noHistory: L('ဝယ်ထားတာ မရှိသေးပါဘူး။', 'You have not bought anything yet.', '아직 구매한 강좌가 없습니다.'),
@@ -89,9 +88,6 @@ function Courses({ data: { courses, questions } }) {
         <div className="actions">
           <a className="button" href="#/courses">
             {t(TEXT.browse)}
-          </a>
-          <a className="button button--quiet" href="#/free">
-            {t(TEXT.free)}
           </a>
         </div>
       </section>

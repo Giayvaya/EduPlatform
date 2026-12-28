@@ -31,7 +31,6 @@ const TEXT = {
   price: L('ဈေးနှုန်း', 'Price', '가격'),
   pending: L('မသတ်မှတ်ရသေးပါ', 'Not set yet', '미정'),
   closed: L('စာရင်းမဖွင့်သေးပါ', 'Enrolment is not open', '아직 수강 신청을 받지 않습니다'),
-  free: L('အခမဲ့သင်ခန်းစာ စမ်းကြည့်ရန်', 'Try the free lesson', '무료 강의 해 보기'),
   fit: L('ဒီသင်တန်းနဲ့ သင့်တော်သူ', 'Who it is for', '이런 분께 맞습니다'),
   notFit: L('မသင့်တော်သူ', 'Who it is not for', '이런 분께는 맞지 않습니다'),
   lessons: L('သင်ခန်းစာ အစီအစဉ်', 'Lesson plan', '강의 목차'),
@@ -128,12 +127,6 @@ function Plan({ course }) {
           ))}
         </dl>
         <p className="summary__closed">{t(TEXT.closed)}</p>
-        {course.exam === 'korean' && (
-          <a className="button" href="#/free">
-            <Icon name="play" />
-            {t(TEXT.free)}
-          </a>
-        )}
       </aside>
 
       <div className="detail__body">

@@ -1,6 +1,7 @@
-import { HAS_COURSE, ON_SALE, lessonWords, words } from './catalogue.js'
+import { HAS_COURSE, ON_SALE } from './catalogue.js'
 import { need } from './http.js'
 import { Problem } from './problem.js'
+import { lessonWords, words } from './shapes.js'
 import { STAFF, isStaff } from './workflow.js'
 
 const missing = () => new Problem(404, 'not_found')

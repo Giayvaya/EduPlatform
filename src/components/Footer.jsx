@@ -21,7 +21,6 @@ const COLUMNS = [
     heading: L('သင်တန်းများ', 'Courses', '강좌'),
     links: [
       { href: '#/courses', label: L('သင်တန်းစာရင်း', 'Course catalog', '강좌 목록') },
-      { href: '#/free', label: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '무료 강의') },
       { href: '#/level-test', label: L('အဆင့်စစ်ခြင်း', 'Level check', '수준 확인') },
     ],
   },

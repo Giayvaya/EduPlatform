@@ -3,7 +3,8 @@ import { access } from 'node:fs/promises'
 import { after, before, beforeEach, test } from 'node:test'
 import { contentProblems } from '../server/content.js'
 import { SAMPLE_MATERIALS } from '../server/sample-materials.js'
-import { SAMPLES, addSamples, removeSamples } from '../server/samples.js'
+import { SAMPLES } from '../server/sample-courses.js'
+import { addSamples, removeSamples } from '../server/samples.js'
 import { startTestApp } from './helpers.js'
 
 let app, staff, student, instructor, visitor
@@ -146,18 +147,21 @@ test('samples are marked, can be added twice, and leave nothing behind', async (
   const samples = list.teachers.filter((item) => item.sample)
   assert.equal(samples.length, 3)
   assert.ok(list.courses.filter((item) => item.slug.startsWith('sample-')).every((item) => item.sample && item.price > 0))
-  for (const { slug, course } of SAMPLES) {
+  assert.equal(list.courses.filter((item) => item.sample).length, 6)
+  for (const { slug, courses } of SAMPLES) {
     const { taster } = await ok(visitor.get(`/teachers/${slug}`))
     for (const file of [taster.sample_video, taster.sample_video.replace('.mp4', '.jpg')]) await access(new URL(`../public${file}`, import.meta.url))
-    const { lessons } = await ok(visitor.get(`/courses/${course.slug}`))
-    assert.deepEqual(lessons.map((item) => item.open), [true, false, false])
-    for (const [kind, content] of Object.entries(SAMPLE_MATERIALS[course.slug])) assert.deepEqual(contentProblems(kind, content), [])
-    assert.deepEqual((await ok(visitor.get(`/lessons/${lessons[0].id}`))).materials.map((item) => item.kind).sort(), ['handout', 'quiz', 'summary', 'workbook'])
+    for (const course of courses) {
+      const { lessons } = await ok(visitor.get(`/courses/${course.slug}`))
+      assert.deepEqual(lessons.map((item) => item.open), [true, false, false])
+      for (const [kind, content] of Object.entries(SAMPLE_MATERIALS[course.slug])) assert.deepEqual(contentProblems(kind, content), [])
+      assert.deepEqual((await ok(visitor.get(`/lessons/${lessons[0].id}`))).materials.map((item) => item.kind).sort(), ['handout', 'quiz', 'summary', 'workbook'])
+    }
   }
   const count = async (table) => (await app.db.query(`SELECT count(*)::int AS n FROM ${table}`))[0].n
   const lessons = await count('lessons')
   assert.equal(await removeSamples(app.db), 3)
-  assert.equal(await count('lessons'), lessons - 9)
+  assert.equal(await count('lessons'), lessons - 18)
 })
 
 test('a lesson on which work was started by mistake can be removed until something was made for it', async () => {

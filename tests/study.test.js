@@ -313,7 +313,7 @@ test('answers on paper are only for teachers with the permission, with their nam
   await ok(staff.post(`/people/${id}/materials`, { allowed: true }))
   assert.equal((await ok(teacher.get('/me'))).may.materials, true)
   const { courses } = await ok(teacher.get('/library'))
-  assert.equal(courses.length, 3)
+  assert.equal(courses.length, 6)
   assert.deepEqual(courses[0].kinds, ['book', 'summary', 'quiz', 'exam'])
   for (const url of paths) {
     const reply = await teacher.get(url)

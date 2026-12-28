@@ -13,8 +13,26 @@ async function read(response) {
 /** Failures that can pass by themselves, so trying again later makes sense. */
 export const passing = (error) => ['offline', 'server_error'].includes(error.code)
 
+// Answers in place of the server while this site has no database. Loaded only then, and asked again after a reload.
+let demo = null
+
 /** Calls the server. A failure is an Error with the server's `code`. `last`: also finishes while the page is being closed. */
-export async function call(url, body, { last = false } = {}) {
+export async function call(url, body, options) {
+  if (demo) return demo(url, body)
+  try {
+    return await ask(url, body, options)
+  } catch (error) {
+    if (!ACCOUNTS || error.code !== 'not_open') throw error
+    ;({ answer: demo } = await import('./demo.js').catch(() => {
+      throw offline()
+    }))
+    return demo(url, body)
+  }
+}
+
+const offline = () => Object.assign(new Error('offline'), { code: 'offline' })
+
+async function ask(url, body, { last = false } = {}) {
   let response
   try {
     response = await fetch(`/api${url}`, {
@@ -24,7 +42,7 @@ export async function call(url, body, { last = false } = {}) {
       keepalive: last,
     })
   } catch {
-    throw Object.assign(new Error('offline'), { code: 'offline' })
+    throw offline()
   }
   return read(response)
 }
@@ -97,7 +115,7 @@ export function useAction(action) {
   return { ...state, run }
 }
 
-// Who is signed in, shared by every component. `closed` means this site has no database yet.
+// Who is signed in, shared by every component. `closed` means this site has no database yet: then src/lib/demo.js answers.
 // `payments` is 'off' until a payment service is connected, or 'test' where no money moves.
 // `signedOut` counts the devices that this sign-in closed.
 // `may` is what staff have opened for a teacher: { materials, answers }.
@@ -110,7 +128,7 @@ let started = false
 export async function refreshSession({ signedOut = session.signedOut } = {}) {
   try {
     const { user, may, recruiting, registering, payments } = await call('/me')
-    session = { ready: true, user, may, recruiting, registering, payments, signedOut, closed: false, error: null }
+    session = { ready: true, user, may, recruiting, registering, payments, signedOut, closed: demo !== null, error: null }
   } catch (error) {
     session = { ...session, ready: true, closed: error.code === 'not_open', error }
   }

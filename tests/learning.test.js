@@ -222,7 +222,7 @@ test('samples can be removed after someone tried a test payment', async () => {
   }
 })
 
-test('the sample student has every sample course, and does not exist on a public site', async () => {
+test('the sample student has three of the sample courses, can buy the others, and does not exist on a public site', async () => {
   const visitor = app.visitor()
   await ok(visitor.post('/sample-student'))
   await ok(app.visitor().post('/sample-student')) // Asking again gives the same student and adds nothing.

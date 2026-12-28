@@ -22,12 +22,12 @@ const TEXT = {
     'MiriStudy에서 공부를 시작할 준비가 되셨나요?',
   ),
   readyBody: L(
-    'သင်တန်းတွေကို ကြည့်ပြီး ကိုယ်နဲ့ကိုက်တဲ့ ဆရာကို ရွေးပါ။ အခမဲ့သင်ခန်းစာကိုတော့ အကောင့်မလိုဘဲ စမ်းကြည့်နိုင်ပါတယ်။',
-    'Look through the courses and choose your teacher. The free lesson needs no account.',
-    '강좌를 살펴보고 선생님을 골라 보세요. 무료 강의는 가입 없이 볼 수 있습니다.',
+    'သင်တန်းတွေကို ကြည့်ပြီး ကိုယ်နဲ့ကိုက်တဲ့ ဆရာကို ရွေးပါ။ ကိုယ့်အဆင့်ကိုတော့ အကောင့်မလိုဘဲ စစ်ကြည့်နိုင်ပါတယ်။',
+    'Look through the courses and choose your teacher. The level check needs no account.',
+    '강좌를 살펴보고 선생님을 골라 보세요. 수준 확인은 가입 없이 해 볼 수 있습니다.',
   ),
   start: L('စလေ့လာမယ်', 'Start Learning', '공부 시작하기'),
-  free: L('အခမဲ့သင်ခန်းစာ', 'Free Lesson', '무료 강의'),
+  level: L('အဆင့်စစ်ခြင်း', 'Level Check', '수준 확인'),
 }
 
 export default function WhyChoose() {
@@ -65,8 +65,8 @@ export default function WhyChoose() {
               {t(TEXT.start)}
               <ArrowRightIcon size={16} />
             </a>
-            <a href="#/free" className="btn btn-secondary">
-              {t(TEXT.free)}
+            <a href="#/level-test" className="btn btn-secondary">
+              {t(TEXT.level)}
             </a>
           </div>
         </div>

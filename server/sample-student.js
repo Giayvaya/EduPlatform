@@ -3,7 +3,7 @@ import { hashPassword, newToken } from './passwords.js'
 /** Not a number that anyone can have. */
 export const SAMPLE_STUDENT = '+95000000001'
 
-// One entry for each sample course: lessons finished, where the next one stopped, wrong answers in the quiz
+// The three courses this student has; the other samples can be bought. Lessons finished, where the next one stopped, wrong answers in the quiz
 // and in each attempt at the test, and what the student wrote and was told.
 const STUDIED = {
   'sample-first-korean': {
@@ -21,7 +21,7 @@ const STUDIED = {
 const answersWith = (wrong, questions) => questions.map(({ answer }, at) => (at < wrong ? (answer + 1) % 4 : answer))
 
 /**
- * An invented student who has every sample course, to look at the dashboard with something in it.
+ * An invented student who has three sample courses, to look at the dashboard with something in it.
  * Only for a developer's computer: the server offers this while payments are 'test'.
  * Nobody knows the password. Returns the account's id.
  */
@@ -33,12 +33,12 @@ export async function makeSampleStudent(tx) {
   )
   const courses = await tx.query(
     `SELECT c.slug, c.days, coalesce(c.price_mmk, 0) AS price FROM courses c JOIN teachers t ON t.id = c.teacher_id
-     WHERE t.sample AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = c.slug AND e.user_id = $1) ORDER BY t.position`,
-    [id],
+     WHERE t.sample AND c.slug = ANY($2) AND NOT EXISTS (SELECT 1 FROM enrollments e WHERE e.course_slug = c.slug AND e.user_id = $1) ORDER BY t.position`,
+    [id, Object.keys(STUDIED)],
   )
   const paidWith = ['kbzpay', 'visa', 'mpu']
   for (const [index, { slug, days, price }] of courses.entries()) {
-    const { finished, stoppedAt, wrong, tests, note, question, answer } = STUDIED[slug] ?? { finished: 0, stoppedAt: 0, wrong: null, tests: [], note: '' }
+    const { finished, stoppedAt, wrong, tests, note, question, answer } = STUDIED[slug]
     const ago = `now() - make_interval(days => ${index * 9 + 2})`
     await tx.query(
       `INSERT INTO purchases (user_id, course_slug, amount_mmk, days, method, paid_with, status, created_at, paid_at) VALUES ($1, $2, $3, $4, 'test', $5, 'paid', ${ago}, ${ago})`,

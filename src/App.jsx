@@ -45,6 +45,7 @@ const MOVED = [
   [/^#\/checkout\/receipt(\/.*)?$/, '#/learn/purchases'],
   [/^#\/checkout(?=\/|\?|$)/, '#/courses'],
   [/^#\/quizzes\/?(?=\?|$)/, '#/dashboard'],
+  [/^#\/free(?=\/|\?|$)/, '#/courses'],
 ]
 
 function currentHash() {

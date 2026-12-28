@@ -1,7 +1,7 @@
-import { HAS_COURSE, HAS_VIDEO, ON_SALE, OPEN_MATERIAL, lessonWords, nextLesson, words } from './catalogue.js'
-import { results } from './exams.js'
+import { HAS_COURSE, HAS_VIDEO, ON_SALE, OPEN_MATERIAL } from './catalogue.js'
 import { need } from './http.js'
 import { Problem } from './problem.js'
+import { lessonWords, nextLesson, results, words } from './shapes.js'
 import { STAFF } from './workflow.js'
 
 /** The choices on the payment page. */

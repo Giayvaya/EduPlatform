@@ -147,7 +147,7 @@ export default function DashboardPage() {
   const { t, n } = useLang()
   // The open part is in the address, so the back button and links work.
   const { id, rest } = useRoute()
-  const { payments } = useSession()
+  const { payments, closed } = useSession()
   const [lessonIds, , resetLessons] = useStoredIds(DASHBOARD_STORAGE_KEYS.COMPLETED_LESSONS, DEFAULT_LESSONS)
   const [sessionIds, toggleSession, resetSessions] = useStoredIds(DASHBOARD_STORAGE_KEYS.COMPLETED_SESSIONS, DEFAULT_SESSIONS)
   const [asked, setAsked] = useStoredList(DASHBOARD_STORAGE_KEYS.QUESTIONS, NONE, isQuestion)
@@ -169,7 +169,7 @@ export default function DashboardPage() {
       <p>
         <strong>{t(TEXT.demo)}</strong> {t(TEXT.notice)}
       </p>
-      {payments === 'test' && (
+      {payments === 'test' && !closed && (
         <a className="dashboard__sample" href="#/sample-student">
           {t(TEXT.student)}
         </a>

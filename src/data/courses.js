@@ -89,6 +89,7 @@ export const COURSES = [
   },
   {
     slug: 'topik-1',
+    openAs: 'sample-topik-1',
     exam: 'korean',
     level: 'beginner',
     code: 'TOPIK I',
@@ -128,6 +129,7 @@ export const COURSES = [
   },
   {
     slug: 'eps-topik',
+    openAs: 'sample-eps-topik',
     exam: 'korean',
     level: 'beginner',
     code: 'EPS',
@@ -230,6 +232,7 @@ export const COURSES = [
   },
   {
     slug: 'igcse-maths-0580',
+    openAs: 'sample-igcse-maths',
     exam: 'igcse',
     level: 'advanced',
     code: '0580',

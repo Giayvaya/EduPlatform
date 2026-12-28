@@ -3,6 +3,7 @@ import { EXAMS } from '../data/courses'
 import { call, goOn, homeOf, refreshSession, signOut, useApi, useSession } from '../lib/account'
 import { L, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
+import DemoStudent from './DemoStudent'
 import { Action, ErrorNote, Field, Form, Loaded, PasswordInput } from './Form'
 import { ROLES } from './words'
 
@@ -71,6 +72,7 @@ export function EntryTabs({ current }) {
 /** What a signed-in person sees in place of the two forms. */
 export function SignedIn({ user }) {
   const { t } = useLang()
+  const { closed } = useSession()
   const [changed, setChanged] = useState(false)
   return (
     <div className="wrap page account">
@@ -84,24 +86,28 @@ export function SignedIn({ user }) {
         </a>
         <Action plain label={TEXT.logout} onRun={signOut} />
       </div>
-      <h2>{t(TEXT.change)}</h2>
-      {changed && <p role="status">{t(TEXT.changed)}</p>}
-      <Form
-        submit={TEXT.save}
-        onSend={async (values, form) => {
-          setChanged(false)
-          await call('/password', values)
-          form.reset()
-          setChanged(true)
-        }}
-      >
-        <Field label={TEXT.current}>
-          <PasswordInput name="current" autoComplete="current-password" />
-        </Field>
-        <Field label={TEXT.newPassword} hint={TEXT.rule}>
-          <PasswordInput name="next" autoComplete="new-password" />
-        </Field>
-      </Form>
+      {!closed && (
+        <>
+          <h2>{t(TEXT.change)}</h2>
+          {changed && <p role="status">{t(TEXT.changed)}</p>}
+          <Form
+            submit={TEXT.save}
+            onSend={async (values, form) => {
+              setChanged(false)
+              await call('/password', values)
+              form.reset()
+              setChanged(true)
+            }}
+          >
+            <Field label={TEXT.current}>
+              <PasswordInput name="current" autoComplete="current-password" />
+            </Field>
+            <Field label={TEXT.newPassword} hint={TEXT.rule}>
+              <PasswordInput name="next" autoComplete="new-password" />
+            </Field>
+          </Form>
+        </>
+      )}
     </div>
   )
 }
@@ -114,6 +120,7 @@ export function LoginPage({ route }) {
   return (
     <div className="wrap page account">
       <h1>{t(TEXT.login)}</h1>
+      {closed && <DemoStudent onDone={() => goOn(route, 'student')} />}
       <EntryTabs current="login" />
       <Form
         submit={TEXT.login}

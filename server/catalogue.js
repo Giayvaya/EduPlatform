@@ -1,5 +1,6 @@
 import { need } from './http.js'
 import { Problem } from './problem.js'
+import { lessonWords, nextLesson, words } from './shapes.js'
 import { EMBED_HOSTS, EXAMS, LANGS, LEVELS, isStaff } from './workflow.js'
 
 const MAX_PHOTO_BYTES = 300 * 1024
@@ -13,21 +14,6 @@ const FIRST_STAGES = [
   ['အဆင့်မြှင့်', 'Skills', '실력'],
   ['စာမေးပွဲလေ့ကျင့်', 'Exam practice', '실전'],
 ]
-
-/** One text in up to three languages. Empty ones are left out, so the site falls back to English. */
-export function words(row, field) {
-  const [my, en, ko] = LANGS.map((lang) => row[`${field}_${lang}`])
-  return { en: en || my || ko || '', ...(my && { my }), ...(ko && { ko }) }
-}
-
-export const lessonWords = (row) => words({ title_my: row.title_my, title_en: row.title, title_ko: row.title_ko }, 'title')
-
-/** The lesson to go on with: the one left half-way, or the first that is not done. Null when all are done. */
-export function nextLesson(lessons) {
-  const left = lessons.filter((lesson) => lesson.ready && !lesson.done)
-  const started = left.filter((lesson) => lesson.seconds > 0).sort((a, b) => b.updated_at - a.updated_at)
-  return started[0] ?? left[0] ?? null
-}
 
 const slugOf = (name, fallback) =>
   name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, MAX_SLUG - 4).replace(/^-+|-+$/g, '') || fallback

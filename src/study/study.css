@@ -1,5 +1,5 @@
 /*
- * Styles for the feature pages: free lesson, level check, exam guide,
+ * Styles for the feature pages: level check, exam guide,
  * planned courses, help and the account screens. Everything is inside .study, so nothing
  * here changes the other pages. The colours come from src/index.css.
  */
@@ -11,10 +11,7 @@
   --tint: var(--color-light-gray);
   --white: var(--color-white);
   --action: var(--color-navy);
-  /* Parts of a syllable: consonant, vowel, final consonant. */
   --gold: var(--color-gold);
-  --sky: #8fc1f7;
-  --coral: #f3917f;
   /* Right and wrong answers. */
   --ged: var(--color-teal-dark);
   --ged-soft: var(--color-teal-soft);
@@ -207,58 +204,6 @@
     font-weight: 700;
   }
 
-  .equation {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    color: var(--ink);
-    font-family: system-ui, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-    font-size: 1.5rem;
-    font-weight: 700;
-  }
-
-  .equation__part {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .jamo {
-    display: inline-grid;
-    place-items: center;
-    width: 1.9em;
-    height: 1.9em;
-    border-radius: 0.4em;
-    color: var(--ink);
-    font-family: system-ui, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
-    font-weight: 700;
-    line-height: 1;
-  }
-
-  .jamo--initial {
-    background: var(--gold);
-  }
-
-  .jamo--vowel {
-    background: var(--sky);
-  }
-
-  .jamo--final {
-    background: var(--coral);
-  }
-
-  .jamo--block,
-  .jamo--whole,
-  .jamo--empty {
-    border: 2px solid var(--ink);
-    background: var(--white);
-  }
-
-  .jamo--empty {
-    border: 2px dashed #8fa0b8;
-  }
-
   .exam-art {
     display: block;
     flex: none;
@@ -288,126 +233,6 @@
     background: var(--white)
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312284a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
       right 10px center / 16px no-repeat;
-  }
-
-  .builder {
-    padding: 26px 22px;
-    border-radius: var(--radius-large);
-    background: var(--ink);
-    color: var(--white);
-    box-shadow: 0 24px 50px rgb(18 40 74 / 18%);
-  }
-
-  .builder .builder__title {
-    margin-bottom: 0;
-    color: var(--white);
-    font-size: 1.05rem;
-  }
-
-  .builder__result {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 24px;
-    margin-block: 16px;
-  }
-
-  .builder__syllable {
-    display: grid;
-    place-items: center;
-    width: 148px;
-    height: 148px;
-    border: 1px solid #3d5a8a;
-    border-radius: 20px;
-    background:
-      repeating-linear-gradient(90deg, #46659a 0 6px, transparent 6px 13px) center / 100% 1px no-repeat,
-      repeating-linear-gradient(#46659a 0 6px, transparent 6px 13px) center / 1px 100% no-repeat,
-      #193460;
-    font-size: 6.4rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-
-  .builder__roman {
-    min-width: 4ch;
-    font-size: 1.8rem;
-    font-weight: 700;
-  }
-
-  .builder__row {
-    display: grid;
-    gap: 4px;
-    margin-top: 10px;
-  }
-
-  .builder__row--initial {
-    --part: var(--gold);
-  }
-
-  .builder__row--vowel {
-    --part: var(--sky);
-  }
-
-  .builder__row--final {
-    --part: var(--coral);
-  }
-
-  .builder__label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #c9d6ea;
-    font-size: 0.9rem;
-  }
-
-  .builder__label::before {
-    content: '';
-    width: 10px;
-    height: 10px;
-    border-radius: 3px;
-    background: var(--part);
-  }
-
-  .builder__keys {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 6px;
-  }
-
-  .builder__keys button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 62px;
-    padding: 2px;
-    border: 1px solid #46608b;
-    border-radius: 14px;
-    background: transparent;
-    color: var(--white);
-    font-size: 1.3rem;
-    line-height: 1.4;
-    transition: background 0.15s, transform 0.15s;
-  }
-
-  .builder__keys button:active {
-    transform: scale(0.95);
-  }
-
-  .builder__keys small {
-    font-size: 0.8rem;
-    line-height: 1.7;
-  }
-
-  .builder__keys button:hover {
-    border-color: var(--part);
-  }
-
-  .builder__keys button[aria-pressed='true'] {
-    border-color: var(--part);
-    background: var(--part);
-    color: var(--ink);
-    font-weight: 700;
   }
 
   .rules {
@@ -678,37 +503,6 @@
     background: var(--exam, var(--gold));
   }
 
-  .lesson {
-    display: grid;
-    gap: 32px;
-  }
-
-  .steps {
-    display: grid;
-    gap: 16px;
-  }
-
-  .steps li {
-    padding: 24px 22px;
-    border-radius: var(--radius-large);
-    background: var(--tint);
-  }
-
-  .steps h2 {
-    margin-bottom: 0.3em;
-    font-size: 1.25rem;
-  }
-
-  .steps .equation {
-    margin-top: 18px;
-    font-size: clamp(1.25rem, 1rem + 1.2vw, 1.8rem);
-  }
-
-  .lesson__side .button {
-    width: 100%;
-    margin-top: 14px;
-  }
-
   .quiz {
     max-width: 720px;
   }
@@ -904,6 +698,28 @@
     padding: 0 20px 18px;
   }
 
+  .demo-student {
+    margin-block: 8px 32px;
+    padding: 22px 20px;
+    border: 1px solid var(--color-gold);
+    border-radius: var(--radius-large);
+    background: var(--color-gold-soft);
+    color: var(--ink);
+  }
+
+  section.demo-student > h2 {
+    margin: 0 0 0.4em;
+    font-size: 1.2rem;
+  }
+
+  .demo-student .small {
+    color: inherit;
+  }
+
+  .demo-student .button {
+    margin-top: 16px;
+  }
+
   /* Used by the course pages and the signed-in pages. */
   .error-note {
     padding: 12px 16px;
@@ -953,21 +769,6 @@
   }
 
   @media (min-width: 900px) {
-    .lesson {
-      grid-template-columns: 1fr minmax(0, 440px);
-      gap: 48px;
-    }
-
-    .steps li {
-      padding: 32px;
-    }
-
-    .lesson__side {
-      position: sticky;
-      top: 100px;
-      align-self: start;
-    }
-
     .guide {
       grid-template-columns: 1fr 2fr;
       padding: 36px 40px;

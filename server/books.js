@@ -1,8 +1,9 @@
 import { Readable } from 'node:stream'
-import { HAS_BOOK_PARTS, HAS_COURSE, HAS_MATERIAL, ON_SALE, OPEN_MATERIAL, words } from './catalogue.js'
+import { HAS_BOOK_PARTS, HAS_COURSE, HAS_MATERIAL, ON_SALE, OPEN_MATERIAL } from './catalogue.js'
 import { sendFile } from './http.js'
 import { chapterPages, courseHtml } from './pdf.js'
 import { Problem } from './problem.js'
+import { words } from './shapes.js'
 import { STAFF, isStaff } from './workflow.js'
 
 const missing = () => new Problem(404, 'not_found')

@@ -1,21 +1,13 @@
-import { HAS_COURSE, ON_SALE, words } from './catalogue.js'
+import { HAS_COURSE, ON_SALE } from './catalogue.js'
 import { contentProblems, forStudent } from './content.js'
 import { need } from './http.js'
 import { Problem } from './problem.js'
+import { results, shown, words } from './shapes.js'
 import { STAFF, isStaff } from './workflow.js'
 
 const missing = () => new Problem(404, 'not_found')
 // The last answers travel after the clock has stopped on the screen.
 const LATE = `ends_at + interval '15 seconds' < now()`
-
-const passed = ({ score, total, pass_percent }) => score * 100 >= pass_percent * total
-const shown = (row) => row && { score: row.score, total: row.total, passed: passed(row), at: row.finished_at }
-
-/** The first and the best of the finished attempts, oldest first. The first one was taken without knowing the answers. */
-export function results(attempts) {
-  const best = attempts.reduce((top, row) => (!top || row.score / row.total > top.score / top.total ? row : top), null)
-  return { count: attempts.length, first: shown(attempts[0]) ?? null, best: shown(best) }
-}
 
 /** The test at the end of a course. */
 export function createExams({ db, audit }) {

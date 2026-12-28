@@ -20,7 +20,7 @@ const ONLY = process.argv[4]?.split(',')
 const CHROME = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const LANGS = ['my', 'en', 'ko']
 const WIDTHS = [320, 360, 768, 1101, 1280]
-const STUDY = ['courses?exam=ielts', 'courses/topik-1', 'courses/igcse-maths-0580', 'free', 'level-test', 'exams', 'exams/ged', 'help']
+const STUDY = ['courses?exam=ielts', 'courses/sample-topik-1', 'courses/sample-igcse-maths', 'level-test', 'exams', 'exams/ged', 'help']
 const DEMO = ['', 'courses', 'courses/teacher/sample-teacher-a', 'courses/sample-first-korean', 'courses/sample-first-korean/buy', 'classroom/enrolled-kor-101', 'classroom/none', 'quizzes/quiz-kor-101-hangul', 'quizzes/quiz-kor-101-hangul/take', 'quizzes/none']
 const ROOM = 'dashboard/course/enrolled-ielts-201'
 const DASHBOARD = ['dashboard', 'dashboard/schedule', 'dashboard/settings', ROOM, `${ROOM}/quizzes`, `${ROOM}/files`, `${ROOM}/notes`, `${ROOM}/questions`]
@@ -233,7 +233,7 @@ async function demoFlow() {
   await page.click('.navbar__mobile-links a[href="#/dashboard"]')
   await gone(page, '.navbar__mobile-drawer')
   await page.waitForSelector('.dashboard h1')
-  await page.$eval('footer a[href="#/free"]', (item) => item.click())
+  await page.$eval('footer a[href="#/level-test"]', (item) => item.click())
   await page.waitForSelector('.study h1')
   await page.setViewport({ width: 1280, height: 900 })
 
@@ -360,7 +360,7 @@ async function demoFlow() {
   // Old and broken addresses still open a page.
   for (const route of ['courses?exam=ielts', 'classroom/%zz', 'quizzes/none', 'nothing']) await open(page, route)
   for (const [old, now] of [
-    ['plans', 'courses'], ['plans?exam=ielts', 'courses?exam=ielts'], ['teachers', 'courses'], ['course/topik-1', 'courses/topik-1'],
+    ['plans', 'courses'], ['plans?exam=ielts', 'courses?exam=ielts'], ['teachers', 'courses'], ['free', 'courses'], ['course/topik-1', 'courses/sample-topik-1'],
     ['course/ged-math', 'courses/sample-ged-maths'], ['courses/korean-basics', 'courses/sample-first-korean'], ['quizzes', 'dashboard'], ['checkout/ged-math', 'courses/sample-ged-maths'],
   ]) {
     await open(page, old)
@@ -374,7 +374,8 @@ async function courseFlow(page) {
   const count = (selector) => page.$$eval(selector, (items) => items.length)
   await open(page, 'courses')
   expect((await count('.catalog-card')) === 6 && (await count('.teacher-row li')) === 3, 'the list does not show 3 teachers and 6 courses')
-  expect((await count('.catalog-card__demo-badge--soon')) === 3, 'the courses coming soon are not 3')
+  expect((await count('.catalog-card__demo-badge--soon')) === 0, 'a course cannot be bought yet')
+  expect((await page.$$eval('.catalog-card', (items) => items.every((item) => /\d,000/.test(item.textContent)))), 'a course has no price')
   expect((await page.$$eval('.catalog-card__category', (items) => items.every((item) => item.textContent.trim()))), 'a course has no subject name')
   await page.type('.courses-page input', 'sample teacher b')
   await page.waitForFunction(() => document.querySelectorAll('.catalog-card').length === 1)
@@ -557,7 +558,7 @@ async function join(page, token) {
   return password
 }
 
-/** Without a database the two forms can be looked at, and nothing typed is sent. */
+/** Without a database the two forms can be looked at, and nothing is sent. An example student can buy and study everything inside the browser. */
 async function closedFlow(lang) {
   const page = await visitor(lang)
   const sent = []
@@ -571,7 +572,7 @@ async function closedFlow(lang) {
   await page.reload({ waitUntil: 'networkidle0' })
   await open(page, 'courses')
   await page.waitForSelector('.catalog-card')
-  if ((await page.$$('.catalog-card__demo-badge--soon')).length !== 6) faults.push(`${lang}: the closed site does not show the 6 planned courses`)
+  if ((await page.$$('.catalog-card')).length !== 6 || (await page.$('.catalog-card__demo-badge--soon'))) faults.push(`${lang}: the closed site does not show 6 courses with prices`)
   await inspect(page, lang, 'courses while closed')
   await shot(page, `closed-courses-${lang}`, 1280)
   for (const route of ['', 'courses/korean-basics', 'courses/unknown']) {
@@ -591,7 +592,100 @@ async function closedFlow(lang) {
     await page.keyboard.press('Enter')
     if (!(await page.$eval('main form > .button', (item) => item.disabled))) faults.push(`${lang} ${name}: can be sent while closed`)
   }
-  if (sent.includes('POST')) faults.push(`${lang}: a closed form was sent`)
+
+  // From the buy button to the example student, then every course with every way to pay.
+  const expect = (right, text) => right || faults.push(`${lang} demo purchase: ${text}`)
+  const wide = () => page.setViewport({ width: 1280, height: 900 })
+  await open(page, 'courses')
+  const slugs = await page.$$eval('.catalog-card', (items) => items.map((item) => item.querySelector('a[href^="#/courses/sample-"]').getAttribute('href').split('/')[2]))
+  await open(page, `courses/${slugs[0]}`)
+  await page.click('.course-page__buy a.button')
+  await page.waitForSelector('.demo-student')
+  await inspect(page, lang, 'example student')
+  await shot(page, `closed-buy-${lang}`, 1280)
+  await shot(page, `closed-buy-${lang}-phone`, 390)
+  await wide()
+  await page.click('.demo-student .button')
+  await page.waitForSelector('.buy-page__pay')
+  const methods = await page.$$eval('.pay-methods input', (items) => items.map((item) => item.value))
+  for (const [index, slug] of slugs.entries()) {
+    const method = methods[index % methods.length]
+    await open(page, `courses/${slug}/buy`)
+    await page.waitForSelector('.buy-page__pay')
+    await page.click(`.pay-methods label:has(input[value=${method}])`)
+    await page.waitForSelector(`.pay-methods input[value=${method}]:checked`)
+    if (index === 0) {
+      await inspect(page, lang, 'demo payment')
+      await shot(page, `closed-pay-${lang}`, 1280)
+      await wide()
+    }
+    await page.click('.buy-page__pay')
+    await page.waitForSelector('.receipt .buy-page__done')
+    if (index === 0) {
+      await inspect(page, lang, 'demo receipt')
+      await shot(page, `closed-receipt-${lang}`, 1280)
+      await wide()
+    }
+    await open(page, `courses/${slug}/buy`)
+    expect(!(await page.$('.buy-page__pay')), `${slug} can be bought twice`)
+  }
+  await open(page, 'dashboard')
+  await page.waitForSelector('.my-card[href^="#/learn/"]')
+  expect((await page.$$('.my-card')).length === 6, 'the 6 courses are not on the dashboard')
+  await inspect(page, lang, 'demo dashboard')
+  await shot(page, `closed-dashboard-${lang}`, 1280)
+  await open(page, 'learn/purchases')
+  await page.waitForFunction(() => document.querySelectorAll('.dashboard__panel li').length === 6)
+  await inspect(page, lang, 'demo purchases')
+  for (const slug of slugs) {
+    for (const name of ['', '/quizzes', '/files', '/notes', '/questions']) {
+      await open(page, `learn/course/${slug}${name}`)
+      await page.waitForSelector('.dashboard__panel :is(li, .room-empty)')
+    }
+    await open(page, `learn/course/${slug}`)
+    await wide()
+    await page.click('.resume')
+    await page.waitForSelector('.class video')
+    const time = await page.$eval('.class video', async (video) => {
+      video.muted = true
+      await video.play()
+      await new Promise((done) => setTimeout(done, 500))
+      video.pause()
+      return video.currentTime
+    })
+    expect(time > 0, `the lesson of ${slug} did not play`)
+  }
+  await inspect(page, lang, 'demo lesson')
+  await shot(page, `closed-class-${lang}`, 1280)
+  await wide()
+
+  // A whole test. The page loaded again finds everything in this browser.
+  await open(page, `test/${slugs[0]}`)
+  await page.waitForSelector('.test > .button')
+  await page.click('.test > .button')
+  await page.waitForSelector('[role=timer]')
+  for (const number of [1, 2, 3, 4, 5]) await page.click(`.quiz-list > li:nth-child(${number}) .choice:nth-of-type(2) input`)
+  await page.click('.test > .button')
+  await page.waitForSelector('.test__score')
+  await inspect(page, lang, 'demo test')
+  await page.reload({ waitUntil: 'networkidle0' })
+  await page.waitForSelector('.test > .button')
+  await open(page, 'learn')
+  expect((await page.$$('.my-card')).length === 6, 'the courses are gone after a reload')
+
+  // Signing out ends it, and the next visitor starts with nothing.
+  await wide()
+  await open(page, 'login')
+  await page.waitForSelector('main .button')
+  await shot(page, `closed-signed-in-${lang}`, 1280)
+  await page.click('.account .actions button')
+  await open(page, 'login')
+  await page.waitForSelector('.demo-student')
+  expect(await page.evaluate(() => {
+    const { purchases, courses } = JSON.parse(localStorage.getItem('miristudy-demo'))
+    return purchases.length + Object.keys(courses).length === 0
+  }), 'signing out keeps the records')
+  if (sent.includes('POST')) faults.push(`${lang}: something was sent while closed`)
 }
 
 /** A student registers alone, signs out, and signs in again from a page that asked for it. */

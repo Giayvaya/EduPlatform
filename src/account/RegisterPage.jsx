@@ -1,5 +1,6 @@
 import { call, goOn, refreshSession, useSession } from '../lib/account'
 import { L, useLang } from '../lib/lang'
+import DemoStudent from './DemoStudent'
 import { EntryTabs, SignedIn } from './EntryPages'
 import { ErrorNote, Field, Form, PasswordInput } from './Form'
 
@@ -55,6 +56,7 @@ export default function RegisterPage({ route }) {
     <div className="wrap page account">
       <h1>{t(TEXT.title)}</h1>
       <p className="lead">{t(payments === 'off' ? TEXT.intro : TEXT.introBuy)}</p>
+      {closed && <DemoStudent onDone={() => goOn(route, 'student')} />}
       <EntryTabs current="register" />
       <Form
         submit={TEXT.title}
