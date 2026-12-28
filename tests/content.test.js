@@ -138,3 +138,10 @@ test('every error the server can send has a translated message', async () => {
   assert.ok(sent.size > 30)
   assert.deepEqual([...sent].filter((name) => !messages.includes(`${name}:`)), [])
 })
+
+test('the tab icon and the PDFs show the same mark as the logo', async () => {
+  const [logo, icon, pdf] = await Promise.all(['src/components/Logo.jsx', 'public/miristudy-icon.svg', 'server/pdf.js'].map((name) => readFile(new URL(`../${name}`, import.meta.url), 'utf8')))
+  const mark = [...logo.matchAll(/<path d="M[^"]+"|<circle cx="\d+" cy="\d+" r="\d+"/g)].map(([shape]) => shape)
+  assert.equal(mark.length, 3)
+  for (const shape of mark) assert.ok(icon.includes(shape) && pdf.includes(shape), shape)
+})
