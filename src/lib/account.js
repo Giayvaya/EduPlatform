@@ -137,3 +137,7 @@ export const useSession = () => useSyncExternalStore(subscribe, () => session)
 /** Where each role starts after signing in. */
 export const homeOf = (role) =>
   ({ student: '#/learn', instructor: '#/studio', staff: '#/staff', admin: '#/staff' })[role]
+
+/** After signing in: back to the page that asked for it (`?next=#/…`). Going back later skips the sign-in. The # keeps it on this site. */
+export const goOn = (route, role) =>
+  window.location.replace(`#${(route.query.get('next') ?? homeOf(role)).replace(/^#/, '')}`)

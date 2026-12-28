@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { EXAMS } from '../data/courses'
-import { call, homeOf, refreshSession, signOut, useApi, useSession } from '../lib/account'
+import { call, goOn, homeOf, refreshSession, signOut, useApi, useSession } from '../lib/account'
 import { L, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
 import { Action, ErrorNote, Field, Form, Loaded, PasswordInput } from './Form'
@@ -121,8 +121,7 @@ export function LoginPage({ route }) {
         onSend={async (values) => {
           const { user: found, signedOut } = await call('/login', values)
           await refreshSession({ signedOut })
-          // Back to the page that asked for the sign-in. Only a place on this site is possible here.
-          window.location.hash = route.query.get('next') ?? homeOf(found.role)
+          goOn(route, found.role)
         }}
       >
         <Field label={TEXT.phone}>

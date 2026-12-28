@@ -641,6 +641,9 @@ async function registerFlow(lang) {
   await fill(page, 'password', password)
   await submit()
   await page.waitForFunction(() => window.location.hash === '#/learn' && document.querySelector('.empty'))
+  await page.goBack()
+  await settle(page)
+  expect(!page.url().includes('#/login'), 'Back after signing in shows the sign-in page')
 }
 
 /** A new person buys a course, watches it on two devices, comes back to the same place, and the time runs out. */
