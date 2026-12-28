@@ -1,9 +1,9 @@
-// Vercel Function. It answers "not open" until a database is connected,
-// so publishing the site does not switch accounts on by accident.
+// Vercel Function. It answers "not open" until ACCOUNTS_OPEN=1 is set, even when a database
+// is connected, so publishing the site does not switch accounts on by accident.
 let app
 
 export default async function handler(req, res) {
-  if (!process.env.DATABASE_URL || !process.env.APP_SECRET) {
+  if (process.env.ACCOUNTS_OPEN !== '1' || !process.env.DATABASE_URL || !process.env.APP_SECRET) {
     res.writeHead(503, { 'Content-Type': 'application/json' })
     return res.end(JSON.stringify({ error: { code: 'not_open' } }))
   }
