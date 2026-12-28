@@ -33,10 +33,10 @@ test('passwords: hashed with a new salt each time, and weak ones refused', async
   assert.ok(!(await checkPassword(`${password}x`, a)))
   const problem = (text) => passwordProblem(text, 'kyaw.zin@example.com', '+959123456789')
   assert.equal(problem('short'), 'password_short')
-  assert.equal(problem('Password123'), 'password_common')
-  assert.equal(problem('09123456789'), 'password_common')
+  assert.equal(problem('123456'), 'password_short')
+  assert.equal(problem('09123456789'), 'password_phone')
   for (const text of ['kyaw.zin@example.com', 'Kyaw.Zin1990', '123kyaw.zin!']) assert.equal(problem(text), 'password_email')
-  for (const text of [password, 'kyaw.zin likes tea']) assert.equal(problem(text), null)
+  for (const text of [password, 'kyaw.zin likes tea', '1234567', '1111111', 'Password123']) assert.equal(problem(text), null)
   assert.equal(passwordProblem('09123456789', 'a@example.com', null), null, 'no phone number was given')
 })
 
@@ -324,7 +324,7 @@ test('register: what is missing or weak is refused by name, and no letter is sen
     [{ email: 'kyaw' }, 'email_wrong'],
     [{ phone: '12' }, 'phone_wrong'],
     [{ password: 'short' }, 'password_short'],
-    [{ password: 'password123' }, 'password_common'],
+    [{ phone: '09123456789', password: '09123456789' }, 'password_phone'],
     [{ email: 'kyawzin@example.com', password: 'kyawzin1990' }, 'password_email'],
     [{ birthDate: '' }, 'birth_wrong'],
     [{ birthDate: '2001-02-29' }, 'birth_wrong'],

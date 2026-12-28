@@ -4,25 +4,19 @@ import { ADULT, ageOf } from './shapes.js'
  * What an account may look like. Nothing here needs a database or Node, so the pages and src/lib/demo.js use it too.
  */
 
-export const PASSWORD_MIN = 10
+export const PASSWORD_MIN = 7
 
-const COMMON = new Set([
-  '1234567890', '0123456789', '0987654321', '1111111111', '0000000000', '12345678910', '123456789a',
-  'password12', 'password123', 'password1234', 'qwertyuiop', 'qwerty12345', 'iloveyou12', 'iloveyou123',
-  'myanmar123', 'myanmar1234', 'yangon1234', 'mandalay123', 'eduplatform', 'eduplatform1', 'miristudy1', 'miristudy123',
-])
-
-/** Returns an error code, or null when the password is acceptable. `phone` may be missing. */
+/** Returns an error code, or null when the password is acceptable. `phone` may be missing. Common passwords are allowed: the owner decided so. */
 export function passwordProblem(password, email, phone) {
   if (password.length < PASSWORD_MIN) return 'password_short'
   if (password.length > 200) return 'password_long'
   const plain = password.toLowerCase()
   const digits = password.replace(/\D/g, '')
   const isPhone = Boolean(phone) && /^[\d\s+()-]+$/.test(password) && digits.length > 7 && phone.endsWith(digits.replace(/^(95|0)/, ''))
-  if (COMMON.has(plain) || new Set(plain).size < 4 || isPhone) return 'password_common'
+  if (isPhone) return 'password_phone'
   // "kyawzin1990" for kyawzin@gmail.com is the first thing a stranger tries.
   const [name] = email.split('@')
-  if (plain === email || (name.length > 3 && /^[\d\W_]*$/.test(plain.replace(name, '')))) return 'password_email'
+  if (plain === email || (name.length > 3 && plain.includes(name) && /^[\d\W_]*$/.test(plain.replace(name, '')))) return 'password_email'
   return null
 }
 

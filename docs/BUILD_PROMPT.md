@@ -73,8 +73,8 @@ someone asks for a record they may not see, answer "not found", so that its exis
 2. **Never store a password.** Store a scrypt hash with a random salt for each user. No screen, log,
    export or admin tool may reveal a password. If someone forgets it, a 6-digit code goes to
    their email address. Staff can also issue a one-time reset link.
-3. Passwords are at least 10 characters. Do not demand symbols. Reject the email name, the phone number and a
-   short list of very common passwords.
+3. Passwords are at least 7 characters. Do not demand symbols. Common passwords are allowed, by the
+   owner's decision. Reject only the email name and the phone number.
 4. A session is a random 256-bit token in an `HttpOnly`, `SameSite=Lax` cookie, also `Secure` in
    production. The database stores only the SHA-256 of the token. Sessions last 30 days.
 5. Setting a new password, or disabling an account, ends all of its sessions.
