@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { ACCOUNTS, homeOf, useSession } from '../lib/account'
+import { ACCOUNTS, homeOf, useSession, wasSignedIn } from '../lib/account'
 import { L, LANGUAGES, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
-import { CloseIcon, MenuIcon, UserIcon } from './Icons'
+import { CloseIcon, MenuIcon } from './Icons'
 import Logo from './Logo'
+import UserMenu from './UserMenu'
 import './Navbar.css'
 
 // `page` and `section` are for onNavigate. A link without them is a plain address.
@@ -23,7 +24,6 @@ const TEXT = {
   language: L('ဘာသာစကား', 'Language', '언어'),
   signIn: L('အကောင့်ဝင်ရန်', 'Sign In', '로그인'),
   register: L('အကောင့်ဖွင့်ရန်', 'Register', '회원가입'),
-  account: L('အကောင့်', 'Account', '계정'),
 }
 
 function LanguageSelect() {
@@ -84,26 +84,29 @@ export default function Navbar({ route, onNavigate }) {
     : LINKS
   const isCurrent = (link) =>
     link.page ? link.page === route.page && !link.section : hash.startsWith(link.href)
-  // A signed-in person has only the account, in blue. A visitor signs in, or registers where that is possible.
-  const canRegister = ACCOUNTS && !user && (registering || closed || !ready)
-  const renderActions = (quiet) => (
-    <>
-      <a
-        href="#/login"
-        className={`btn ${canRegister ? quiet : 'btn-blue'}`}
-        aria-current={route.name === 'login' ? 'page' : undefined}
-        onClick={closeMenus}
-      >
-        {ACCOUNTS && user && <UserIcon />}
-        {t(ACCOUNTS && user ? TEXT.account : TEXT.signIn)}
-      </a>
-      {canRegister && (
-        <a href="#/register" className="btn btn-primary" onClick={closeMenus}>
-          {t(TEXT.register)}
+  // A signed-in person has their name there (UserMenu). A visitor signs in, or registers where that is possible.
+  const member = ACCOUNTS && user
+  const waiting = ACCOUNTS && !ready && wasSignedIn()
+  const canRegister = ACCOUNTS && (registering || closed || !ready)
+  const renderActions = (quiet) =>
+    !member &&
+    !waiting && (
+      <>
+        <a
+          href="#/login"
+          className={`btn ${canRegister ? quiet : 'btn-blue'}`}
+          aria-current={route.name === 'login' ? 'page' : undefined}
+          onClick={closeMenus}
+        >
+          {t(TEXT.signIn)}
         </a>
-      )}
-    </>
-  )
+        {canRegister && (
+          <a href="#/register" className="btn btn-primary" onClick={closeMenus}>
+            {t(TEXT.register)}
+          </a>
+        )}
+      </>
+    )
 
   const renderLink = (link, className) => (
     <li key={link.href}>
@@ -136,21 +139,24 @@ export default function Navbar({ route, onNavigate }) {
           </ul>
         </nav>
 
-        <div className="navbar__actions">
-          <LanguageSelect />
-          {renderActions('btn-ghost')}
+        <div className="navbar__end">
+          <div className="navbar__actions">
+            <LanguageSelect />
+            {renderActions('btn-ghost')}
+          </div>
+          {member && <UserMenu user={user} onOpen={closeMenus} />}
+          {waiting && <span className="user-menu--waiting" />}
+          <button
+            ref={toggle}
+            type="button"
+            className="navbar__menu-toggle"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-expanded={mobileMenuOpen}
+            aria-label={t(mobileMenuOpen ? TEXT.close : TEXT.open)}
+          >
+            {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
         </div>
-
-        <button
-          ref={toggle}
-          type="button"
-          className="navbar__menu-toggle"
-          onClick={() => setMobileMenuOpen((prev) => !prev)}
-          aria-expanded={mobileMenuOpen}
-          aria-label={t(mobileMenuOpen ? TEXT.close : TEXT.open)}
-        >
-          {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
-        </button>
       </div>
 
       {/* Mobile navigation drawer */}

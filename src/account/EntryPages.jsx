@@ -3,12 +3,12 @@ import { EXAMS } from '../data/courses'
 import { SearchIcon } from '../components/Icons'
 import { BookOpenIcon, QuestionIcon, ReceiptIcon } from '../components/dashboard/DashboardIcons'
 import { TRIAL, call, enterTrial, goOn, homeOf, refreshSession, signOut, useApi, useSession } from '../lib/account'
-import { L, useLang } from '../lib/lang'
+import { L, fill, useLang } from '../lib/lang'
 import { useRoute } from '../lib/route'
 import DemoStudent from './DemoStudent'
 import { Action, ErrorNote, Field, Form, Loaded, PasswordInput } from './Form'
 import Icon from '../study/Icons'
-import { ROLES } from './words'
+import { NAMED, ROLES } from './words'
 
 const TEXT = {
   login: L('အကောင့်ဝင်ရန်', 'Sign in', '로그인'),
@@ -107,7 +107,7 @@ export function SignedIn({ user }) {
           {[...user.name][0]}
         </span>
         <p>
-          <strong>{user.name}</strong>
+          <strong>{fill(t(NAMED), { name: user.name })}</strong>
           {t(ROLES[user.role])}
         </p>
         <Action plain label={TEXT.logout} onRun={signOut} />

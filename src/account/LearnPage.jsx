@@ -11,7 +11,7 @@ import FirstSteps from './FirstSteps'
 import { ErrorNote, Loaded } from './Form'
 import MyCourse from './MyCourse'
 import Receipt from './Receipt'
-import { ROLES } from './words'
+import { NAMED, ROLES } from './words'
 
 const TEXT = {
   mine: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
@@ -57,7 +57,7 @@ export function LearnPage({ route }) {
   const { t } = useLang()
   const { user } = useSession()
   const list = useApi('/learn')
-  const person = { name: user.name, role: ROLES[user.role] }
+  const person = { name: fill(t(NAMED), { name: user.name }), role: ROLES[user.role] }
   const [slug, part] = route.rest
   const course = route.id === 'course' && list.data?.courses.find((item) => item.slug === slug)
   if (course) return <MyCourse course={course} data={list.data} part={part} person={person} reload={list.reload} />

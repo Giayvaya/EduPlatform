@@ -58,6 +58,42 @@ export function UserIcon({ size = 18 }) {
   )
 }
 
+export function SignOutIcon({ size = 20 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M10 4H5V20H10M15 8L19 12L15 16M19 12H9" />
+    </svg>
+  )
+}
+
+export function ChevronDownIcon({ size = 16 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 9L12 15L18 9" />
+    </svg>
+  )
+}
+
 export function CloseIcon({ size = 22 }) {
   return (
     <svg

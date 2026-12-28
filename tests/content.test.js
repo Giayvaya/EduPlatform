@@ -82,7 +82,7 @@ async function sources() {
 }
 
 // Shown the same way in every language.
-const NAMES = /^(Writing Task|Speaking Part|IELTS|GED|IGCSE|TOPIK|EPS|PDF|MB|[\d\s.,:–-])+$/
+const NAMES = /^(Writing Task|Speaking Part|IELTS|GED|IGCSE|TOPIK|EPS|PDF|MB|\{name\}|[\d\s.,:–-])+$/
 
 test('every text on screen has Burmese, English and Korean', async () => {
   let count = 0

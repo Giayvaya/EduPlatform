@@ -7,6 +7,9 @@ export const ROLES = {
   admin: L('စီမံခန့်ခွဲသူ', 'Admin', '관리자'),
 }
 
+/** How a person is addressed. */
+export const NAMED = L('{name}', '{name}', '{name}님')
+
 export const STATUS = {
   submitted: L('ရောက်ရှိပြီး', 'Received', '접수됨'),
   in_production: L('ပြုလုပ်နေဆဲ', 'In production', '제작 중'),

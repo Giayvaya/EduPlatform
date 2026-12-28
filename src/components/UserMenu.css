@@ -1,0 +1,207 @@
+.user-menu {
+  position: relative;
+}
+
+.user-menu__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 4px 12px 4px 5px;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--color-blue);
+  color: var(--color-white);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.user-menu__button:hover {
+  background-color: var(--color-blue-dark);
+}
+
+.user-menu__button[aria-expanded='true'] {
+  background-color: var(--color-blue-dark);
+  box-shadow: 0 0 0 4px rgb(29 95 196 / 18%);
+}
+
+.user-menu__button:focus-visible {
+  outline: 2px solid var(--color-navy);
+  outline-offset: 2px;
+}
+
+.user-menu__button > svg {
+  flex: none;
+  transition: transform var(--transition-fast);
+}
+
+.user-menu__button[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+
+.user-menu__letter {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--color-white);
+  color: var(--color-blue);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* A long name ends in dots. The panel shows all of it. */
+.user-menu__name {
+  max-width: 9.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* In place of the name while the page asks who is signed in. */
+.user-menu--waiting {
+  width: 112px;
+  height: 44px;
+  border-radius: 999px;
+  background-color: var(--color-soft-blue);
+}
+
+.user-menu__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1;
+  width: min(290px, calc(100vw - 36px));
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-white);
+  box-shadow: 0 16px 40px rgb(20 43 77 / 18%);
+  animation: user-menu-in 140ms ease-out;
+}
+
+@keyframes user-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.user-menu__person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background-color: var(--color-soft-blue);
+}
+
+.user-menu__person .user-menu__letter {
+  width: 44px;
+  height: 44px;
+  background-color: var(--color-blue);
+  color: var(--color-white);
+  font-size: 1.15rem;
+}
+
+.user-menu__person p {
+  min-width: 0;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.user-menu__person strong {
+  display: block;
+  color: var(--color-navy);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.user-menu__panel ul,
+.user-menu__leave {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.user-menu__leave {
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.user-menu__panel a,
+.user-menu__leave button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-navy);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+
+.user-menu__panel a:hover,
+.user-menu__leave button:hover {
+  background-color: var(--color-light-gray);
+}
+
+.user-menu__panel a[aria-current] {
+  background-color: var(--color-soft-blue);
+  color: var(--color-blue-dark);
+  font-weight: 600;
+}
+
+.user-menu__panel :is(a, button):focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: -2px;
+}
+
+.user-menu__panel :is(a, button) svg {
+  flex: none;
+  color: var(--color-blue);
+}
+
+.user-menu__leave button svg {
+  color: var(--color-text-muted);
+}
+
+.user-menu__leave p {
+  margin: 0;
+  padding: 0 12px 8px;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* On a phone only the letter fits beside the menu button. */
+@media (max-width: 480px) {
+  .user-menu__button {
+    padding: 5px;
+  }
+
+  .user-menu__name,
+  .user-menu__button > svg {
+    display: none;
+  }
+
+  .user-menu--waiting {
+    width: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-menu__panel {
+    animation: none;
+  }
+}

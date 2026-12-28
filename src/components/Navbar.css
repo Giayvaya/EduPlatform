@@ -49,6 +49,7 @@
   font-weight: 600;
 }
 
+.navbar__end,
 .navbar__actions {
   display: flex;
   align-items: center;

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { load, save } from './storage.js'
 
 /** Accounts exist only in builds made with VITE_ACCOUNTS=1. See .env.example. */
 export const ACCOUNTS = import.meta.env.VITE_ACCOUNTS === '1'
@@ -121,6 +122,9 @@ export function useAction(action) {
 // `may` is what staff have opened for a teacher: { materials, answers }.
 const NOBODY = { ready: false, user: null, may: {}, recruiting: false, registering: false, payments: 'off', signedOut: 0, closed: false, error: null }
 let session = NOBODY
+// Someone was signed in here the last time, so the menu keeps their place free until the answer comes.
+const MEMBER = 'miristudy-member'
+export const wasSignedIn = () => load(MEMBER) === true
 const listeners = new Set()
 let started = false
 
@@ -129,6 +133,7 @@ export async function refreshSession({ signedOut = session.signedOut } = {}) {
   try {
     const { user, may, recruiting, registering, payments } = await call('/me')
     session = { ready: true, user, may, recruiting, registering, payments, signedOut, closed: demo !== null, error: null }
+    save(MEMBER, user ? true : null)
   } catch (error) {
     session = { ...session, ready: true, closed: error.code === 'not_open', error }
   }
