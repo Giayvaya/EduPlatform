@@ -139,8 +139,10 @@
   }
 
   .courses-page__count-card {
-    align-items: flex-start;
-    width: 100%;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 18px;
   }
 
   .courses-page__catalog {

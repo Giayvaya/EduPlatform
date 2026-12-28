@@ -9,9 +9,9 @@ const TEXT = {
   hide: L('စကားဝှက် ဖျောက်ရန်', 'Hide password', '비밀번호 숨기기'),
   wait: L('ခဏစောင့်ပါ…', 'Please wait…', '잠시만 기다리세요…'),
   closed: L(
-    'အကောင့်စနစ် မဖွင့်သေးပါဘူး။ ဒါက ဒီဇိုင်းနမူနာပဲ ဖြစ်လို့ ဖြည့်ထားတာတွေကို မပို့ပါဘူး။',
-    'Accounts are not open yet. This is a preview, so nothing you type is sent.',
-    '아직 계정 기능을 열지 않았습니다. 화면 미리보기라서 입력한 내용은 전송되지 않습니다.',
+    'အကောင့်စနစ် မဖွင့်သေးပါဘူး။ ဒါက နမူနာစာမျက်နှာမို့ ဖြည့်လိုက်တာတွေကို ဘယ်ကိုမှ မပို့ပါဘူး။',
+    'Accounts aren’t open yet. This is a preview, so nothing you type is sent.',
+    '아직 계정 서비스를 열지 않았습니다. 미리보기 화면이라 입력한 내용은 전송되지 않습니다.',
   ),
   loading: L('ဖွင့်နေပါတယ်…', 'Loading…', '불러오는 중…'),
   copy: L('လင့်ခ်ကူးရန်', 'Copy link', '링크 복사'),
@@ -19,7 +19,7 @@ const TEXT = {
   copied: L('ကူးပြီးပါပြီ', 'Copied', '복사됨'),
   link: L(
     'ဒီလင့်ခ်ကို သက်ဆိုင်သူဆီပဲ Telegram ဒါမှမဟုတ် Viber နဲ့ ပို့ပါ။ တစ်ကြိမ်ပဲ သုံးလို့ရပြီး ၇ ရက်ကြာရင် သက်တမ်းကုန်ပါမယ်။',
-    'Send this link only to that person, by Telegram or Viber. It works once and expires in 7 days.',
+    'Send this link by Telegram or Viber, and only to the person it’s for. It works once and expires in 7 days.',
     '이 링크를 본인에게만 Telegram이나 Viber로 보내세요. 한 번만 쓸 수 있고 7일 뒤 만료됩니다.',
   ),
 }

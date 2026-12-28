@@ -6,7 +6,7 @@ import '../pages/catalogue.css'
 
 const TEXT = {
   done: L('ဝယ်ယူမှု ပြီးပါပြီ', 'Your purchase is complete', '구매가 완료되었습니다'),
-  doneBody: L('သင်ခန်းစာ၊ ဉာဏ်စမ်းနဲ့ စာအုပ်ကို အခုပဲ သုံးလို့ရပါပြီ။', 'You can use the lessons, quizzes and textbook now.', '강의와 퀴즈, 교재를 지금 바로 쓸 수 있습니다.'),
+  doneBody: L('သင်ခန်းစာ၊ ဉာဏ်စမ်းနဲ့ စာအုပ်ကို အခုပဲ သုံးလို့ရပါပြီ။', 'Your lessons, quizzes and textbook are ready.', '강의와 퀴즈, 교재를 지금 바로 이용할 수 있습니다.'),
   number: L('ပြေစာနံပါတ်', 'Receipt number', '영수증 번호'),
   course: L('သင်တန်း', 'Course', '강좌'),
   method: L('ငွေပေးချေတဲ့နည်း', 'Paid with', '결제 수단'),
@@ -15,10 +15,10 @@ const TEXT = {
   date: L('ရက်စွဲ', 'Date', '결제 일시'),
   status: L('အခြေအနေ', 'Status', '상태'),
   paid: L('ပေးချေပြီး', 'Paid', '결제 완료'),
-  test: L('စမ်းသပ်ငွေပေးချေမှု (ငွေ တကယ် မကုန်ပါ)', 'Test payment (no money was taken)', '시험 결제 (실제로 돈이 나가지 않았습니다)'),
+  test: L('စမ်းသပ်ငွေပေးချေမှု (ငွေ မကုန်ပါ)', 'Test payment (not charged)', '테스트 결제 (실제 결제 아님)'),
   open: L('သင်တန်း ဖွင့်ရန်', 'Open the course', '강좌 열기'),
   mine: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
-  missing: L('ဒီပြေစာကို ရှာမတွေ့ပါဘူး။', 'We could not find this receipt.', '이 영수증을 찾을 수 없습니다.'),
+  missing: L('ဒီပြေစာကို ရှာမတွေ့ပါဘူး။', 'We couldn’t find this receipt.', '이 영수증을 찾을 수 없습니다.'),
 }
 
 /** One purchase of the student: #/learn/purchases/<number>. It is also what shows after paying. `open`: the course can be used now. */

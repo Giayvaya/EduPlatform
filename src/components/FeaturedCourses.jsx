@@ -7,14 +7,14 @@ import { ArrowRightIcon } from './Icons'
 import './FeaturedCourses.css'
 
 const TEXT = {
-  eyebrow: L('အကြံပြု သင်ရိုးများ', 'Featured Curriculum', '추천 과정'),
-  title: L('အကြံပြု သင်တန်းများ', 'Featured Courses', '추천 강좌'),
+  eyebrow: L('ဘယ်ကစလေ့လာမလဲ', 'Where to start', '무엇부터 들을까요?'),
+  title: L('အကြံပြု သင်တန်းများ', 'Featured courses', '추천 강좌'),
   subtitle: L(
     'ဘာသာရပ်တစ်ခုစီအတွက် စလေ့လာဖို့ ကောင်းတဲ့ သင်တန်းတွေပါ။ ကျန်တာတွေကို သင်တန်းစာရင်းမှာ ကြည့်နိုင်ပါတယ်။',
-    'A course to start with in each subject. The rest are in the course list.',
-    '과목마다 먼저 시작하기 좋은 강좌입니다. 나머지는 강좌 목록에서 볼 수 있습니다.',
+    'A good first course in each subject. You’ll find the rest in the course catalog.',
+    '과목별로 처음 듣기 좋은 강좌입니다. 다른 강좌는 강좌 목록에서 볼 수 있습니다.',
   ),
-  all: L('သင်တန်းအားလုံး ကြည့်ရန်', 'See all courses', '전체 강좌 보기'),
+  all: L('သင်တန်းအားလုံး ကြည့်ရန်', 'View all courses', '전체 강좌 보기'),
 }
 
 /** The first course of each subject, from the same list as the course page. */

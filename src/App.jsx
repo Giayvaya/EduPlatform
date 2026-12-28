@@ -17,14 +17,14 @@ import { L, useLang } from './lib/lang'
 import './App.css'
 
 const NOTICE = L(
-  'ဒါက စမ်းသပ်ဝဘ်ဆိုက်ပါ။ ကျောင်းသားလက်ခံတာ၊ ငွေလက်ခံတာ မလုပ်သေးပါဘူး။',
-  'Preview site. We are not recruiting students or taking payments yet.',
-  '시안 사이트입니다. 아직 학생 모집과 결제를 하지 않습니다.',
+  'စမ်းသပ်ဆဲ ဝဘ်ဆိုက်ပါ။ ကျောင်းသားလက်ခံတာနဲ့ ငွေလက်ခံတာ မစသေးပါဘူး။',
+  'This is a preview. Enrolment and payments aren’t open yet.',
+  '미리보기 사이트입니다. 수강생 모집과 결제는 아직 시작하지 않았습니다.',
 )
 const SIGNED_OUT = L(
-  'စက် ၂ လုံးအထိပဲ အကောင့်ဝင်ထားလို့ရလို့ မသုံးတာ အကြာဆုံးစက်ကနေ ထွက်ပေးထားပါတယ်။',
-  'You can stay signed in on 2 devices, so the one you used longest ago was signed out.',
-  '기기 2대까지 로그인할 수 있어, 가장 오래 쓰지 않은 기기에서 로그아웃했습니다.',
+  'စက် ၂ လုံးအထိပဲ အကောင့်ဝင်ထားလို့ရပါတယ်။ ဒါကြောင့် မသုံးတာ အကြာဆုံးစက်ကနေ အကောင့်ထွက်ပေးထားပါတယ်။',
+  'You can stay signed in on up to 2 devices, so we signed out the one you haven’t used for the longest time.',
+  '최대 2대의 기기에서 로그인할 수 있어, 가장 오래 사용하지 않은 기기를 로그아웃했습니다.',
 )
 const SKIP = L('အဓိကအကြောင်းအရာသို့', 'Skip to content', '본문으로 이동')
 

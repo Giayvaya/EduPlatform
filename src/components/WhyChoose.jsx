@@ -5,29 +5,29 @@ import { ArrowRightIcon, IconByName } from './Icons'
 import './WhyChoose.css'
 
 const TEXT = {
-  eyebrow: L('ဘာကြောင့် MiriStudy လဲ', 'Why Choose MiriStudy', 'MiriStudy를 고르는 이유'),
+  eyebrow: L('ဘာကြောင့် MiriStudy လဲ', 'Why choose MiriStudy', 'MiriStudy를 선택하는 이유'),
   title: L(
-    'နားလည်လွယ်ပြီး တိုးတက်မှုကို ကိုယ်တိုင် မြင်နိုင်အောင်',
-    'Designed for clarity, depth, and measurable academic growth',
-    '알기 쉽고 깊이 있게, 성장이 눈에 보이도록',
+    'နားလည်လွယ်ပြီး ကိုယ့်တိုးတက်မှုကို ကိုယ်တိုင် မြင်ရပါတယ်',
+    'Clear lessons, and progress you can see',
+    '이해하기 쉬운 강의, 눈에 보이는 성장',
   ),
   subtitle: L(
     'ကိုရီးယားစာ၊ IELTS၊ GED နဲ့ IGCSE ကို ကိုယ်ရွေးထားတဲ့ ဆရာနဲ့ အဆင့်လိုက် လေ့လာနိုင်ပါတယ်။',
-    'Study Korean, IELTS, GED or IGCSE step by step, with a teacher you choose.',
-    '한국어, IELTS, GED, IGCSE를 내가 고른 선생님과 단계별로 공부합니다.',
+    'Learn Korean, IELTS, GED or IGCSE step by step with a teacher you choose.',
+    '직접 고른 선생님과 한국어, IELTS, GED, IGCSE를 단계별로 공부하세요.',
   ),
   ready: L(
     'MiriStudy မှာ စလေ့လာဖို့ အဆင်သင့်ဖြစ်ပြီလား။',
-    'Ready to begin learning on MiriStudy?',
-    'MiriStudy에서 공부를 시작할 준비가 되셨나요?',
+    'Ready to start learning with MiriStudy?',
+    'MiriStudy에서 공부를 시작해 볼까요?',
   ),
   readyBody: L(
     'သင်တန်းတွေကို ကြည့်ပြီး ကိုယ်နဲ့ကိုက်တဲ့ ဆရာကို ရွေးပါ။ ကိုယ့်အဆင့်ကိုတော့ အကောင့်မလိုဘဲ စစ်ကြည့်နိုင်ပါတယ်။',
-    'Look through the courses and choose your teacher. The level check needs no account.',
-    '강좌를 살펴보고 선생님을 골라 보세요. 수준 확인은 가입 없이 해 볼 수 있습니다.',
+    'Browse the courses and choose your teacher. You don’t need an account to take the level test.',
+    '강좌를 둘러보고 나에게 맞는 선생님을 찾아보세요. 레벨 테스트는 가입하지 않아도 할 수 있습니다.',
   ),
-  start: L('စလေ့လာမယ်', 'Start Learning', '공부 시작하기'),
-  level: L('အဆင့်စစ်ခြင်း', 'Level Check', '수준 확인'),
+  start: L('စလေ့လာမယ်', 'Start learning', '학습 시작하기'),
+  level: L('အဆင့်စစ်ဆေးမှု', 'Level test', '레벨 테스트'),
 }
 
 export default function WhyChoose() {

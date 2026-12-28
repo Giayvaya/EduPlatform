@@ -112,3 +112,11 @@
     white-space: nowrap;
   }
 }
+
+@media (max-width: 480px) {
+  .dash-sidebar__link {
+    gap: 7px;
+    padding-inline: 8px;
+    font-size: 0.875rem;
+  }
+}

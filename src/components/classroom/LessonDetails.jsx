@@ -4,19 +4,19 @@ import { ChevronLeftIcon, ChevronRightIcon } from './ClassroomIcons'
 import './LessonDetails.css'
 
 const TEXT = {
-  previous: L('ရှေ့သင်ခန်းစာ', 'Previous Lesson', '이전 강의'),
-  next: L('နောက်သင်ခန်းစာ', 'Next Lesson', '다음 강의'),
-  completed: L('ပြီးပါပြီ', 'Completed', '완료됨'),
-  mark: L('ပြီးပြီလို့ မှတ်မယ်', 'Mark as Completed', '완료로 표시'),
-  duration: L('ကြာချိန် - {minutes} မိနစ်', 'Duration: {minutes} min', '길이: {minutes}분'),
-  lessonDone: L('သင်ခန်းစာ ပြီးပါပြီ', 'Lesson Completed', '강의 완료'),
-  studying: L('လေ့လာဆဲ', 'In Progress', '학습 중'),
-  objectives: L('ဒီသင်ခန်းစာရဲ့ ရည်ရွယ်ချက်', 'Learning Objectives', '학습 목표'),
-  instructor: L('ဆရာ', 'Instructor', '강사'),
+  previous: L('အရင်သင်ခန်းစာ', 'Previous lesson', '이전 강의'),
+  next: L('နောက်သင်ခန်းစာ', 'Next lesson', '다음 강의'),
+  completed: L('ပြီးပါပြီ', 'Completed', '완료'),
+  mark: L('ပြီးပြီလို့ မှတ်ရန်', 'Mark as completed', '학습 완료하기'),
+  duration: L('ကြာချိန် - {minutes} မိနစ်', 'Length: {minutes} min', '길이: {minutes}분'),
+  lessonDone: L('သင်ခန်းစာ ပြီးပါပြီ', 'Lesson completed', '강의 완료'),
+  studying: L('လေ့လာဆဲ', 'In progress', '학습 중'),
+  objectives: L('ဒီသင်ခန်းစာရဲ့ ရည်ရွယ်ချက်', 'What you’ll learn', '학습 목표'),
+  instructor: L('ဆရာ', 'Teacher', '선생님'),
   bio: L(
     'နမူနာအတွက် ထည့်ထားတဲ့ နာမည်ပါ။ တကယ့်ဆရာရဲ့ အချက်အလက်ကို နောက်ပိုင်းမှာ ထည့်ပေးပါမယ်။',
-    'A sample name for this demo. Real instructor profiles will be added later.',
-    '예시로 넣은 이름입니다. 실제 강사 소개는 나중에 추가합니다.',
+    'This is a sample name. Real teacher profiles will be added later.',
+    '예시로 넣은 이름입니다. 실제 선생님 소개는 나중에 추가됩니다.',
   ),
 }
 

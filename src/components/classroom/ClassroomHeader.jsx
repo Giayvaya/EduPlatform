@@ -4,9 +4,9 @@ import './ClassroomHeader.css'
 
 const TEXT = {
   back: L('သင်တန်းသို့ ပြန်သွားရန်', 'Back to the course', '강좌로 돌아가기'),
-  demo: L('နမူနာ စာသင်ခန်း', 'Demo Classroom', '예시 강의실'),
-  instructor: L('ဆရာ -', 'Instructor:', '강사:'),
-  progress: L('စုစုပေါင်း တိုးတက်မှု', 'Overall Progress', '전체 진도'),
+  demo: L('နမူနာ စာသင်ခန်း', 'Sample classroom', '예시 강의실'),
+  instructor: L('ဆရာ -', 'Teacher:', '선생님:'),
+  progress: L('စုစုပေါင်း တိုးတက်မှု', 'Overall progress', '전체 진도'),
   done: L('သင်ခန်းစာ {total} ခုထဲက {done} ခု ပြီးပါပြီ', '{done} of {total} lessons completed', '강의 {total}개 중 {done}개 완료'),
 }
 

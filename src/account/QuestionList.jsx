@@ -2,7 +2,7 @@ import { L, useLang } from '../lib/lang'
 
 const TEXT = {
   correct: L('အဖြေမှန်', 'Correct answer', '정답'),
-  empty: L('မဖြေခဲ့ပါဘူး', 'Not answered', '답하지 않음'),
+  empty: L('မဖြေခဲ့ပါ', 'Not answered', '미응답'),
 }
 
 /**

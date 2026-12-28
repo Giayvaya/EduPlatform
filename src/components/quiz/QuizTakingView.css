@@ -227,6 +227,7 @@
 
 .quiz-question-card__footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -380,7 +381,7 @@
 
 @media (max-width: 960px) {
   .quiz-taking__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .quiz-navigator-card {
@@ -406,5 +407,17 @@
 
   .quiz-confirm__actions {
     flex-direction: column;
+  }
+
+  .quiz-question-card__footer {
+    gap: 8px;
+  }
+
+  .quiz-question-card__footer .btn {
+    padding-inline: 12px;
+  }
+
+  .quiz-question-card__footer-right {
+    margin-left: auto;
   }
 }

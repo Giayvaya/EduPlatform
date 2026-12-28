@@ -5,14 +5,14 @@ import { ChevronDownIcon, PlayIcon } from './ClassroomIcons'
 import './CurriculumSidebar.css'
 
 const TEXT = {
-  label: L('သင်ခန်းစာစာရင်း', 'Course curriculum', '강의 목록'),
-  progress: L('သင်တန်း တိုးတက်မှု', 'Course Progress', '강좌 진도'),
+  label: L('သင်ခန်းစာ စာရင်း', 'Lesson list', '강의 목록'),
+  progress: L('သင်တန်း တိုးတက်မှု', 'Course progress', '강좌 진도'),
   total: L('စုစုပေါင်း', 'Total', '전체'),
   completed: L('ပြီးပါပြီ', 'Completed', '완료'),
   notCompleted: L('မပြီးသေးပါ', 'Not completed', '미완료'),
   remaining: L('ကျန်', 'Remaining', '남음'),
-  curriculum: L('သင်ခန်းစာများ', 'Course Curriculum', '강의 구성'),
-  chapters: L('အခန်း {count} ခန်း', '{count} chapters', '{count}개 장'),
+  curriculum: L('သင်ခန်းစာများ', 'Course content', '강의 구성'),
+  chapters: L('အခန်း {count} ခန်း', '{count} chapters', '총 {count}장'),
   done: L('{total} ခုထဲက {done} ခု ပြီး', '{done}/{total} completed', '{done}/{total} 완료'),
   minutes: L('{minutes} မိနစ်', '{minutes} min', '{minutes}분'),
 }

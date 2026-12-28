@@ -98,6 +98,8 @@ async function inspect(page, lang, name) {
       const headings = [...document.querySelectorAll('h1')].filter((item) => item.checkVisibility())
       if (headings.length !== 1) problems.push(`${headings.length} h1`)
       if (document.documentElement.lang !== code) problems.push('wrong page language')
+      const hole = document.body.innerText.match(/\{[^}\n]*\}|\bundefined\b|\bNaN\b/)
+      if (hole) problems.push(`a value is missing: ${hole[0]}`)
       for (const item of document.querySelectorAll(':is(.study, .dashboard) :is(a.button, a.btn, button, input:not([type=checkbox],[type=radio]), select), .navbar :is(a, button, select), .dash-sidebar a')) {
         const box = item.getBoundingClientRect()
         if (box.width && box.height < 43.5) problems.push(`small target ${Math.round(box.height)}px: ${item.textContent.slice(0, 30)}`)
@@ -266,7 +268,7 @@ async function demoFlow() {
   await sleep(2)
   await page.waitForFunction((limit) => document.querySelector('.quiz-timer').textContent.trim().split(':').reduce((sum, part) => sum * 60 + Number(part), 0) < limit, {}, start - 110)
   await clickText(page, /^exit$/i)
-  await clickText(page, /^continue quiz$/i)
+  await clickText(page, /^continue the quiz$/i)
   await page.waitForSelector('.quiz-option')
   if (!(await page.$('.quiz-option:nth-child(2)[aria-checked=true]'))) faults.push('leaving the quiz lost the answers')
   if ((await left()) > start - 110) faults.push('leaving the quiz stopped the clock')
@@ -278,10 +280,10 @@ async function demoFlow() {
   await gone(page, 'dialog')
   if (!(await page.evaluate(() => /submit quiz/i.test(document.activeElement.textContent) && document.activeElement !== document.body))) faults.push('the focus was lost after the quiz question')
   await clickText(page, /^submit quiz$/i)
-  await clickText(page, /confirm & submit/i)
+  await clickText(page, /^submit$/i)
   await page.waitForFunction(() => window.location.hash.includes('/result/'))
   await page.reload({ waitUntil: 'networkidle0' })
-  if (!(await page.evaluate(() => document.body.innerText)).includes('Total Score')) faults.push('the quiz result was lost after a reload')
+  if (!(await page.evaluate(() => document.body.innerText)).includes('Total score')) faults.push('the quiz result was lost after a reload')
   await page.goBack()
   await page.waitForSelector('h1')
   if (await page.$('.quiz-taking')) faults.push('going back from the result starts the quiz again')
@@ -296,14 +298,14 @@ async function demoFlow() {
 
   // The arrow keys choose an option. A test with one attempt is handed in when its time ran out, also while nobody was there.
   await open(page, 'quizzes/quiz-igcse-201-sciences')
-  await clickText(page, /^start quiz$/i)
+  await clickText(page, /^start the quiz$/i)
   await page.waitForSelector('.quiz-option')
   await page.focus('.quiz-option')
   await page.keyboard.press('ArrowDown')
   await page.waitForSelector('.quiz-option:nth-child(2)[aria-checked=true]:focus')
   await clickText(page, /^exit$/i)
   await sleep(600)
-  await clickText(page, /^continue quiz$/i)
+  await clickText(page, /^continue the quiz$/i)
   await page.waitForFunction(() => window.location.hash.includes('/result/'))
 
   await courseFlow(page)
@@ -406,7 +408,7 @@ async function courseFlow(page) {
   await page.setViewport({ width: 1280, height: 900 })
   const before = faults.length
   await open(page, 'courses/none')
-  expect(/could not find/.test(await page.$eval('h1', (item) => item.textContent)), 'an unknown course shows no message')
+  expect(/couldn’t find|could not find/.test(await page.$eval('h1', (item) => item.textContent)), 'an unknown course shows no message')
   faults.splice(before, faults.length, ...faults.slice(before).filter((fault) => !fault.includes('404')))
 }
 
@@ -431,7 +433,7 @@ async function catalogueFlow(page) {
 
   // A mistake in one form keeps what was typed.
   const openPart = (label) => page.evaluate((text) => {
-    const item = [...document.querySelectorAll('main summary')].find((part) => part.textContent.replaceAll('\u2060', '').trim() === text)
+    const item = [...document.querySelectorAll('main summary')].find((part) => part.textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' ').trim() === text)
     item.parentElement.open = true
     item.parentElement.dataset.now = 'yes'
   }, label)
@@ -497,7 +499,7 @@ async function clickText(page, pattern) {
 /** Clicks a control by its Burmese text, as a person would. U+2060 is the invisible word joiner. */
 async function press(page, text, scope = 'main') {
   const handle = await page.waitForFunction(
-    (label, area) => [...document.querySelectorAll(`${area} button, ${area} a.button`)].find((item) => item.textContent.replaceAll('\u2060', '').trim() === label && !item.disabled),
+    (label, area) => [...document.querySelectorAll(`${area} button, ${area} a.button`)].find((item) => item.textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' ').trim() === label && !item.disabled),
     {}, text, scope,
   )
   await handle.asElement().click()
@@ -508,7 +510,7 @@ const fill = async (page, name, value) => {
   await page.type(`main [name=${name}]`, value)
 }
 const gone = (page, selector) => page.waitForFunction((css) => !document.querySelector(css), {}, selector)
-const status = (page, text) => page.waitForFunction((label) => document.querySelector('.status')?.textContent.replaceAll('\u2060', '') === label, {}, text)
+const status = (page, text) => page.waitForFunction((label) => document.querySelector('.status')?.textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' ') === label, {}, text)
 
 /** A real two-second recording, made by the browser itself. */
 async function makeVideo(page) {
@@ -601,7 +603,7 @@ async function closedFlow(lang) {
   await fill(page, 'password', '654321')
   await page.click('main form > .button')
   await page.waitForSelector('main form .error-note')
-  const [trialId, trialPassword] = await page.$$eval('.demo-student dd', (items) => items.map((item) => item.textContent.replaceAll('\u2060', '')))
+  const [trialId, trialPassword] = await page.$$eval('.demo-student dd', (items) => items.map((item) => item.textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' ')))
   await fill(page, 'phone', trialId)
   await fill(page, 'password', trialPassword)
   await page.click('main form > .button')
@@ -1051,7 +1053,7 @@ async function accountPages() {
   await teacher.waitForSelector('main .empty')
   await inspect(teacher, 'my', 'studio, nothing open')
   await open(staff, 'staff/people')
-  await press(staff, 'စာရွက်စာတမ်း ဖွင့်ပေးရန်')
+  await press(staff, 'သင်ထောက်ကူစာရွက် ဖွင့်ပေးရန်')
   await staff.waitForSelector('main li .status--approved')
   const { teachers } = (await admin.get('/manage')).data
   await open(staff, `staff/catalogue?teacher=${teachers.find((item) => item.slug === 'sample-teacher-a').id}`)
@@ -1136,12 +1138,12 @@ async function accountPages() {
   // A new link must not say "Copied" because the one before it was.
   await staff.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }))
   await press(staff, 'လင့်ခ်ကူးရန်')
-  await staff.waitForFunction(() => document.querySelector('.invite-link button').textContent.replaceAll('\u2060', '') === 'ကူးပြီးပါပြီ')
+  await staff.waitForFunction(() => document.querySelector('.invite-link button').textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' ') === 'ကူးပြီးပါပြီ')
   await fill(staff, 'name', 'Second Student')
   await fill(staff, 'phone', makePhone())
   await press(staff, 'လင့်ခ် ပြုလုပ်ရန်')
   await staff.waitForFunction((old) => document.querySelector('.invite-link code').textContent !== old, {}, studentLink)
-  if ((await staff.$eval('.invite-link button', (item) => item.textContent.replaceAll('\u2060', ''))) !== 'လင့်ခ်ကူးရန်') faults.push('a new link says it was already copied')
+  if ((await staff.$eval('.invite-link button', (item) => item.textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' '))) !== 'လင့်ခ်ကူးရန်') faults.push('a new link says it was already copied')
   await join(student, studentLink.split('/').pop())
   await student.waitForSelector('.my-card')
   await inspect(student, 'my', 'learn')
@@ -1149,7 +1151,7 @@ async function accountPages() {
   await student.click('.my-card')
   await student.waitForSelector('.room-row__text a')
   // The course also has lessons without a recording, so the published one is chosen by its title.
-  await student.evaluate(() => [...document.querySelectorAll('.room-row__text a')].find((item) => item.textContent.replaceAll('\u2060', '').includes('ဟန်ဂူးလ်')).click())
+  await student.evaluate(() => [...document.querySelectorAll('.room-row__text a')].find((item) => item.textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' ').includes('ဟန်ဂူးလ်')).click())
   await student.waitForSelector('main video')
   const played = await student.$eval('main video', async (video) => {
     video.muted = true
@@ -1172,7 +1174,7 @@ async function accountPages() {
   await student.waitForSelector('.score')
   const score = await student.$eval('.score', (item) => item.textContent)
   if (!score.includes('၄/၅')) faults.push(`unexpected score: ${score}`)
-  const best = await student.$$eval('#part-quiz .small', (items) => items.map((item) => item.textContent).join())
+  const best = (await student.$$eval('#part-quiz .small', (items) => items.map((item) => item.textContent).join())).replaceAll('\u2060', '')
   if (!best.includes('အကောင်းဆုံး ရမှတ်: ၄/၅')) faults.push('the best score was not updated after the quiz')
   await shot(student, 'lesson', 1280)
   await shot(student, 'lesson-phone', 390)
@@ -1225,7 +1227,7 @@ const COURSE = 'sample-first-korean'
 /** Textbook, question and answer, and the course test. The student has the lesson page open. */
 async function studyFlow({ staff, teacher, student }) {
   const expect = (right, text) => right || faults.push(`study: ${text}`)
-  const text = (page, selector) => page.$eval(selector, (item) => item.textContent.replaceAll('\u2060', ''))
+  const text = (page, selector) => page.$eval(selector, (item) => item.textContent.replaceAll('\u2060', '').replaceAll('\u00a0', ' '))
   const keep = async (page, url, name) => {
     const data = await page.evaluate(async (href) => {
       const reply = await fetch(href)

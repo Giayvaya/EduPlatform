@@ -34,11 +34,6 @@
   line-height: 1.35;
 }
 
-/* Korean and Burmese have no serif letters here, so a title with English words in it would mix two styles. */
-.dashboard .dashboard__header .dashboard__title:is(:lang(ko), :lang(my)) {
-  font-family: var(--font-sans);
-}
-
 .dashboard .dashboard__header .dashboard__title:lang(my) {
   font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
   line-height: 1.7;

@@ -8,8 +8,8 @@ const TEXT = {
   contact: L('ဆက်သွယ်ရန်', 'Contact', '문의'),
   contactBody: L(
     'Telegram နဲ့ Viber ကနေ ဆက်သွယ်လို့ရအောင် ပြင်ဆင်နေပါတယ်။',
-    'We are preparing support on Telegram and Viber.',
-    'Telegram과 Viber 상담을 준비하고 있습니다.',
+    'Support on Telegram and Viber is coming soon.',
+    'Telegram과 Viber 상담 창구를 준비하고 있습니다.',
   ),
 }
 

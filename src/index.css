@@ -61,6 +61,17 @@
   }
 }
 
+/* Burmese and Korean have no serif letters here, so a title with English words in it would mix two styles.
+   Extra space between letters also pulls their words apart, and capitals would turn the name into MIRISTUDY. */
+:root:is(:lang(my), :lang(ko)) {
+  --font-serif: var(--font-sans);
+}
+
+:root:is(:lang(my), :lang(ko)) * {
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -70,11 +81,14 @@ body {
   background-color: var(--color-white);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
 }
 
 /* Burmese stacks marks above and below the line and needs more height. */
 body:lang(my) {
   line-height: 1.8;
+  /* For the Korean words inside Burmese texts. */
+  word-break: keep-all;
 }
 
 body:lang(ko) {
@@ -103,10 +117,12 @@ h4 {
   margin: 0;
   color: var(--color-navy);
   line-height: 1.25;
+  text-wrap: balance;
 }
 
 p {
   margin: 0;
+  text-wrap: pretty;
 }
 
 a {
@@ -145,6 +161,7 @@ ul {
 .section-header--centered {
   flex-direction: column;
   align-items: center;
+  gap: 0;
   text-align: center;
   max-width: 640px;
   margin-left: auto;

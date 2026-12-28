@@ -12,17 +12,17 @@ const LINKS = [
   { href: '#/', page: 'home', label: L('ပင်မ', 'Home', '홈') },
   { href: '#/courses', page: 'courses', label: L('သင်တန်းများ', 'Courses', '강좌') },
   { href: '#/dashboard', page: 'dashboard', label: L('ဒက်ရှ်ဘုတ်', 'Dashboard', '대시보드') },
-  { href: '#categories', page: 'home', section: 'categories', label: L('ဘာသာရပ်များ', 'Categories', '분야') },
+  { href: '#categories', page: 'home', section: 'categories', label: L('ဘာသာရပ်များ', 'Categories', '과목') },
   { href: '#why-choose', page: 'home', section: 'why-choose', label: L('ဘာကြောင့် MiriStudy လဲ', 'Why MiriStudy', '소개') },
 ]
 
 const TEXT = {
-  home: L('MiriStudy ပင်မစာမျက်နှာ', 'MiriStudy Home', 'MiriStudy 홈'),
-  nav: L('အဓိက မီနူး', 'Primary navigation', '주 메뉴'),
-  open: L('မီနူး ဖွင့်ရန်', 'Open navigation menu', '메뉴 열기'),
-  close: L('မီနူး ပိတ်ရန်', 'Close navigation menu', '메뉴 닫기'),
+  home: L('MiriStudy ပင်မစာမျက်နှာ', 'MiriStudy home', 'MiriStudy 홈'),
+  nav: L('အဓိက မီနူး', 'Main menu', '주 메뉴'),
+  open: L('မီနူး ဖွင့်ရန်', 'Open menu', '메뉴 열기'),
+  close: L('မီနူး ပိတ်ရန်', 'Close menu', '메뉴 닫기'),
   language: L('ဘာသာစကား', 'Language', '언어'),
-  signIn: L('အကောင့်ဝင်ရန်', 'Sign In', '로그인'),
+  signIn: L('အကောင့်ဝင်ရန်', 'Sign in', '로그인'),
   register: L('အကောင့်ဖွင့်ရန်', 'Register', '회원가입'),
 }
 

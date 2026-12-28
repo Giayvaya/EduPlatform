@@ -8,7 +8,7 @@ const TEXT = {
   demo: L('နမူနာ သင်တန်း', 'Sample course', '예시 강좌'),
   teacher: L('ဆရာ', 'Teacher', '선생님'),
   noTeacher: L('ဆရာ ရွေးချယ်ဆဲ', 'Teacher to be announced', '선생님 섭외 중'),
-  view: L('သင်တန်း ကြည့်ရန်', 'View Course', '강좌 보기'),
+  view: L('အသေးစိတ်', 'View course', '강좌 보기'),
 }
 
 const ACCENT = { korean: 'navy', ielts: 'slate', ged: 'steel', igcse: 'steel' }

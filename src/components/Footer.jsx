@@ -4,16 +4,16 @@ import './Footer.css'
 
 const TEXT = {
   tagline: L(
-    'ကိုရီးယားစာ၊ IELTS၊ GED နဲ့ IGCSE ကို အွန်လိုင်းမှာ စနစ်တကျ လေ့လာနိုင်တဲ့ နေရာပါ။',
-    'A modern academic learning platform for Korean, IELTS, GED and IGCSE students.',
-    '한국어, IELTS, GED, IGCSE를 체계적으로 배우는 온라인 학습 사이트입니다.',
+    'ကိုရီးယားစာ၊ IELTS၊ GED နဲ့ IGCSE ကို အွန်လိုင်းကနေ အဆင့်လိုက် လေ့လာနိုင်ပါတယ်။',
+    'Learn Korean, IELTS, GED and IGCSE online, step by step.',
+    '한국어, IELTS, GED, IGCSE를 단계별로 배우는 온라인 학습 사이트입니다.',
   ),
   noJobs: L(
     'အလုပ်၊ ဗီဇာ၊ ပြည်ပခရီးစဉ် ဝန်ဆောင်မှုတွေ မပေးပါဘူး။ စရန်ငွေနဲ့ နိုင်ငံကူးလက်မှတ်လည်း ဘယ်တော့မှ မတောင်းပါဘူး။',
-    'We do not arrange jobs, visas or travel. We never ask for deposits or passports.',
-    '취업, 비자, 출국을 알선하지 않습니다. 예치금이나 여권을 요구하지 않습니다.',
+    'We don’t arrange jobs, visas or travel, and we never ask for deposits or passports.',
+    '취업, 비자, 출국을 알선하지 않으며 보증금이나 여권을 요구하지 않습니다.',
   ),
-  rights: L('မူပိုင်ခွင့် ရယူထားပါတယ်။', 'All rights reserved.', '모든 권리 보유.'),
+  rights: L('မူပိုင်ခွင့်အားလုံး ရယူထားပါတယ်။', 'All rights reserved.', '모든 권리 보유.'),
 }
 
 const COLUMNS = [
@@ -21,7 +21,7 @@ const COLUMNS = [
     heading: L('သင်တန်းများ', 'Courses', '강좌'),
     links: [
       { href: '#/courses', label: L('သင်တန်းစာရင်း', 'Course catalog', '강좌 목록') },
-      { href: '#/level-test', label: L('အဆင့်စစ်ခြင်း', 'Level check', '수준 확인') },
+      { href: '#/level-test', label: L('အဆင့်စစ်ဆေးမှု', 'Level test', '레벨 테스트') },
     ],
   },
   {

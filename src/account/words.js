@@ -2,7 +2,7 @@ import { L } from '../lib/lang'
 
 export const ROLES = {
   student: L('ကျောင်းသား', 'Student', '학생'),
-  instructor: L('ဆရာ', 'Instructor', '강사'),
+  instructor: L('ဆရာ', 'Teacher', '선생님'),
   staff: L('ဝန်ထမ်း', 'Staff', '직원'),
   admin: L('စီမံခန့်ခွဲသူ', 'Admin', '관리자'),
 }
@@ -21,7 +21,7 @@ export const STATUS = {
 export const KINDS = [
   { id: 'summary', name: L('အနှစ်ချုပ်', 'Summary', '핵심 요약') },
   { id: 'handout', name: L('သင်ခန်းစာ စာရွက်', 'Handout', '강의 자료') },
-  { id: 'workbook', name: L('လေ့ကျင့်ခန်းစာအုပ်', 'Workbook', '연습문제') },
+  { id: 'workbook', name: L('လေ့ကျင့်ခန်းစာအုပ်', 'Workbook', '연습 문제') },
   { id: 'quiz', name: L('ဉာဏ်စမ်း', 'Quiz', '퀴즈') },
 ]
 
@@ -41,5 +41,5 @@ export const lessonTitle = (row) => words(row.title_my, row.title, row.title_ko)
 export const PDF_NAMES = {
   summary: L('အနှစ်ချုပ် PDF', 'Summary PDF', '요약 PDF'),
   handout: L('သင်ခန်းစာ စာရွက် PDF', 'Handout PDF', '강의 자료 PDF'),
-  workbook: L('လေ့ကျင့်ခန်းစာအုပ် PDF', 'Workbook PDF', '연습문제 PDF'),
+  workbook: L('လေ့ကျင့်ခန်းစာအုပ် PDF', 'Workbook PDF', '연습 문제 PDF'),
 }

@@ -5,27 +5,27 @@ import { PauseIcon, PlayIcon, VideoOffIcon } from './ClassroomIcons'
 import './VideoLessonPlayer.css'
 
 const TEXT = {
-  label: L('သင်ခန်းစာ ဗီဒီယို', 'Video lesson player', '강의 영상'),
-  minutes: L('{minutes} မိနစ်ခန့်', 'Est. {minutes} min', '약 {minutes}분'),
-  play: L('ဖွင့်မယ်', 'Play', '재생'),
-  pause: L('ခဏရပ်မယ်', 'Pause', '일시정지'),
-  seek: L('ဗီဒီယို နေရာရွေးရန်', 'Seek video progress', '영상 위치 이동'),
-  watched: L('{percent}% ကြည့်ပြီး', '{percent}% watched', '{percent}% 봄'),
+  label: L('သင်ခန်းစာ ဗီဒီယို', 'Lesson video', '강의 영상'),
+  minutes: L('{minutes} မိနစ်ခန့်', 'About {minutes} min', '약 {minutes}분'),
+  play: L('ဖွင့်ရန်', 'Play', '재생'),
+  pause: L('ခဏရပ်ရန်', 'Pause', '일시 정지'),
+  seek: L('ဗီဒီယို နေရာရွေးရန်', 'Video position', '재생 위치'),
+  watched: L('{percent}% ကြည့်ပြီး', '{percent}% watched', '{percent}% 시청'),
   notice: L(
-    'ဒါက စမ်းသပ်ဖို့ ထည့်ထားတဲ့ နမူနာဗီဒီယိုပါ။ တကယ့်သင်ခန်းစာ ဗီဒီယိုကို နောက်ပိုင်းမှာ ထည့်ပေးပါမယ်။',
-    'Sample demo video clip for HTML5 player demonstration. Replace with recorded course lectures when video hosting is connected.',
-    '재생 화면을 보여 주는 예시 영상입니다. 실제 강의 영상은 나중에 연결합니다.',
+    'ဒါက ဖွင့်ကြည့်ပုံကို ပြဖို့ ထည့်ထားတဲ့ နမူနာဗီဒီယိုပါ။ တကယ့် သင်ခန်းစာ ဗီဒီယိုတွေကို နောက်ပိုင်းမှာ ထည့်ပေးပါမယ်။',
+    'This sample video only shows how the player works. Real lesson videos will be added later.',
+    '재생 화면을 보여 주기 위한 예시 영상입니다. 실제 강의 영상은 나중에 추가됩니다.',
   ),
-  missing: L('ဒီသင်ခန်းစာအတွက် ဗီဒီယို မရှိသေးပါ', 'Video Not Available for This Lesson', '이 강의에는 볼 수 있는 영상이 없습니다'),
+  missing: L('ဒီသင်ခန်းစာမှာ ဗီဒီယို မပါပါဘူး', 'This lesson has no video', '영상이 없는 강의입니다'),
   failed: L(
-    'ဗီဒီယို ဖွင့်လို့ မရပါ။ အင်တာနက် ပြတ်နေတာ ဖြစ်နိုင်ပါတယ်။ အောက်မှာ သင်ခန်းစာရည်ရွယ်ချက်ကို ဖတ်တာ၊ ဖိုင်ဒေါင်းလုဒ်လုပ်တာနဲ့ မှတ်စုရေးတာတော့ လုပ်နိုင်ပါသေးတယ်။',
-    'The sample video source could not be loaded right now (for example, if you are offline). You can still review the lesson objectives, download course materials, and save notes below.',
-    '지금은 예시 영상을 불러올 수 없습니다(인터넷이 끊겼을 수 있습니다). 아래에서 학습 목표를 보고, 자료를 내려받고, 노트를 쓸 수는 있습니다.',
+    'ဗီဒီယို ဖွင့်လို့မရပါဘူး။ အင်တာနက် ပြတ်နေတာ ဖြစ်နိုင်ပါတယ်။ အောက်မှာ သင်ခန်းစာအကြောင်း ဖတ်တာ၊ ဖိုင်တွေ ဒေါင်းလုဒ်လုပ်တာနဲ့ မှတ်စုရေးတာတော့ လုပ်လို့ရပါသေးတယ်။',
+    'The video can’t be loaded right now. You may be offline. You can still read about the lesson, download the materials and write notes below.',
+    '지금은 영상을 불러올 수 없습니다. 인터넷 연결이 끊겼을 수 있습니다. 아래에서 강의 소개를 읽고, 자료를 내려받고, 노트를 쓰는 것은 할 수 있습니다.',
   ),
   reading: L(
-    'ဒါက စာဖတ်ပြီး ပြန်လှန်လေ့လာရတဲ့ သင်ခန်းစာမို့ ဗီဒီယို မပါပါ။ အောက်က အကျဉ်းချုပ်၊ ဖိုင်တွေနဲ့ မှတ်စုကို သုံးပြီး လေ့လာပါ။',
-    'This demo lesson is a reading and review module with no attached video recording. Use the lesson overview, downloadable materials, and notes section below.',
-    '읽고 복습하는 예시 강의라 영상이 없습니다. 아래 강의 소개, 내려받는 자료, 노트를 활용하세요.',
+    'ဒါက စာဖတ်ပြီး ပြန်လှန်လေ့လာရတဲ့ သင်ခန်းစာမို့ ဗီဒီယို မပါပါဘူး။ အောက်က သင်ခန်းစာအကြောင်း၊ ဖိုင်တွေနဲ့ မှတ်စုကို သုံးပြီး လေ့လာပါ။',
+    'This is a reading and review lesson, so it has no video. Use the lesson description, materials and notes below.',
+    '읽으면서 복습하는 강의라 영상이 없습니다. 아래의 강의 소개와 자료, 노트를 활용하세요.',
   ),
 }
 

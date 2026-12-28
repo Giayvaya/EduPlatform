@@ -7,12 +7,12 @@ import './CourseCards.css'
 
 const TEXT = {
   mine: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
-  filter: L('ဘာသာရပ်အလိုက် ရွေးရန်', 'Filter by subject', '과목으로 고르기'),
+  filter: L('ဘာသာရပ်အလိုက် ရွေးရန်', 'Filter by subject', '과목별로 보기'),
   all: L('အားလုံး', 'All', '전체'),
   first: L('ပထမဆုံး သင်ခန်းစာ', 'First lesson', '첫 강의'),
   next: L('နောက် သင်ခန်းစာ', 'Next lesson', '다음 강의'),
-  finished: L('သင်ခန်းစာ အားလုံး ပြီးပါပြီ', 'All lessons are finished', '모든 강의를 마쳤습니다'),
-  enter: L('သင်တန်းထဲ ဝင်ရန်', 'Open the course', '강좌 들어가기'),
+  finished: L('သင်ခန်းစာ အားလုံး ပြီးပါပြီ', 'All lessons completed', '모든 강의를 마쳤습니다'),
+  enter: L('သင်တန်းထဲ ဝင်ရန်', 'Open course', '강좌로 들어가기'),
   fresh: L('အဖြေအသစ် {count} ခု', 'New answers: {count}', '새 답변 {count}개'),
 }
 

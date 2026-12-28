@@ -4,30 +4,30 @@ import { EditIcon, TrashIcon } from './ClassroomIcons'
 import './LessonNotes.css'
 
 const TEXT = {
-  title: L('ကိုယ်ပိုင် မှတ်စု', 'Personal Lesson Notes', '내 강의 노트'),
+  title: L('ကိုယ်ပိုင် မှတ်စု', 'My lesson notes', '내 강의 노트'),
   subtitle: L(
-    '“{lesson}” အတွက် မှတ်စုကို ဒီဘရောက်ဇာထဲမှာပဲ သိမ်းထားပါတယ်။',
-    'Saved locally in your browser for “{lesson}”.',
+    '“{lesson}” အတွက် ရေးတဲ့ မှတ်စုကို ဒီဘရောက်ဇာထဲမှာပဲ သိမ်းထားပါတယ်။',
+    'Your notes for “{lesson}” are saved only in this browser.',
     '“{lesson}” 노트는 이 브라우저에만 저장됩니다.',
   ),
   count: L('မှတ်စု {count} ခု', 'Notes: {count}', '노트 {count}개'),
   add: L('ဒီသင်ခန်းစာအတွက် မှတ်စုရေးရန်', 'Add a note for this lesson', '이 강의에 노트 쓰기'),
   placeholder: L(
     'အရေးကြီးတဲ့အချက်၊ မေးချင်တာ ဒါမှမဟုတ် မမေ့ချင်တာကို ရေးထားပါ',
-    'Write key takeaways, questions, or reminders for this lesson...',
+    'Write down key points, questions or things to remember',
     '핵심 내용, 궁금한 점, 기억할 것을 적어 보세요',
   ),
-  save: L('မှတ်စု သိမ်းမယ်', 'Save Note', '노트 저장'),
-  editLabel: L('မှတ်စု ပြင်ရန်', 'Edit lesson note', '노트 고치기'),
-  cancel: L('မလုပ်တော့ပါ', 'Cancel', '취소'),
-  saveChanges: L('ပြင်ထားတာ သိမ်းမယ်', 'Save Changes', '고친 내용 저장'),
+  save: L('မှတ်စု သိမ်းရန်', 'Save note', '노트 저장'),
+  editLabel: L('မှတ်စု ပြင်ရန်', 'Edit note', '노트 수정'),
+  cancel: L('မပြင်တော့ဘူး', 'Cancel', '취소'),
+  saveChanges: L('ပြင်ထားတာ သိမ်းရန်', 'Save changes', '수정 내용 저장'),
   saved: L('{date} မှာ သိမ်းထားပါတယ်', 'Saved {date}', '{date} 저장'),
-  edit: L('ပြင်ရန်', 'Edit', '고치기'),
+  edit: L('ပြင်ရန်', 'Edit', '수정'),
   remove: L('ဖျက်ရန်', 'Delete', '삭제'),
   empty: L(
-    'ဒီသင်ခန်းစာအတွက် မှတ်စု မရှိသေးပါ။ အရေးကြီးတဲ့အချက်တွေ မမေ့အောင် အပေါ်မှာ ရေးထားနိုင်ပါတယ်။',
-    'No notes saved for this lesson yet. Write your first note above to keep track of important ideas.',
-    '아직 이 강의에 저장한 노트가 없습니다. 위에 첫 노트를 써서 중요한 내용을 남겨 보세요.',
+    'ဒီသင်ခန်းစာအတွက် မှတ်စု မရှိသေးပါဘူး။ အရေးကြီးတဲ့ အချက်တွေ မမေ့အောင် အပေါ်မှာ ရေးထားနိုင်ပါတယ်။',
+    'You have no notes for this lesson yet. Write your first one above to keep track of the important points.',
+    '아직 이 강의에 쓴 노트가 없습니다. 위에 첫 노트를 쓰고 중요한 내용을 정리해 보세요.',
   ),
 }
 

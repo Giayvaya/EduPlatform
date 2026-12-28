@@ -18,7 +18,7 @@ export const LESSON_MB_360P = 32
 export const EXAMS = [
   {
     id: 'korean',
-    name: L('ကိုရီးယားဘာသာ', 'Korean', '한국어'),
+    name: L('ကိုရီးယားစာ', 'Korean', '한국어'),
   },
   {
     id: 'ielts',
@@ -59,12 +59,12 @@ export const COURSES = [
     goodFor: L(
       'ကိုရီးယားစာ လုံးဝ မလေ့လာဖူးသေးသူများ',
       'People who have never studied Korean',
-      '한국어를 처음 배우는 사람',
+      '한국어를 처음 배우는 분',
     ),
     notFor: L(
       'ဟန်ဂူးလ် ဖတ်တတ်ပြီး ဝါကျရေးတတ်သူများ။ TOPIK I သင်တန်းက ပိုသင့်တော်ပါတယ်။',
-      'People who already read Hangul and write sentences. TOPIK I is a better start.',
-      '한글을 읽고 문장을 쓸 수 있는 사람. TOPIK I 과정이 더 맞습니다.',
+      'People who can already read Hangul and write sentences. TOPIK I suits you better.',
+      '한글을 읽고 문장을 쓸 수 있는 분. TOPIK I 과정이 더 맞습니다.',
     ),
     units: [
       {
@@ -102,13 +102,13 @@ export const COURSES = [
     ),
     goodFor: L(
       'ဟန်ဂူးလ် ဖတ်တတ်ပြီး ဝါကျတိုများ နားလည်သူများ',
-      'People who read Hangul and understand short sentences',
-      '한글을 읽고 짧은 문장을 이해하는 사람',
+      'People who can read Hangul and understand short sentences',
+      '한글을 읽고 짧은 문장을 이해하는 분',
     ),
     notFor: L(
       'ဟန်ဂူးလ် မဖတ်တတ်သေးသူများ။ အခြေခံသင်တန်းကနေ စပါ။',
-      'People who cannot read Hangul yet. Start with Korean Basics.',
-      '아직 한글을 못 읽는 사람. 기초 과정부터 시작하세요.',
+      'People who can’t read Hangul yet. Start with Korean Basics.',
+      '아직 한글을 못 읽는 분. 기초 과정부터 시작하세요.',
     ),
     units: [
       {
@@ -143,19 +143,19 @@ export const COURSES = [
     goodFor: L(
       'EPS-TOPIK ဖြေဖို့ ကိုယ်တိုင် စာရင်းသွင်းမယ့်သူများ',
       'People who will register for EPS-TOPIK themselves',
-      'EPS-TOPIK에 직접 접수할 사람',
+      'EPS-TOPIK에 직접 접수할 분',
     ),
     notFor: L(
       'အလုပ်ရှာပေးဖို့ ဒါမှမဟုတ် ဗီဇာလုပ်ပေးဖို့ လိုသူများ။ ဒီဝန်ဆောင်မှုတွေ မပေးပါဘူး။',
-      'People looking for job placement or visa help. We do not offer either.',
-      '취업이나 비자 대행을 원하는 사람. 이 서비스는 제공하지 않습니다.',
+      'People looking for job placement or visa help. We don’t offer either.',
+      '취업이나 비자 대행을 원하는 분. 이 서비스는 제공하지 않습니다.',
     ),
     units: [
       {
-        title: L('စာမေးပွဲ နားလည်ခြင်း', 'Understanding the test', '시험 이해'),
+        title: L('စာမေးပွဲ နားလည်ခြင်း', 'Understanding the test', '시험 이해하기'),
         lessons: [
           lesson(L('မေးခွန်း ၄၀ ရဲ့ ဖွဲ့စည်းပုံ', 'How the 40 questions are organised', '40문항의 구성'), true),
-          lesson(L('လုပ်ငန်းခွင် ဝေါဟာရ', 'Workplace vocabulary', '일터 어휘')),
+          lesson(L('လုပ်ငန်းခွင် ဝေါဟာရ', 'Workplace vocabulary', '직장 어휘')),
           lesson(L('ဘေးကင်းရေး ဆိုင်းဘုတ်များ', 'Safety signs', '안전 표지')),
           lesson(L('အလုပ်ညွှန်ကြားချက် နားထောင်ခြင်း', 'Listening to work instructions', '작업 지시 듣기')),
         ],
@@ -177,18 +177,18 @@ export const COURSES = [
     goodFor: L(
       'အင်္ဂလိပ်စာ အလယ်အလတ်အဆင့်ရှိပြီး IELTS ပထမဆုံး ဖြေမယ့်သူများ',
       'Intermediate English learners taking IELTS for the first time',
-      '영어 중급 수준으로 IELTS를 처음 보는 사람',
+      '영어 중급 수준으로 IELTS를 처음 보는 분',
     ),
     notFor: L(
       'IELTS General Training ဖြေမယ့်သူများ',
       'People taking IELTS General Training',
-      'IELTS General Training을 볼 사람',
+      'IELTS General Training을 볼 분',
     ),
     units: [
       {
         title: L('အပိုင်း ၄ ခု', 'The four parts', '네 영역'),
         lessons: [
-          lesson(L('Band အမှတ်ပေးပုံ', 'How band scores work', '밴드 점수 이해'), true),
+          lesson(L('Band အမှတ်ပေးပုံ', 'How band scores work', 'Band 점수 이해하기'), true),
           lesson(L('Reading: အချိန်ခွဲဝေခြင်း', 'Reading: managing time', '읽기: 시간 배분')),
           lesson(L('Writing Task 1', 'Writing Task 1', '쓰기 Task 1')),
           lesson(L('Speaking Part 1', 'Speaking Part 1', '말하기 Part 1')),
@@ -206,17 +206,17 @@ export const COURSES = [
     summary: L(
       'အင်္ဂလိပ်လို မေးထားတဲ့ သင်္ချာမေးခွန်းတွေကို မြန်မာလို ရှင်းပြပေးမယ့် သင်တန်းပါ။',
       'Maths questions asked in English, explained in Burmese.',
-      '영어로 나오는 수학 문제를 미얀마어로 설명하는 과정입니다.',
+      '영어로 출제되는 수학 문제를 미얀마어로 풀이하는 과정입니다.',
     ),
     goodFor: L(
       'GED Ready မှာ ၁၄၅ မှတ် ရဖို့ ပြင်ဆင်နေသူများ',
       'People working towards 145 on GED Ready',
-      'GED Ready 145점을 목표로 하는 사람',
+      'GED Ready 145점을 목표로 하는 분',
     ),
     notFor: L(
       'GED ရဲ့ တခြားဘာသာရပ်တွေကို ရှာနေသူများ',
       'People looking for the other GED subjects',
-      'GED 다른 과목을 찾는 사람',
+      'GED 다른 과목을 찾는 분',
     ),
     units: [
       {

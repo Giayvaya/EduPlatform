@@ -7,12 +7,12 @@ import './CourseRoom.css'
 const TEXT = {
   menu: L('သင်တန်း မီနူး', 'Course menu', '강좌 메뉴'),
   back: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
-  last: L('ရပ်ထားတဲ့နေရာကနေ ဆက်ကြည့်ပါ', 'Pick up where you stopped', '이어서 듣기'),
-  first: L('ပထမဆုံး သင်ခန်းစာကို စကြည့်ပါ', 'Start with the first lesson', '첫 강의 시작하기'),
-  lessons: L('သင်ခန်းစာစာရင်း', 'Lessons', '강의 목록'),
-  done: L('သင်ခန်းစာ {total} ခုထဲက {done} ခု ပြီးပါပြီ', '{done} of {total} lessons done', '강의 {total}개 중 {done}개 완료'),
-  finished: L('ပြီးပါပြီ', 'Finished', '완료'),
-  noLessons: L('သင်ခန်းစာတွေကို ပြင်ဆင်နေပါတယ်။', 'The lessons are being prepared.', '강의를 준비하고 있습니다.'),
+  last: L('ရပ်ထားတဲ့နေရာကနေ ဆက်ကြည့်ပါ', 'Pick up where you left off', '이어서 듣기'),
+  first: L('ပထမဆုံး သင်ခန်းစာကနေ စကြည့်ပါ', 'Start with the first lesson', '첫 강의 시작하기'),
+  lessons: L('သင်ခန်းစာ စာရင်း', 'Lessons', '강의 목록'),
+  done: L('သင်ခန်းစာ {total} ခုထဲက {done} ခု ပြီးပါပြီ', '{done} of {total} lessons completed', '강의 {total}개 중 {done}개 완료'),
+  finished: L('ပြီးပါပြီ', 'Completed', '완료'),
+  noLessons: L('သင်ခန်းစာတွေကို ပြင်ဆင်နေပါတယ်။', 'The lessons are coming soon.', '강의를 준비하고 있습니다.'),
 }
 
 /** What is inside every course. */
@@ -21,7 +21,7 @@ const PARTS = {
   quizzes: { icon: QuizIcon, label: L('ဉာဏ်စမ်းနဲ့ စာမေးပွဲ', 'Quizzes and tests', '퀴즈와 시험') },
   files: { icon: BookOpenIcon, label: L('စာအုပ်နဲ့ စာရွက်များ', 'Textbook and files', '교재와 자료') },
   notes: { icon: NotesIcon, label: L('မှတ်စုများ', 'Notes', '노트') },
-  questions: { icon: QuestionIcon, label: L('မေးခွန်းနဲ့ အဖြေ', 'Q&A', 'Q&A') },
+  questions: { icon: QuestionIcon, label: L('အမေးအဖြေ', 'Q&A', 'Q&A') },
 }
 
 /**

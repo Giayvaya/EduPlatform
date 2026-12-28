@@ -3,7 +3,7 @@ import VideoPlayer from './VideoPlayer'
 
 const TEXT = {
   watch: L('သင်ခန်းစာ ဗီဒီယို', 'Lesson video', '강의 영상'),
-  soon: L('ဗီဒီယို ပြင်ဆင်နေပါတယ်။', 'The video is being prepared.', '영상을 준비하고 있습니다.'),
+  soon: L('ဗီဒီယို ပြင်ဆင်နေပါတယ်။', 'The video is coming soon.', '영상을 준비하고 있습니다.'),
 }
 
 /** The recording of one lesson, wherever it is kept. The other properties go to the site's own player. */

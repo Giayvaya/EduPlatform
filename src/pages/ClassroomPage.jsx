@@ -18,19 +18,19 @@ import { L, useLang } from '../lib/lang'
 import './ClassroomPage.css'
 
 const TEXT = {
-  tag: L('အသိပေးချက်', 'Classroom Notice', '강의실 안내'),
-  missing: L('သင်တန်းကို ရှာမတွေ့ပါ', 'Course Not Found', '강좌를 찾을 수 없습니다'),
+  tag: L('အသိပေးချက်', 'Classroom', '강의실 안내'),
+  missing: L('သင်တန်းကို ရှာမတွေ့ပါ', 'Course not found', '강좌를 찾을 수 없습니다'),
   missingBody: L(
-    '{id} ဆိုတဲ့ သင်တန်း မရှိပါ။ နေရာပြောင်းသွားတာ ဒါမှမဟုတ် လင့်ခ်မှားနေတာ ဖြစ်နိုင်ပါတယ်။',
-    'We couldn’t find a course matching {id}. It may have been moved or the link may be invalid.',
-    '{id}에 해당하는 강좌가 없습니다. 옮겨졌거나 주소가 잘못되었을 수 있습니다.',
+    '{id} ဆိုတဲ့ သင်တန်း မရှိပါဘူး။ နေရာပြောင်းသွားတာ ဒါမှမဟုတ် လင့်ခ်မှားနေတာ ဖြစ်နိုင်ပါတယ်။',
+    'We couldn’t find the course {id}. It may have been moved, or the link may be wrong.',
+    '{id}에 해당하는 강좌가 없습니다. 옮겨졌거나 링크가 잘못되었을 수 있습니다.',
   ),
-  mine: L('ကိုယ့်သင်တန်းများသို့ ပြန်သွားရန်', 'Back to My Courses', '내 강좌로 돌아가기'),
-  catalog: L('သင်တန်းစာရင်း ကြည့်ရန်', 'Browse Course Catalog', '강좌 목록 보기'),
+  mine: L('ကိုယ့်သင်တန်းများသို့ ပြန်သွားရန်', 'Back to my courses', '내 강좌로 돌아가기'),
+  catalog: L('သင်တန်းစာရင်း ကြည့်ရန်', 'View the course catalog', '강좌 목록 보기'),
   badLesson: L(
     'လင့်ခ်ထဲက သင်ခန်းစာကို ဒီသင်တန်းမှာ ရှာမတွေ့လို့ ပထမဆုံး သင်ခန်းစာကို ပြထားပါတယ်။',
-    'The requested lesson link wasn’t found in this course. Showing the first lesson instead.',
-    '주소에 적힌 강의를 이 강좌에서 찾지 못해 첫 강의를 보여 드립니다.',
+    'The lesson in that link isn’t part of this course, so we’re showing the first lesson.',
+    '링크의 강의를 이 강좌에서 찾을 수 없어 첫 강의를 보여 드립니다.',
   ),
 }
 

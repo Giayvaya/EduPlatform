@@ -18,11 +18,11 @@ import { L, useLang } from '../lib/lang'
 import CoursePage from './CoursePage'
 
 const TEXT = {
-  level: L('အဆင့်', 'Level', '수준'),
+  level: L('အဆင့်', 'Level', '난이도'),
   size: L('သင်ခန်းစာ', 'Lessons', '강의 수'),
   count: L('ခု', 'planned', '강 예정'),
   length: L('သင်ခန်းစာတစ်ခု ကြာချိန်', 'Each lesson', '강의당 길이'),
-  minutes: L('မိနစ်ခန့်', 'min approx.', '분 내외'),
+  minutes: L('မိနစ်ခန့်', 'min (approx.)', '분 내외'),
   minute: L('မိနစ်', 'min', '분'),
   taught: L('ရှင်းပြမယ့်ဘာသာ', 'Taught in', '설명 언어'),
   burmese: L('မြန်မာ', 'Burmese', '미얀마어'),
@@ -30,23 +30,23 @@ const TEXT = {
   book: L('စာအုပ်', 'Textbook', '교재'),
   price: L('ဈေးနှုန်း', 'Price', '가격'),
   pending: L('မသတ်မှတ်ရသေးပါ', 'Not set yet', '미정'),
-  closed: L('စာရင်း မဖွင့်သေးပါ', 'Enrolment is not open', '아직 수강 신청을 받지 않습니다'),
-  fit: L('ဒီသင်တန်းနဲ့ သင့်တော်သူ', 'Who it is for', '이런 분께 맞습니다'),
+  closed: L('စာရင်းသွင်းလို့ မရသေးပါဘူး', 'Enrolment isn’t open yet', '아직 수강 신청을 받지 않습니다'),
+  fit: L('ဒီသင်တန်းနဲ့ သင့်တော်သူ', 'Who it is for', '이런 분께 추천합니다'),
   notFit: L('မသင့်တော်သူ', 'Who it is not for', '이런 분께는 맞지 않습니다'),
   lessons: L('သင်ခန်းစာ အစီအစဉ်', 'Lesson plan', '강의 목차'),
   dataNote: L(
-    '360p နဲ့ ကြည့်ရင် သင်ခန်းစာတစ်ခုအတွက် ခန့်မှန်းဒေတာ',
-    'Estimated data for one lesson at 360p',
-    '360p로 볼 때 강의 하나의 예상 데이터',
+    '360p နဲ့ ကြည့်ရင် သင်ခန်းစာတစ်ခုအတွက် ကုန်မယ့် ခန့်မှန်းဒေတာ',
+    'Estimated data use for one lesson at 360p',
+    '360p로 볼 때 강의당 예상 데이터 사용량',
   ),
-  preview: L('အခမဲ့ ဖြစ်ပါမယ်', 'Will be free', '무료 공개 예정'),
+  preview: L('အခမဲ့ ကြည့်လို့ရပါမယ်', 'Will be free', '무료 공개 예정'),
   teacher: L('ဆရာ', 'Teacher', '선생님'),
   teacherBody: L(
-    'ဆရာ ရွေးချယ်နေတုန်းပါ။ အရည်အချင်းကို စစ်ဆေးပြီးမှ ဖော်ပြပါမယ်။',
-    'We are still choosing a teacher. Their qualifications will be checked before we publish them.',
-    '선생님을 섭외하고 있습니다. 자격을 확인한 뒤 공개합니다.',
+    'ဆရာကို ရွေးချယ်နေဆဲပါ။ ပညာအရည်အချင်းကို စစ်ဆေးပြီးမှ ဖော်ပြပါမယ်။',
+    'We’re still choosing a teacher. We’ll check their qualifications before we introduce them here.',
+    '선생님을 섭외하고 있습니다. 자격을 확인한 뒤 소개해 드리겠습니다.',
   ),
-  exam: L('စာမေးပွဲ အချက်အလက်', 'Exam facts', '시험 정보'),
+  exam: L('စာမေးပွဲ အချက်အလက်', 'About the exam', '시험 정보'),
   official: L('တရားဝင် ဝဘ်ဆိုက်', 'Official site', '공식 사이트'),
   checked: L('နောက်ဆုံး စစ်ဆေးတဲ့ရက်', 'Last checked', '마지막 확인일'),
   refund: L('ငွေပြန်အမ်းခြင်း', 'Refunds', '환불'),
@@ -89,7 +89,7 @@ export default function PlannedCoursePage({ slug }) {
 }
 
 function Plan({ course }) {
-  const { t, n } = useLang()
+  const { t, n, day } = useLang()
   const lessons = course.units.flatMap((unit) => unit.lessons)
   const guideId = GUIDE_BY_COURSE[course.slug] ?? course.exam
   const guide = EXAM_GUIDES.find((item) => item.id === guideId)
@@ -187,7 +187,7 @@ function Plan({ course }) {
             {t(TEXT.official)} <Icon name="external" size={16} />
           </a>
           <p className="small">
-            {t(TEXT.checked)}: {CHECKED_ON}
+            {t(TEXT.checked)}: {day(CHECKED_ON)}
           </p>
         </section>
 

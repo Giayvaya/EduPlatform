@@ -37,6 +37,11 @@
     text-wrap: balance;
   }
 
+  /* A new question or result gets the focus so that it is read aloud. It is not a control, so it needs no frame. */
+  :is(h1, h2)[tabindex='-1'] {
+    outline: none;
+  }
+
   h1 {
     font-family: var(--font-serif);
     font-size: clamp(2rem, 3.4vw, 2.75rem);
@@ -300,6 +305,13 @@
     flex-wrap: wrap;
     gap: 10px;
     align-items: flex-start;
+  }
+
+  /* Buttons that do not fit side by side on a phone share the full width instead of ending unevenly. */
+  @media (max-width: 480px) {
+    .actions .button {
+      flex: 1 1 auto;
+    }
   }
 
   .empty + .actions {

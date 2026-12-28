@@ -21,7 +21,7 @@ export const DASHBOARD_STORAGE_KEYS = {
 export const DEMO_STUDENT = { firstName: 'Kyle' }
 
 // The other categories are written the same way in every language.
-export const CATEGORY_NAMES = { Korean: L('ကိုရီးယားဘာသာ', 'Korean', '한국어') }
+export const CATEGORY_NAMES = { Korean: L('ကိုရီးယားစာ', 'Korean', '한국어') }
 
 export const ENROLLED_COURSES = [
   {
@@ -33,15 +33,15 @@ export const ENROLLED_COURSES = [
     lastAccessed: L('ဒီနေ့', 'Today', '오늘'),
     summary: L(
       'ဟန်ဂူးလ် ဖတ်နည်း၊ အသံထွက်စည်းမျဉ်းနဲ့ နေ့စဉ်သုံး ယဉ်ကျေးတဲ့ သဒ္ဒါကို အခြေခံကစပြီး လေ့လာပါမယ်။',
-      'Build a solid foundation in Hangul reading, pronunciation rules, and polite everyday Korean grammar.',
-      '한글 읽기, 발음 규칙, 일상에서 쓰는 높임 문법의 기초를 다집니다.',
+      'Build a solid foundation in reading Hangul, pronunciation and polite everyday grammar.',
+      '한글 읽기와 발음 규칙, 일상에서 쓰는 존댓말 문법의 기초를 다집니다.',
     ),
     lessons: [
       { id: 'kor-101-l1', title: L('ဟန်ဂူးလ် ဗျည်းနဲ့ သရ အသံများ', 'Hangul Consonants & Vowel Sounds', '한글 자음과 모음 소리'), minutes: 25, defaultCompleted: true },
-      { id: 'kor-101-l2', title: L('စာလုံးတည်ဆောက်ပုံနဲ့ အရေးလေ့ကျင့်ခန်း', 'Syllable Block Structure & Writing Practice', '글자 구조와 쓰기 연습'), minutes: 30, defaultCompleted: true },
+      { id: 'kor-101-l2', title: L('စာလုံးတည်ဆောက်ပုံနဲ့ အရေးလေ့ကျင့်ခန်း', 'Syllable Block Structure & Writing Practice', '글자의 짜임과 쓰기 연습'), minutes: 30, defaultCompleted: true },
       { id: 'kor-101-l3', title: L('အောက်ဗျည်း (받침) အသံထွက်', 'Final Consonant (받침) Pronunciation', '받침 발음'), minutes: 35, defaultCompleted: true },
       { id: 'kor-101-l4', title: L('အကြောင်းအရာပြ (topic) နဲ့ ကတ္တားပြ ဝိဘတ် (은/는, 이/가)', 'Topic & Subject Particles (은/는, 이/가)', '주제와 주어 조사 (은/는, 이/가)'), minutes: 40, defaultCompleted: false },
-      { id: 'kor-101-l5', title: L('ယဉ်ကျေးတဲ့ ပစ္စုပ္ပန်ကာလ (-아/어요)', 'Polite Present Tense (-아/어요)', '높임 현재형 (-아/어요)'), minutes: 35, defaultCompleted: false },
+      { id: 'kor-101-l5', title: L('ယဉ်ကျေးတဲ့ ပစ္စုပ္ပန်ကာလ ပုံစံ (-아/어요)', 'Polite Present Tense (-아/어요)', '해요체 현재형 (-아/어요)'), minutes: 35, defaultCompleted: false },
     ],
   },
   {
@@ -52,16 +52,16 @@ export const ENROLLED_COURSES = [
     instructor: 'James Thornton',
     lastAccessed: L('မနေ့က', 'Yesterday', '어제'),
     summary: L(
-      'Reading မေးခွန်းပုံစံတွေ၊ Task 1 ဒေတာအစီရင်ခံစာနဲ့ Task 2 စာစီစာကုံးကို လေ့ကျင့်ပါမယ်။',
-      'Master academic reading question types, Task 1 visual data reports, and coherent Task 2 essays.',
+      'Reading မေးခွန်းပုံစံတွေ၊ Task 1 ဒေတာဖော်ပြချက်နဲ့ Task 2 စာစီစာကုံး ရေးနည်းကို လေ့ကျင့်ပါမယ်။',
+      'Practise the Reading question types, Task 1 data reports and well-organised Task 2 essays.',
       '읽기 문제 유형, Task 1 자료 설명, 짜임새 있는 Task 2 에세이를 익힙니다.',
     ),
     lessons: [
-      { id: 'ielts-201-l1', title: L('စာပိုဒ်တွေကို အမြန်ဖတ်ပြီး အချက်ရှာနည်း', 'Skimming & Scanning Academic Passages', '지문 훑어 읽기와 찾아 읽기'), minutes: 30, defaultCompleted: true },
-      { id: 'ielts-201-l2', title: L('True / False / Not Given ဖြေဆိုနည်း', 'True / False / Not Given Precision Strategy', 'True / False / Not Given 정확히 풀기'), minutes: 40, defaultCompleted: true },
+      { id: 'ielts-201-l1', title: L('စာပိုဒ်တွေကို အမြန်ဖတ်ပြီး အချက်ရှာနည်း', 'Skimming & Scanning a Passage', '지문 훑어 읽기와 찾아 읽기'), minutes: 30, defaultCompleted: true },
+      { id: 'ielts-201-l2', title: L('True / False / Not Given ဖြေဆိုနည်း', 'Answering True / False / Not Given', 'True / False / Not Given 정확하게 풀기'), minutes: 40, defaultCompleted: true },
       { id: 'ielts-201-l3', title: L('Writing Task 1 - ဇယားနဲ့ ပြောင်းလဲမှုကို ဖော်ပြခြင်း', 'Writing Task 1: Describing Trends & Charts', 'Writing Task 1: 추세와 도표 설명하기'), minutes: 45, defaultCompleted: true },
-      { id: 'ielts-201-l4', title: L('Writing Task 2 - အဓိကအဆိုနဲ့ စာပိုဒ်ချိတ်ဆက်မှု', 'Writing Task 2: Thesis & Paragraph Cohesion', 'Writing Task 2: 주장과 문단 연결'), minutes: 45, defaultCompleted: true },
-      { id: 'ielts-201-l5', title: L('အချိန်ကန့်သတ် လေ့ကျင့်ခန်းနဲ့ Band သတ်မှတ်ချက် စစ်ဆေးခြင်း', 'Timed Practice Review & Band Rubric Check', '시간 제한 연습과 Band 채점 기준 확인'), minutes: 50, defaultCompleted: false },
+      { id: 'ielts-201-l4', title: L('Writing Task 2 - အဓိကအဆိုနဲ့ စာပိုဒ်ချိတ်ဆက်မှု', 'Writing Task 2: Main Idea & Linking Paragraphs', 'Writing Task 2: 주장과 문단 연결'), minutes: 45, defaultCompleted: true },
+      { id: 'ielts-201-l5', title: L('အချိန်ကန့်သတ် လေ့ကျင့်ခန်းနဲ့ Band အမှတ်ပေးပုံ', 'Timed Practice & Band Criteria', '실전 시간 연습과 Band 채점 기준'), minutes: 50, defaultCompleted: false },
     ],
   },
   {
@@ -72,15 +72,15 @@ export const ENROLLED_COURSES = [
     instructor: 'Daniel Morales',
     lastAccessed: L('လွန်ခဲ့တဲ့ ၂ ရက်က', '2 days ago', '2일 전'),
     summary: L(
-      'အက္ခရာကိန်းတန်း၊ မျဉ်းဖြောင့်ဂရပ်ဖ်၊ မညီမျှခြင်းနဲ့ စာသားပုစ္ဆာတွေကို လေ့ကျင့်ပါမယ်။',
-      'Strengthen algebraic expressions, linear graphs, inequalities, and word-problem reasoning for the GED exam.',
-      '식, 일차 그래프, 부등식, 문장제 풀이를 탄탄히 합니다.',
+      'GED အတွက် အက္ခရာကိန်းတန်း၊ မျဉ်းဖြောင့်ဂရပ်ဖ်၊ မညီမျှခြင်းနဲ့ စာသားပုစ္ဆာတွေကို လေ့ကျင့်ပါမယ်။',
+      'Strengthen your algebra, linear graphs, inequalities and word problems for the GED exam.',
+      'GED 시험에 나오는 식의 계산, 일차함수 그래프, 부등식, 문장제 풀이 실력을 다집니다.',
     ),
     lessons: [
       { id: 'ged-101-l1', title: L('အချိုး၊ အချိုးတူနဲ့ ရာခိုင်နှုန်း ပြောင်းလဲမှု', 'Ratios, Proportions & Percent Change', '비율, 비례, 퍼센트 변화'), minutes: 30, defaultCompleted: true },
-      { id: 'ged-101-l2', title: L('အဆင့်များတဲ့ ညီမျှခြင်းများ ဖြေရှင်းနည်း', 'Solving Multi-Step Linear Equations', '여러 단계 일차방정식 풀기'), minutes: 35, defaultCompleted: true },
+      { id: 'ged-101-l2', title: L('အဆင့်ဆင့်တွက်ရတဲ့ ညီမျှခြင်းများ', 'Solving Multi-Step Linear Equations', '여러 단계 일차방정식 풀기'), minutes: 35, defaultCompleted: true },
       { id: 'ged-101-l3', title: L('မျဉ်းစောင်းမှု၊ ဖြတ်မှတ်နဲ့ ဂရပ်ဖ်', 'Slope, Intercepts & Coordinate Graphs', '기울기, 절편, 좌표 그래프'), minutes: 40, defaultCompleted: false },
-      { id: 'ged-101-l4', title: L('ညီမျှခြင်းစနစ်နဲ့ မညီမျှခြင်းများ', 'Systems of Equations & Inequalities', '연립방정식과 부등식'), minutes: 45, defaultCompleted: false },
+      { id: 'ged-101-l4', title: L('တစ်ပြိုင်နက် ညီမျှခြင်းနဲ့ မညီမျှခြင်းများ', 'Systems of Equations & Inequalities', '연립방정식과 부등식'), minutes: 45, defaultCompleted: false },
     ],
   },
   {
@@ -91,13 +91,13 @@ export const ENROLLED_COURSES = [
     instructor: 'Dr. Nadia Rahman',
     lastAccessed: L('လွန်ခဲ့တဲ့ ၃ ရက်က', '3 days ago', '3일 전'),
     summary: L(
-      'IGCSE သိပ္ပံရဲ့ အဓိကသဘောတရား၊ စမ်းသပ်မှုပုံစံနဲ့ စာမေးပွဲ ဖြေဆိုနည်းကို ပြန်လေ့လာပါမယ်။',
-      'Review core IGCSE scientific principles, experimental design, and structured exam responses.',
-      'IGCSE 과학의 핵심 원리, 실험 설계, 서술형 답안 쓰기를 복습합니다.',
+      'IGCSE သိပ္ပံရဲ့ အဓိကသဘောတရားတွေ၊ စမ်းသပ်ချက်တွေနဲ့ စာမေးပွဲ ဖြေဆိုနည်းကို ပြန်လှန်လေ့လာပါမယ်။',
+      'Review the key ideas, experiments and structured exam answers in IGCSE science.',
+      'IGCSE 과학의 핵심 원리와 실험, 서술형 답안 작성법을 복습합니다.',
     ),
     lessons: [
-      { id: 'igcse-201-l1', title: L('ဆဲလ်တည်ဆောက်ပုံနဲ့ ဇီဝသယ်ယူမှု', 'Cell Structure & Biological Transport', '세포 구조와 물질 이동'), minutes: 35, defaultCompleted: true },
-      { id: 'igcse-201-l2', title: L('အက်တမ်တည်ဆောက်ပုံနဲ့ ဓာတုနှောင်ကြိုး', 'Atomic Structure & Chemical Bonding', '원자 구조와 화학 결합'), minutes: 40, defaultCompleted: false },
+      { id: 'igcse-201-l1', title: L('ဆဲလ်တည်ဆောက်ပုံနဲ့ ဆဲလ်တွင်း သယ်ယူပို့ဆောင်မှု', 'Cell Structure & Transport in Cells', '세포 구조와 물질 이동'), minutes: 35, defaultCompleted: true },
+      { id: 'igcse-201-l2', title: L('အက်တမ်တည်ဆောက်ပုံနဲ့ ဓာတုစည်းနှောင်မှု', 'Atomic Structure & Chemical Bonding', '원자 구조와 화학 결합'), minutes: 40, defaultCompleted: false },
       { id: 'igcse-201-l3', title: L('အား၊ ရွေ့လျားမှုနဲ့ စွမ်းအင်တည်မြဲမှု', 'Forces, Motion & Energy Conservation', '힘, 운동, 에너지 보존'), minutes: 40, defaultCompleted: false },
       { id: 'igcse-201-l4', title: L('စမ်းသပ်မှုဒေတာနဲ့ ဂရပ်ဖ် ဖတ်နည်း', 'Experimental Data & Graph Interpretation', '실험 자료와 그래프 해석'), minutes: 35, defaultCompleted: false },
     ],
@@ -107,20 +107,20 @@ export const ENROLLED_COURSES = [
 export const WEEKLY_STUDY_HOURS = [
   { id: 'mon', short: L('လာ', 'Mon', '월'), hours: 2.5, focus: L('ကိုရီးယားစာနဲ့ IELTS', 'Korean & IELTS', '한국어와 IELTS') },
   { id: 'tue', short: L('ဂါ', 'Tue', '화'), hours: 1.8, focus: L('GED သင်္ချာ', 'GED Math', 'GED 수학') },
-  { id: 'wed', short: L('ဟူး', 'Wed', '수'), hours: 3.2, focus: L('IELTS အရေး', 'IELTS Writing', 'IELTS 쓰기') },
+  { id: 'wed', short: L('ဟူး', 'Wed', '수'), hours: 3.2, focus: L('IELTS အရေး', 'IELTS writing', 'IELTS 쓰기') },
   { id: 'thu', short: L('တေး', 'Thu', '목'), hours: 2.0, focus: L('IGCSE သိပ္ပံ', 'IGCSE Sciences', 'IGCSE 과학') },
-  { id: 'fri', short: L('ကြာ', 'Fri', '금'), hours: 2.8, focus: L('ကိုရီးယားသဒ္ဒါ', 'Korean Grammar', '한국어 문법') },
-  { id: 'sat', short: L('နေ', 'Sat', '토'), hours: 3.5, focus: L('လေ့ကျင့်ခန်း ပြန်လည်သုံးသပ်ခြင်း', 'Practice Review', '연습 문제 복습') },
-  { id: 'sun', short: L('နွေ', 'Sun', '일'), hours: 1.7, focus: L('အပတ်စဉ် ပြန်လှန်လေ့လာခြင်း', 'Weekly Recap', '한 주 정리') },
+  { id: 'fri', short: L('ကြာ', 'Fri', '금'), hours: 2.8, focus: L('ကိုရီးယားသဒ္ဒါ', 'Korean grammar', '한국어 문법') },
+  { id: 'sat', short: L('နေ', 'Sat', '토'), hours: 3.5, focus: L('လေ့ကျင့်ခန်းများ ပြန်ကြည့်ခြင်း', 'Practice review', '연습 문제 복습') },
+  { id: 'sun', short: L('နွေ', 'Sun', '일'), hours: 1.7, focus: L('အပတ်စဉ် ပြန်လှန်လေ့လာခြင်း', 'Weekly recap', '주간 복습') },
 ]
 
 export const WEEKLY_GOAL_HOURS = 15
 
 export const UPCOMING_SCHEDULE = [
   { id: 'sched-1', subject: L('ကိုရီးယားစာ - ဝိဘတ် လေ့ကျင့်ခန်း (은/는, 이/가)', 'Korean Foundations: Particle Practice (은/는, 이/가)', '한국어 기초: 조사 연습 (은/는, 이/가)'), date: L('ဒီနေ့', 'Today', '오늘'), time: '16:00 – 16:45', defaultCompleted: false },
-  { id: 'sched-2', subject: L('IELTS Writing Task 2 - အချိန်ကန့်သတ် စာစီစာကုံး အကြမ်း', 'IELTS Writing Task 2: Timed Essay Outline', 'IELTS Writing Task 2: 시간 안에 개요 쓰기'), date: L('မနက်ဖြန်', 'Tomorrow', '내일'), time: '10:30 – 11:30', defaultCompleted: false },
-  { id: 'sched-3', subject: L('GED သင်္ချာ - မျဉ်းဖြောင့်ဂရပ်ဖ်နဲ့ မျဉ်းစောင်းမှု', 'GED Math: Linear Graphs & Slope Review', 'GED 수학: 일차 그래프와 기울기 복습'), date: L('နောက် ၂ ရက်', 'In 2 days', '2일 뒤'), time: '14:00 – 15:00', defaultCompleted: false },
-  { id: 'sched-4', subject: L('IGCSE သိပ္ပံ - အက်တမ်တည်ဆောက်ပုံ အနှစ်ချုပ်', 'IGCSE Sciences: Atomic Structure Summary Notes', 'IGCSE 과학: 원자 구조 요약 노트'), date: L('နောက် ၃ ရက်', 'In 3 days', '3일 뒤'), time: '11:00 – 12:00', defaultCompleted: false },
+  { id: 'sched-2', subject: L('IELTS Writing Task 2 - အချိန်ကန့်သတ်ပြီး စာစီစာကုံး အကြမ်းရေးခြင်း', 'IELTS Writing Task 2: Timed Essay Outline', 'IELTS Writing Task 2: 시간 안에 개요 쓰기'), date: L('မနက်ဖြန်', 'Tomorrow', '내일'), time: '10:30 – 11:30', defaultCompleted: false },
+  { id: 'sched-3', subject: L('GED သင်္ချာ - မျဉ်းဖြောင့်ဂရပ်ဖ်နဲ့ မျဉ်းစောင်းမှု', 'GED Math: Linear Graphs & Slope Review', 'GED 수학: 일차 그래프와 기울기 복습'), date: L('နောက် ၂ ရက်', 'In 2 days', '2일 후'), time: '14:00 – 15:00', defaultCompleted: false },
+  { id: 'sched-4', subject: L('IGCSE သိပ္ပံ - အက်တမ်တည်ဆောက်ပုံ အနှစ်ချုပ်', 'IGCSE Sciences: Atomic Structure Summary Notes', 'IGCSE 과학: 원자 구조 요약 노트'), date: L('နောက် ၃ ရက်', 'In 3 days', '3일 후'), time: '11:00 – 12:00', defaultCompleted: false },
 ]
 
 /** Invented questions. `asked` and `answered` say how many hours ago. Without a `name` it is the demo student's own. */
@@ -130,12 +130,12 @@ export const DEMO_QUESTIONS = [
     courseId: 'enrolled-kor-101',
     lessonId: 'kor-101-l4',
     asked: 30,
-    text: L('ကိုယ့်ကိုယ်ကို မိတ်ဆက်တဲ့အခါ ဘာလို့ 제가 လို့ မပြောဘဲ 저는 လို့ ပြောတာလဲ။', 'When I introduce myself, why is it 저는 and not 제가?', '자기소개할 때 왜 제가가 아니라 저는이라고 하나요?'),
+    text: L('ကိုယ့်ကိုယ်ကို မိတ်ဆက်တဲ့အခါ 제가 လို့ မပြောဘဲ ဘာလို့ 저는 လို့ ပြောတာလဲ။', 'When I introduce myself, why is it 저는 and not 제가?', '자기소개할 때 왜 ‘제가’가 아니라 ‘저는’이라고 하나요?'),
     answered: 6,
     answer: L(
       'မိတ်ဆက်တာက “ကျွန်တော့်အကြောင်း” ကို ပြောတာမို့ အကြောင်းအရာကို ပြတဲ့ 는 ကို သုံးပါတယ်။ “ဘယ်သူလဲ” လို့ မေးတာကို ဖြေရင်တော့ 제가 လို့ ပြောပါတယ်။',
       'An introduction is about you as the topic, so it takes 는. Use 제가 when you answer the question “Who?”.',
-      '자기소개는 ‘나’를 주제로 말하는 것이라 는을 씁니다. ‘누가?’라는 질문에 답할 때는 제가라고 합니다.',
+      '자기소개는 ‘나’를 주제로 말하는 것이라 ‘는’을 씁니다. ‘누가?’라는 질문에 답할 때는 ‘제가’라고 합니다.',
     ),
   },
   {
@@ -147,8 +147,8 @@ export const DEMO_QUESTIONS = [
     text: L('ㅐ နဲ့ ㅔ ရဲ့ အသံက တူတူပဲလား။', 'Do ㅐ and ㅔ sound the same?', 'ㅐ와 ㅔ는 소리가 같나요?'),
     answered: 47,
     answer: L(
-      'အခုခေတ် စကားပြောမှာ အသံက တော်တော်တူပါတယ်။ စာလုံးပေါင်းကိုတော့ စကားလုံးအလိုက် မှတ်ထားပါ။',
-      'In everyday speech today they sound almost the same. Learn the spelling together with each word.',
+      'အခုခေတ် စကားပြောမှာတော့ အသံချင်း တော်တော်တူပါတယ်။ စာလုံးပေါင်းကိုတော့ စကားလုံးအလိုက် မှတ်ထားပါ။',
+      'In everyday speech today, they sound almost the same. Learn the spelling along with each word.',
       '요즘 일상 대화에서는 거의 같게 들립니다. 맞춤법은 단어와 함께 외우세요.',
     ),
   },
@@ -162,7 +162,7 @@ export const DEMO_QUESTIONS = [
     answered: 20,
     answer: L(
       'စာပိုဒ်က ဆန့်ကျင်ဘက် ပြောထားရင် False ပါ။ စာပိုဒ်ထဲမှာ အဲဒီအချက်ကို လုံးဝ မပြောထားရင် Not Given ပါ။',
-      'It is False when the passage says the opposite. It is Not Given when the passage does not say it at all.',
+      'It’s False when the passage says the opposite. It’s Not Given when the passage doesn’t mention it at all.',
       '지문이 반대로 말하면 False, 지문에 그 내용이 아예 없으면 Not Given입니다.',
     ),
   },
@@ -193,12 +193,12 @@ export const DEMO_QUESTIONS = [
     lessonId: 'igcse-201-l1',
     name: 'Aung Aung',
     asked: 70,
-    text: L('diffusion နဲ့ osmosis က ဘာကွာလဲ။', 'What is the difference between diffusion and osmosis?', '확산과 삼투는 어떻게 다른가요?'),
+    text: L('diffusion နဲ့ osmosis က ဘာကွာလဲ။', 'What’s the difference between diffusion and osmosis?', '확산과 삼투는 어떻게 다른가요?'),
     answered: 60,
     answer: L(
-      'osmosis က ရေပဲ ဖြတ်လို့ရတဲ့ အမြှေးပါးကနေ ရေ ရွေ့တာပါ။ diffusion ကတော့ ဘယ်အမှုန်မဆို များတဲ့ဘက်ကနေ နည်းတဲ့ဘက်ကို ပျံ့သွားတာပါ။',
-      'Osmosis is water moving through a partially permeable membrane. Diffusion is any particles spreading from where there are more to where there are fewer.',
-      '삼투는 물이 선택적 투과성 막을 지나 이동하는 것이고, 확산은 입자가 많은 곳에서 적은 곳으로 퍼지는 것입니다.',
+      'osmosis က တချို့အရာတွေပဲ ဖြတ်လို့ရတဲ့ အမြှေးပါးကို ရေက ဖြတ်ပြီး ရွေ့သွားတာပါ။ diffusion ကတော့ အမှုန်တွေက ပြင်းအားများတဲ့ဘက်ကနေ နည်းတဲ့ဘက်ကို ပျံ့သွားတာပါ။',
+      'Osmosis is the movement of water through a partially permeable membrane. Diffusion is the spreading of particles from a higher to a lower concentration.',
+      '삼투는 물이 선택적 투과성 막을 통해 이동하는 것이고, 확산은 입자가 농도가 높은 곳에서 낮은 곳으로 퍼지는 것입니다.',
     ),
   },
 ]
@@ -207,32 +207,32 @@ export const DEMO_STUDY_NOTES = [
   {
     id: 'note-1',
     course: 'KOR 101',
-    title: L('은/는 နဲ့ 이/가 ကွာခြားချက်', 'Key Differences: 은/는 vs 이/가', '은/는과 이/가의 차이'),
+    title: L('은/는 နဲ့ 이/가 ကွာခြားချက်', '은/는 and 이/가: the difference', '은/는과 이/가의 차이'),
     excerpt: L(
       'အကြောင်းအရာတစ်ခုကို စပြောတဲ့အခါ ဒါမှမဟုတ် နှိုင်းယှဉ်တဲ့အခါ 은/는 ကို သုံးပြီး၊ ဘယ်သူလုပ်တာလဲဆိုတာကို အလေးပေးချင်ရင် 이/가 ကို သုံးပါတယ်။',
-      'Use 은/는 to introduce a topic or contrast; use 이/가 to emphasize the subject performing the action.',
-      '주제를 꺼내거나 대조할 때는 은/는, 행동하는 주어를 강조할 때는 이/가를 씁니다.',
+      'Use 은/는 to introduce a topic or show contrast. Use 이/가 to stress who or what does the action.',
+      '주제를 꺼내거나 대조할 때는 은/는, 누가 하는지를 강조할 때는 이/가를 씁니다.',
     ),
     updatedAt: L('လွန်ခဲ့တဲ့ ၂ ရက်က ပြင်ထားတယ်', 'Updated 2 days ago', '2일 전 수정'),
   },
   {
     id: 'note-2',
     course: 'IELTS 201',
-    title: L('Task 2 စာပိုဒ် တည်ဆောက်ပုံ', 'Task 2 Body Paragraph Structure', 'Task 2 본문 문단 구조'),
+    title: L('Task 2 စာပိုဒ် တည်ဆောက်ပုံ', 'How to build a Task 2 body paragraph', 'Task 2 본문 문단 구조'),
     excerpt: L(
       'အဓိကဝါကျ → ရှင်းလင်းချက် → ဥပမာ → အဓိကအဆိုကို ပြန်ချိတ်ဆက်ခြင်း။',
-      'Topic sentence → Explanation → Concrete academic example → Link back to thesis statement.',
-      '주제문 → 설명 → 구체적인 예 → 주장으로 다시 연결.',
+      'Topic sentence → Explanation → Specific example → Link back to your main idea.',
+      '주제문 → 설명 → 구체적인 예 → 주장과 다시 연결',
     ),
     updatedAt: L('မနေ့က ပြင်ထားတယ်', 'Updated yesterday', '어제 수정'),
   },
   {
     id: 'note-3',
     course: 'GED 101',
-    title: L('မျဉ်းဖြောင့် ပုံသေနည်း အကျဉ်း', 'Slope-Intercept Formula Quick Reference', '일차함수 공식 한눈에 보기'),
+    title: L('မျဉ်းဖြောင့် ပုံသေနည်း အကျဉ်းချုပ်', 'Slope-intercept form at a glance', '일차함수 공식 한눈에 보기'),
     excerpt: L(
       'y = mx + b မှာ m က မျဉ်းရဲ့ စောင်းမှု (slope) ဖြစ်ပြီး b က မျဉ်းက y ဝင်ရိုးကို ဖြတ်တဲ့အမှတ် ဖြစ်ပါတယ်။',
-      'y = mx + b, where m is the slope (rise/run) and b is the point where the line crosses the y-axis.',
+      'In y = mx + b, m is the slope (rise ÷ run) and b is where the line crosses the y-axis.',
       'y = mx + b에서 m은 기울기, b는 직선이 y축과 만나는 점입니다.',
     ),
     updatedAt: L('လွန်ခဲ့တဲ့ ၃ ရက်က ပြင်ထားတယ်', 'Updated 3 days ago', '3일 전 수정'),

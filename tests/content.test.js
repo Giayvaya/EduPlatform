@@ -9,7 +9,7 @@ import { materialHtml } from '../server/pdf.js'
 import { COURSES } from '../src/data/courses.js'
 import { POPULAR_SEARCHES } from '../src/data/homepageData.js'
 import { DEMO_QUIZZES, findOption } from '../src/data/quizzesData.js'
-import { matches } from '../src/lib/lang.js'
+import { keepWords, matches } from '../src/lib/lang.js'
 import { SAMPLE, TRANSCRIPT } from './helpers.js'
 
 test('the sample materials pass the content check, and broken ones do not', () => {
@@ -106,6 +106,23 @@ test('every text on screen has Burmese, English and Korean', async () => {
   }
   assert.deepEqual(faults, [])
   assert.ok(count > 200, `only ${count} texts found`)
+})
+
+test('the invisible joiners change nothing but the line breaks', async () => {
+  const places = (text) => (text.match(/\{[^}]*\}/g) ?? []).sort()
+  for (const { tree } of await sources()) {
+    for (const node of walk(tree)) {
+      if (node.type !== 'CallExpression' || node.callee.name !== 'L') continue
+      const [my, en, ko] = node.arguments.map((item) => item.value)
+      const kept = keepWords(my)
+      assert.equal(kept.replaceAll('\u2060', '').replaceAll('\u00a0', ' '), my.replaceAll('\u00a0', ' '))
+      assert.deepEqual(places(kept), places(my))
+      // The three languages tell the same facts. English may leave out a plural form.
+      const names = (text) => [...new Set(places(text).map((place) => place.match(/\w+/)[0]))].sort()
+      assert.deepEqual([names(en), names(ko)], [names(my), names(my)], my)
+    }
+  }
+  assert.equal(keepWords('help@example.com'), 'help@example.com')
 })
 
 test('no visible text is written outside the translations', async () => {

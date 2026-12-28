@@ -22,31 +22,31 @@ import { useSession } from '../lib/account'
 import { useRoute } from '../lib/route'
 
 const TEXT = {
-  demo: L('နမူနာ ဒက်ရှ်ဘုတ် -', 'Demo dashboard:', '예시 대시보드:'),
+  demo: L('နမူနာ ဒက်ရှ်ဘုတ် -', 'Sample dashboard:', '예시 대시보드:'),
   notice: L(
-    'အောက်က တိုးတက်မှု၊ လေ့လာချိန်နဲ့ အစီအစဉ်တွေက နမူနာတွေပါ။ ကိုယ်မှတ်ထားတာတွေကို ဒီဘရောက်ဇာမှာပဲ သိမ်းပါတယ်။',
-    'the progress, study time and tasks below are sample data. Your marks are saved only in this browser.',
-    '아래 진도, 공부 시간, 할 일은 예시입니다. 표시한 내용은 이 브라우저에만 저장됩니다.',
+    'အောက်က တိုးတက်မှု၊ လေ့လာချိန်နဲ့ အစီအစဉ်တွေက နမူနာတွေပါ။ ကိုယ်ပြောင်းလိုက်တာတွေကို ဒီဘရောက်ဇာထဲမှာပဲ သိမ်းထားပါတယ်။',
+    'the progress, study time and tasks below are samples. Anything you change is saved only in this browser.',
+    '아래 진도, 학습 시간, 할 일은 예시입니다. 변경한 내용은 이 브라우저에만 저장됩니다.',
   ),
   student: L(
-    'သင်တန်း ၃ ခု လေ့လာနေတဲ့ နမူနာကျောင်းသားရဲ့ ဒက်ရှ်ဘုတ်ကို ကြည့်ရန်',
+    'သင်တန်း ၃ ခု လေ့လာနေတဲ့ နမူနာ ကျောင်းသားရဲ့ ဒက်ရှ်ဘုတ်ကို ကြည့်ရန်',
     'See the dashboard of a sample student with 3 courses',
     '강좌 3개를 수강 중인 예시 학생의 대시보드 보기',
   ),
   due: L('ဒီအပတ် လုပ်ရန်', 'Due this week', '이번 주 할 일'),
-  time: L('လေ့လာချိန် (နာရီ)', 'Study time (hours)', '공부 시간 (시간)'),
-  goal: L('ပန်းတိုင် {goal} နာရီ၊ လေ့လာပြီး {hours} နာရီ', '{hours} of {goal} goal hours', '목표 {goal}시간 중 {hours}시간'),
-  notes: L('လေ့လာမှု မှတ်စုများ', 'Study notes', '공부 노트'),
-  reset: L('နမူနာကို မူလအတိုင်း ပြန်ထားရန်', 'Reset demo data', '예시 데이터 초기화'),
+  time: L('လေ့လာချိန် (နာရီ)', 'Study time (hours)', '학습 시간 (시간)'),
+  goal: L('ပန်းတိုင် {goal} နာရီ၊ လေ့လာပြီး {hours} နာရီ', '{hours} of your {goal}-hour goal', '목표 {goal}시간 중 {hours}시간'),
+  notes: L('လေ့လာမှု မှတ်စုများ', 'Study notes', '학습 노트'),
+  reset: L('နမူနာကို မူလအတိုင်း ပြန်ထားရန်', 'Reset sample data', '예시 데이터 초기화'),
   resetBody: L(
-    'သင်ခန်းစာ၊ အစီအစဉ်၊ ဉာဏ်စမ်းမှတ်တမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို မူလနမူနာအတိုင်း ပြန်ထားပါမယ်။ ကိုယ်တိုင်ရေးထားတာတွေ ပျက်သွားပါမယ်။',
-    'This puts lessons, tasks, quiz history, notes and questions back to the sample data. What you wrote yourself is deleted.',
-    '강의, 할 일, 퀴즈 기록, 노트, 질문을 처음 예시로 되돌립니다. 직접 쓴 내용은 지워집니다.',
+    'သင်ခန်းစာ၊ အစီအစဉ်၊ ဉာဏ်စမ်းမှတ်တမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို မူလနမူနာအတိုင်း ပြန်ထားပါမယ်။ ကိုယ်တိုင် ရေးထားတာတွေ ပျက်သွားပါမယ်။',
+    'This resets lessons, tasks, quiz history, notes and questions to the sample data. Anything you wrote will be deleted.',
+    '강의, 할 일, 퀴즈 기록, 노트, 질문이 처음 예시로 돌아갑니다. 직접 작성한 내용은 삭제됩니다.',
   ),
   resetButton: L('ပြန်ထားရန်', 'Reset', '초기화'),
   wasReset: L(
     'သင်ခန်းစာ၊ အစီအစဉ်၊ ဉာဏ်စမ်းမှတ်တမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို မူလအတိုင်း ပြန်ထားပြီးပါပြီ။',
-    'Lessons, tasks, quiz history, notes and questions are back to the sample data.',
+    'Lessons, tasks, quiz history, notes and questions have been reset to the sample data.',
     '강의, 할 일, 퀴즈 기록, 노트, 질문을 처음 예시로 되돌렸습니다.',
   ),
   last: L('နောက်ဆုံး ကြည့်ခဲ့တာ - {day}', 'Last opened: {day}', '최근 학습: {day}'),
@@ -54,28 +54,28 @@ const TEXT = {
   minutes: L('{count} မိနစ်', '{count} min', '{count}분'),
   quizzes: L('ဉာဏ်စမ်းနဲ့ စာမေးပွဲ', 'Quizzes and tests', '퀴즈와 시험'),
   questions: L('မေးခွန်း {count} ခု', '{count} {count|question|questions}', '문제 {count}개'),
-  best: L('အကောင်းဆုံး {score}%', 'Best {score}%', '최고 {score}%'),
-  untaken: L('မဖြေရသေးပါ', 'Not taken yet', '아직 안 풂'),
-  take: L('ဖြေရန်', 'Take', '풀기'),
+  best: L('အကောင်းဆုံး {score}%', 'Best: {score}%', '최고 {score}%'),
+  untaken: L('မဖြေရသေးပါ', 'Not taken yet', '풀기 전'),
+  take: L('ဖြေရန်', 'Start', '풀기'),
   again: L('ကြည့်ရန်', 'View', '보기'),
   files: L('သင်ခန်းစာ ဖိုင်များ', 'Course materials', '강의 자료'),
   download: L('ဒေါင်းလုဒ်', 'Download', '내려받기'),
   askHint: L(
-    'ဒါက နမူနာမို့ မေးခွန်းကို ဘယ်သူ့ဆီမှ မပို့ပါဘူး။ ဒီဘရောက်ဇာမှာပဲ သိမ်းထားပါတယ်။',
-    'This is a demo, so your question is not sent to anyone. It is saved only in this browser.',
-    '예시 화면이라 질문이 아무에게도 전송되지 않습니다. 이 브라우저에만 저장됩니다.',
+    'ဒါက နမူနာမို့ မေးခွန်းကို ဘယ်သူ့ဆီမှ မပို့ပါဘူး။ ဒီဘရောက်ဇာထဲမှာပဲ သိမ်းထားပါတယ်။',
+    'This is a sample page, so your question isn’t sent to anyone. It’s saved only in this browser.',
+    '예시 화면이라 질문은 누구에게도 전송되지 않고 이 브라우저에만 저장됩니다.',
   ),
-  remove: L('ဖျက်ရန်', 'Delete', '지우기'),
+  remove: L('ဖျက်ရန်', 'Delete', '삭제'),
   noNotes: L('ဒီသင်တန်းအတွက် မှတ်စု မရှိသေးပါဘူး။', 'There are no notes for this course yet.', '이 강좌에는 아직 노트가 없습니다.'),
 }
 
 const HEADINGS = {
   courses: {
-    title: L('ကိုယ့်ဒက်ရှ်ဘုတ်', 'My Dashboard', '내 대시보드'),
+    title: L('ကိုယ့်ဒက်ရှ်ဘုတ်', 'My dashboard', '내 대시보드'),
     intro: L(
       'သင်တန်းတစ်ခုကို ရွေးပြီး သင်ခန်းစာ၊ ဉာဏ်စမ်း၊ မှတ်စုနဲ့ မေးခွန်းတွေကို ကြည့်ပါ။',
       'Choose a course to open its lessons, quizzes, notes and Q&A.',
-      '강좌를 누르면 그 강좌의 강의, 퀴즈, 노트, Q&A가 열립니다.',
+      '강좌를 선택하면 강의, 퀴즈, 노트, Q&A를 볼 수 있습니다.',
     ),
   },
   schedule: {
@@ -83,15 +83,15 @@ const HEADINGS = {
     intro: L(
       'ဒီအပတ် အစီအစဉ်နဲ့ လေ့လာချိန်ကို ကြည့်ပါ။',
       'See this week’s tasks and study time.',
-      '이번 주 할 일과 공부 시간을 확인하세요.',
+      '이번 주 할 일과 학습 시간을 확인하세요.',
     ),
   },
   settings: {
     title: L('ဆက်တင်များ', 'Settings', '설정'),
     intro: L(
-      'ဒီနမူနာ ဒက်ရှ်ဘုတ်ကို စီမံနိုင်ပါတယ်။ အကောင့်နဲ့ ချိတ်ဆက်မထားပါဘူး။',
-      'Manage this demo dashboard. No account is connected.',
-      '이 예시 대시보드를 관리합니다. 계정과 연결되어 있지 않습니다.',
+      'ဒီမှာ နမူနာ ဒက်ရှ်ဘုတ်ကို စီမံနိုင်ပါတယ်။ အကောင့်နဲ့တော့ ချိတ်ဆက်မထားပါဘူး။',
+      'Manage this sample dashboard. It isn’t linked to an account.',
+      '예시 대시보드를 관리하는 화면입니다. 계정과는 연결되어 있지 않습니다.',
     ),
   },
 }

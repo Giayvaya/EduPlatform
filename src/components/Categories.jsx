@@ -6,14 +6,14 @@ import './Categories.css'
 
 const TEXT = {
   eyebrow: L('ဘာသာရပ်များ', 'Subjects', '과목'),
-  title: L('ဘာသာရပ်အလိုက် ရှာကြည့်ပါ', 'Find a Course by Subject', '과목별로 강좌 찾기'),
+  title: L('ဘာသာရပ်အလိုက် ရှာကြည့်ပါ', 'Find a course by subject', '과목별로 강좌 찾기'),
   subtitle: L(
-    'ဘာသာရပ်ကို နှိပ်လိုက်ရင် အဲဒီဘာသာရပ်ရဲ့ သင်တန်းတွေကို ပြပေးပါမယ်။',
+    'ဘာသာရပ်တစ်ခုကို နှိပ်လိုက်ရင် အဲဒီဘာသာရပ်ရဲ့ သင်တန်းတွေကို ပြပေးပါမယ်။',
     'Choose a subject to see its courses.',
-    '과목을 누르면 그 과목의 강좌를 보여 드립니다.',
+    '과목을 선택하면 해당 강좌를 볼 수 있습니다.',
   ),
   count: L('သင်တန်း {count} ခု', '{count} {count|course|courses}', '강좌 {count}개'),
-  see: L('သင်တန်းတွေ ကြည့်ရန်', 'See the courses', '강좌 보기'),
+  see: L('သင်တန်းတွေ ကြည့်ရန်', 'View courses', '강좌 보기'),
 }
 
 export default function Categories({ list: { ready, courses } }) {

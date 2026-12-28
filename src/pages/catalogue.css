@@ -20,8 +20,12 @@
 
 .teacher-row ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
   gap: 16px;
+}
+
+.teacher-row li {
+  max-width: 580px;
 }
 
 .teacher-row a {
@@ -161,6 +165,17 @@
     border-color: var(--ink);
   }
 
+  @media (max-width: 480px) {
+    .page-parts {
+      gap: 6px;
+    }
+
+    .page-parts button {
+      padding-inline: 12px;
+      font-size: 0.92rem;
+    }
+  }
+
   .band .page-parts button {
     border-color: rgb(255 255 255 / 40%);
     background: none;
@@ -281,6 +296,7 @@
 
   .course-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-items: start;
     gap: 32px 48px;
   }
@@ -327,6 +343,7 @@
     color: var(--ink);
     font-weight: 700;
     text-align: right;
+    text-wrap: balance;
   }
 
   .course-page__buy .button {
@@ -338,12 +355,13 @@
   }
 
   .path {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
 
   .path li {
+    flex: 1 1 150px;
     display: grid;
     align-content: start;
     padding: 12px 16px;
@@ -442,13 +460,25 @@
     color: var(--ged);
   }
 
+  @media (max-width: 480px) {
+    .lesson-list > li > * {
+      gap: 8px;
+    }
+
+    .lesson-list em {
+      padding-inline: 9px;
+    }
+  }
+
   .included {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 12px;
   }
 
+  /* The last row fills the width too, so no hole is left. */
   .included li {
+    flex: 1 1 220px;
     display: flex;
     align-items: center;
     gap: 14px;
@@ -587,6 +617,10 @@
 
   .pay-methods label > span {
     display: grid;
+  }
+
+  .pay-methods .small {
+    margin: 0;
   }
 
   .pay-methods strong {

@@ -34,7 +34,7 @@ const LABELS = {
   options: L('ရွေးစရာ ၄ ခု', 'Four options', '보기 4개'),
   answer: L('အဖြေ', 'Answer', '정답'),
   evidence: L('သင်ခန်းစာစာသားထဲက အထောက်အထား', 'Proof from the transcript', '강의 내용 속 근거'),
-  reviewNotes: L('စစ်ဆေးသူအတွက် မှတ်ချက် (ကျောင်းသား မမြင်ရပါ)', 'Reviewer notes (students do not see these)', '검토 메모 (학생에게 안 보임)'),
+  reviewNotes: L('စစ်ဆေးသူအတွက် မှတ်ချက် (ကျောင်းသား မမြင်ရပါ)', 'Reviewer notes (students don’t see these)', '검토 메모 (학생에게 안 보임)'),
 }
 
 const TEXT = {

@@ -11,7 +11,7 @@ const missing = () => new Problem(404, 'not_found')
 // Every new teacher starts with these. Staff can rename, add and remove them.
 const FIRST_STAGES = [
   ['အခြေခံ', 'Basics', '기초'],
-  ['အဆင့်မြှင့်', 'Skills', '실력'],
+  ['စွမ်းရည်မြှင့်', 'Skills', '실력'],
   ['စာမေးပွဲလေ့ကျင့်', 'Exam practice', '실전'],
 ]
 

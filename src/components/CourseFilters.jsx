@@ -9,13 +9,13 @@ import { SearchIcon } from './Icons'
 import './CourseFilters.css'
 
 const TEXT = {
-  label: L('သင်တန်း ရှာဖွေရေး', 'Course search and filters', '강좌 검색과 필터'),
+  label: L('သင်တန်း ရှာရန်', 'Course search and filters', '강좌 검색과 필터'),
   search: L('သင်တန်း၊ ဆရာနာမည်နဲ့ ရှာပါ', 'Search by course or teacher', '강좌나 선생님 이름으로 검색'),
-  clear: L('ရွေးထားတာ ဖျက်ရန်', 'Clear Filters', '필터 지우기'),
-  category: L('ဘာသာရပ်', 'Category', '분야'),
-  allCategories: L('ဘာသာရပ်အားလုံး', 'All Categories', '전체 분야'),
-  difficulty: L('အဆင့်', 'Difficulty', '난이도'),
-  allLevels: L('အဆင့်အားလုံး', 'All Levels', '전체 난이도'),
+  clear: L('ရွေးထားတာ ဖျက်ရန်', 'Clear filters', '필터 초기화'),
+  category: L('ဘာသာရပ်', 'Subject', '과목'),
+  allCategories: L('ဘာသာရပ်အားလုံး', 'All subjects', '전체 과목'),
+  difficulty: L('အဆင့်', 'Level', '난이도'),
+  allLevels: L('အဆင့်အားလုံး', 'All levels', '전체 난이도'),
 }
 
 /** One row of choices. An empty value means "all". */

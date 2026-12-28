@@ -10,16 +10,16 @@ import './study.css'
 const ACCOUNT_PAGES = ['login', 'register', 'join', 'apply', 'learn', 'sample-student', 'lesson', 'test', 'studio', 'staff', 'work']
 
 const TEXT = {
-  title: L('အကောင့် မဖွင့်သေးပါ', 'Accounts are not open yet', '아직 로그인을 열지 않았습니다'),
+  title: L('အကောင့် မဖွင့်သေးပါ', 'Accounts aren’t open yet', '아직 계정 서비스를 열지 않았습니다'),
   body: L(
-    'အဆင့်စစ်ခြင်းကို အကောင့်မလိုဘဲ အခုပဲ စမ်းကြည့်လို့ရပါတယ်။',
-    'You can try the level check now, with no account.',
-    '지금은 가입 없이 수준 확인을 이용할 수 있습니다.',
+    'အဆင့်စစ်ဆေးမှုကိုတော့ အကောင့်မလိုဘဲ အခုပဲ စမ်းကြည့်လို့ရပါတယ်။',
+    'You can take the level test now, without an account.',
+    '레벨 테스트는 가입하지 않아도 지금 바로 할 수 있습니다.',
   ),
-  failed: L('ဒီစာမျက်နှာကို ဖွင့်လို့မရပါဘူး', 'This page could not be opened', '페이지를 열 수 없습니다'),
-  failedBody: L('အင်တာနက်ကို စစ်ပြီး စာမျက်နှာကို ပြန်ဖွင့်ကြည့်ပါ။', 'Check your internet and load the page again.', '인터넷을 확인하고 페이지를 다시 불러오세요.'),
+  failed: L('ဒီစာမျက်နှာကို ဖွင့်လို့မရပါဘူး', 'This page couldn’t be opened', '페이지를 열 수 없습니다'),
+  failedBody: L('အင်တာနက်ကို စစ်ပြီး စာမျက်နှာကို ပြန်ဖွင့်ကြည့်ပါ။', 'Check your internet connection and reload the page.', '인터넷 연결을 확인하고 새로고침하세요.'),
   reload: L('ပြန်ဖွင့်ရန်', 'Reload', '새로고침'),
-  level: L('အဆင့်စစ်ခြင်း', 'Level check', '수준 확인'),
+  level: L('အဆင့်စစ်ဆေးမှု', 'Level test', '레벨 테스트'),
 }
 
 /** Shown when the account screens could not be fetched: no connection, or the site was updated meanwhile. */

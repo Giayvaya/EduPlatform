@@ -8,7 +8,7 @@ const TEXT = {
   title: L('စာမေးပွဲလမ်းညွှန်', 'Exam guide', '시험 안내'),
   intro: L(
     'စာမေးပွဲစည်းမျဉ်းတွေ ပြောင်းနိုင်ပါတယ်။ စာရင်းမသွင်းခင် တရားဝင်ဝဘ်ဆိုက်မှာ ပြန်စစ်ပါ။',
-    'Exam rules can change. Check the official site again before you register.',
+    'Exam rules can change. Check the official site before you register.',
     '시험 규정은 바뀔 수 있습니다. 접수 전에 공식 사이트에서 다시 확인하세요.',
   ),
   checked: L('နောက်ဆုံး စစ်ဆေးတဲ့ရက်', 'Last checked', '마지막 확인일'),
@@ -17,7 +17,7 @@ const TEXT = {
 }
 
 export default function ExamGuidePage({ route }) {
-  const { t } = useLang()
+  const { t, day } = useLang()
 
   useEffect(() => {
     if (route.id) document.getElementById(`guide-${route.id}`)?.scrollIntoView()
@@ -28,7 +28,7 @@ export default function ExamGuidePage({ route }) {
       <h1>{t(TEXT.title)}</h1>
       <p className="lead">{t(TEXT.intro)}</p>
       <p className="small">
-        {t(TEXT.checked)}: {CHECKED_ON}
+        {t(TEXT.checked)}: {day(CHECKED_ON)}
       </p>
       {EXAM_GUIDES.map((guide) => (
         <section key={guide.id} id={`guide-${guide.id}`} className={`guide tone-${guide.exam}`}>

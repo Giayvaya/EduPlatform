@@ -2,7 +2,7 @@ import { L, useLang } from '../lib/lang'
 import { PAYMENT_METHODS } from '../lib/payment'
 
 const TEXT = {
-  title: L('ငွေပေးချေမယ့်နည်းကို ရွေးပါ', 'Choose how to pay', '결제 수단 선택'),
+  title: L('ငွေပေးချေမယ့်နည်းကို ရွေးပါ', 'Payment method', '결제 수단 선택'),
 }
 
 export default function PaymentMethods({ value, onChange, disabled }) {

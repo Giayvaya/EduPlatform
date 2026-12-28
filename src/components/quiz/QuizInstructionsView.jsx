@@ -8,23 +8,23 @@ import './QuizInstructionsView.css'
 
 const TEXT = {
   back: L('သင်တန်းသို့ ပြန်သွားရန်', 'Back to the course', '강좌로 돌아가기'),
-  retakes: L('ပြန်ဖြေလို့ ရပါတယ်', 'Retakes Allowed', '다시 풀기 가능'),
-  once: L('တစ်ကြိမ်ပဲ ဖြေခွင့်ရှိ', 'Single Attempt Exam', '한 번만 응시'),
+  retakes: L('ပြန်ဖြေလို့ ရပါတယ်', 'Retakes allowed', '다시 풀 수 있음'),
+  once: L('တစ်ကြိမ်ပဲ ဖြေခွင့်ရှိပါတယ်', 'One attempt only', '1회만 응시 가능'),
   questions: L('မေးခွန်း', 'Questions', '문제 수'),
-  time: L('ဖြေဆိုချိန်', 'Time Limit', '제한 시간'),
+  time: L('ဖြေဆိုချိန်', 'Time limit', '제한 시간'),
   minutes: L('{minutes} မိနစ်', '{minutes} min', '{minutes}분'),
-  marks: L('စုစုပေါင်း အမှတ်', 'Total Marks', '총점'),
-  passing: L('အောင်မှတ်', 'Passing Score', '합격 점수'),
-  before: L('မဖြေခင် ဖတ်ထားပါ', 'Before You Begin', '시작하기 전에'),
+  marks: L('စုစုပေါင်း အမှတ်', 'Total marks', '총점'),
+  passing: L('အောင်မှတ်', 'Pass mark', '합격 점수'),
+  before: L('မဖြေခင် ဖတ်ထားပါ', 'Before you begin', '시작하기 전에'),
   taken: L(
-    'ဒီစာမေးပွဲကို ဖြေပြီးသွားပါပြီ။ ရမှတ်က {score} ပါ။ တစ်ကြိမ်ပဲ ဖြေခွင့်ရှိတဲ့အတွက် အဖြေတွေကိုပဲ ပြန်ကြည့်နိုင်ပါတယ်။',
-    'You have already completed this single-attempt exam with a score of {score}. You can review your submitted answers below.',
-    '한 번만 볼 수 있는 시험이며 이미 {score}로 마쳤습니다. 아래에서 제출한 답을 다시 볼 수 있습니다.',
+    'ဒီစာမေးပွဲကို ဖြေပြီးသွားပါပြီ။ ရမှတ်က {score} ပါ။ တစ်ကြိမ်ပဲ ဖြေခွင့်ရှိတာမို့ အောက်မှာ အဖြေတွေကိုပဲ ပြန်ကြည့်နိုင်ပါတယ်။',
+    'You’ve already taken this exam and scored {score}. It can be taken only once, but you can review your answers below.',
+    '이미 응시한 시험이며 점수는 {score}입니다. 한 번만 응시할 수 있지만, 제출한 답은 아래에서 다시 볼 수 있습니다.',
   ),
-  review: L('အရင်ဖြေထားတာ ပြန်ကြည့်ရန် ({score}%)', 'Review Previous Attempt ({score}%)', '지난 응시 보기 ({score}%)'),
-  again: L('ပြန်ဖြေမယ်', 'Retake Quiz', '다시 풀기'),
-  resume: L('ဆက်ဖြေမယ်', 'Continue Quiz', '이어서 풀기'),
-  start: L('စဖြေမယ်', 'Start Quiz', '시작하기'),
+  review: L('အရင်ဖြေထားတာ ပြန်ကြည့်ရန် ({score}%)', 'Review your last attempt ({score}%)', '지난 결과 보기 ({score}%)'),
+  again: L('ပြန်ဖြေရန်', 'Retake the quiz', '다시 풀기'),
+  resume: L('ဆက်ဖြေရန်', 'Continue the quiz', '이어서 풀기'),
+  start: L('စဖြေရန်', 'Start the quiz', '시작하기'),
 }
 
 export default function QuizInstructionsView({

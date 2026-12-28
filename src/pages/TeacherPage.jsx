@@ -11,10 +11,10 @@ import './catalogue.css'
 
 const TEXT = {
   taster: L('အခမဲ့သင်ခန်းစာ', 'Free lesson', '맛보기 강의'),
-  tasterNote: L('အကောင့်မလိုဘဲ အခုပဲ ကြည့်လို့ရပါတယ်။', 'Watch it now, without an account.', '가입하지 않아도 바로 볼 수 있습니다.'),
-  openTaster: L('ဉာဏ်စမ်းပါ လုပ်ကြည့်ရန်', 'Watch it with its quiz', '퀴즈까지 풀어 보기'),
+  tasterNote: L('အကောင့်မလိုဘဲ အခုပဲ ကြည့်လို့ရပါတယ်။', 'Watch it now. No account needed.', '가입하지 않아도 바로 들을 수 있습니다.'),
+  openTaster: L('ဉာဏ်စမ်းပါ ဖြေကြည့်ရန်', 'Watch and take the quiz', '퀴즈까지 풀어 보기'),
   curriculum: L('သင်ရိုးအစီအစဉ်', 'Curriculum', '커리큘럼'),
-  order: L('အဆင့် ၁ ကနေ စပြီး အစဉ်အတိုင်း လေ့လာပါ။', 'Start at step 1 and follow the order.', '1단계부터 순서대로 들으세요.'),
+  order: L('အဆင့် ၁ ကနေ စပြီး အစဉ်အတိုင်း လေ့လာပါ။', 'Start with step 1 and work through in order.', '1단계부터 순서대로 들으세요.'),
   step: L('အဆင့် {count}', 'Step {count}', '{count}단계'),
   about: L('ဆရာအကြောင်း', 'About the teacher', '선생님 소개'),
   parts: L('ဒီစာမျက်နှာမှာ ပါတာတွေ', 'On this page', '이 페이지의 내용'),

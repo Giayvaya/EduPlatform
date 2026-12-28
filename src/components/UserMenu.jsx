@@ -16,7 +16,7 @@ const TEXT = {
   account: L('ကိုယ့်အကောင့်', 'My account', '내 계정'),
   signOut: L('အကောင့်ထွက်ရန်', 'Sign out', '로그아웃'),
   wait: L('ခဏစောင့်ပါ…', 'Please wait…', '잠시만 기다리세요…'),
-  trial: L('ယာယီအကောင့်မို့ အကောင့်ထွက်ရင် မှတ်တမ်းတွေ ပျက်သွားပါမယ်။', 'Temporary account: signing out deletes its records.', '임시 계정이라 로그아웃하면 기록이 지워집니다.'),
+  trial: L('ယာယီအကောင့်မို့ အကောင့်ထွက်ရင် မှတ်တမ်းတွေ ပျက်သွားပါမယ်။', 'Temporary account: your activity is deleted when you sign out.', '임시 계정이라 로그아웃하면 기록이 삭제됩니다.'),
 }
 
 const itemsOf = (role) => [

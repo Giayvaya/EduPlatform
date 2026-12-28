@@ -3,8 +3,8 @@ import { L, useLang } from '../lib/lang'
 
 const DRAFT = L(
   'မူကြမ်းပဲ ရှိပါသေးတယ်။ ဥပဒေအကြံပေးနဲ့ စစ်ဆေးပြီးမှ အတည်ပြုပါမယ်။',
-  'Draft. It will be confirmed after legal review.',
-  '초안입니다. 법률 검토 후 확정합니다.',
+  'This is a draft. It will be confirmed after a legal review.',
+  '초안이며, 법률 검토를 거쳐 확정됩니다.',
 )
 
 export default function RefundTable() {

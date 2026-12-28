@@ -184,6 +184,8 @@
 }
 
 .hero__metric-label {
+  text-align: right;
+  text-wrap: balance;
   font-size: 0.875rem;
   color: var(--color-text-muted);
 }

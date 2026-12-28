@@ -11,11 +11,11 @@ import Icon from '../study/Icons'
 import './catalogue.css'
 
 const TEXT = {
-  title: L('ဝယ်ယူမယ့် သင်တန်းကို စစ်ပါ', 'Check your order', '주문 확인'),
+  title: L('ဝယ်ယူမယ့် သင်တန်းကို စစ်ပါ', 'Review your order', '주문 확인'),
   done: L('သင်တန်း ဖွင့်ပေးပြီးပါပြီ', 'Your course is open', '강좌가 열렸습니다'),
-  doneBody: L('သင်ခန်းစာ၊ ဉာဏ်စမ်းနဲ့ စာရွက်စာတမ်းတွေကို အခုပဲ သုံးလို့ရပါပြီ။', 'You can use the lessons, quizzes and materials now.', '강의와 퀴즈, 자료를 지금 바로 쓸 수 있습니다.'),
+  doneBody: L('သင်ခန်းစာ၊ ဉာဏ်စမ်းနဲ့ စာအုပ်တွေကို အခုပဲ သုံးလို့ရပါပြီ။', 'Your lessons, quizzes and materials are ready.', '강의와 퀴즈, 자료를 지금 바로 이용할 수 있습니다.'),
   teacher: L('ဆရာ', 'Teacher', '선생님'),
-  size: L('သင်ခန်းစာ အရေအတွက်', 'Length', '분량'),
+  size: L('ပါဝင်တာ', 'Length', '구성'),
   period: L('ကြည့်လို့ရတဲ့ကာလ', 'Access', '수강 기간'),
   fromToday: L('ဒီနေ့ကစပြီး {count} ရက်', '{count} {count|day|days} from today', '오늘부터 {count}일'),
   total: L('စုစုပေါင်း', 'Total', '결제 금액'),
@@ -23,14 +23,14 @@ const TEXT = {
   wait: L('ခဏစောင့်ပါ…', 'Please wait…', '잠시만 기다리세요…'),
   test: L(
     'ဒါက စမ်းသပ်ငွေပေးချေမှုပါ။ ငွေ တကယ် မကုန်ပါဘူး။ သင်တန်းကတော့ တကယ် ပွင့်ပါမယ်။',
-    'This is a test payment. No money is taken, and the course opens as it will for real.',
-    '시험 결제입니다. 실제로 돈이 나가지 않으며, 강좌는 실제처럼 열립니다.',
+    'This is a test payment. You won’t be charged, and the course opens just as it would after a real payment.',
+    '테스트 결제입니다. 실제로 결제되지 않으며, 강좌는 정상적으로 열립니다.',
   ),
-  samplePrice: L('ဈေးနှုန်းတွေက နမူနာပါ။', 'The price is an example.', '가격은 예시입니다.'),
-  account: L('ဝယ်ဖို့ အကောင့်ဝင်ပါ။ အကောင့်မရှိသေးရင် အသစ်ဖွင့်ပါ။', 'Sign in to buy. If you have no account yet, make one.', '구매하려면 로그인하세요. 계정이 없으면 먼저 가입하세요.'),
+  samplePrice: L('ဈေးနှုန်းတွေက နမူနာပါ။', 'The price is only an example.', '가격은 예시입니다.'),
+  account: L('ဝယ်ဖို့ အကောင့်ဝင်ပါ။ အကောင့်မရှိသေးရင် အသစ်ဖွင့်ပါ။', 'Sign in to buy this course. If you don’t have an account yet, create one first.', '구매하려면 로그인하세요. 계정이 없다면 먼저 회원가입을 해 주세요.'),
   signIn: L('အကောင့်ဝင်ရန်', 'Sign in', '로그인'),
-  register: L('အကောင့်ဖွင့်ရန်', 'Create an account', '회원가입'),
-  students: L('ကျောင်းသားအကောင့်နဲ့ပဲ ဝယ်လို့ရပါတယ်။', 'Only a student account can buy a course.', '학생 계정으로만 구매할 수 있습니다.'),
+  register: L('အကောင့်ဖွင့်ရန်', 'Create account', '회원가입'),
+  students: L('ကျောင်းသားအကောင့်နဲ့ပဲ ဝယ်လို့ရပါတယ်။', 'Only student accounts can buy courses.', '학생 계정으로만 구매할 수 있습니다.'),
   start: L('သင်ခန်းစာ ကြည့်ရန်', 'Watch the lessons', '강의 듣기'),
   mine: L('ကိုယ့်သင်တန်းများ', 'My courses', '내 강좌'),
 }

@@ -3,13 +3,13 @@ import { DownloadIcon, FileDocIcon } from './ClassroomIcons'
 import './CourseMaterials.css'
 
 const TEXT = {
-  title: L('သင်ခန်းစာ ဖိုင်များ', 'Course Materials', '강의 자료'),
+  title: L('သင်ခန်းစာ ဖိုင်များ', 'Course materials', '강의 자료'),
   subtitle: L(
     'မှတ်စု၊ ဆလိုက်၊ လေ့ကျင့်ခန်းနဲ့ ဖတ်စာ နမူနာဖိုင်တွေကို ဒေါင်းလုဒ်လုပ်နိုင်ပါတယ်။ ဖိုင်တွေကတော့ အင်္ဂလိပ်လို ဖြစ်ပါတယ်။',
-    'Download demo study notes, slides, worksheets, and reading guides.',
-    '학습 노트, 슬라이드, 활동지, 읽기 자료 예시를 내려받으세요. 파일 내용은 영어입니다.',
+    'Download sample notes, slides, worksheets and reading guides. The files are in English.',
+    '학습 노트, 슬라이드, 연습지, 읽기 자료의 예시 파일을 내려받을 수 있습니다. 파일은 영어로 되어 있습니다.',
   ),
-  files: L('ဖိုင် {count} ခု', '{count} files', '파일 {count}개'),
+  files: L('ဖိုင် {count} ခု', '{count} {count|file|files}', '파일 {count}개'),
   download: L('ဒေါင်းလုဒ်', 'Download', '내려받기'),
 }
 

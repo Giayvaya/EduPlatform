@@ -1011,6 +1011,7 @@
   }
 
   .parts__tabs button {
+    flex: none;
     min-height: 50px;
     margin-bottom: -1px;
     padding: 6px 16px;
@@ -1025,6 +1026,18 @@
   .parts__tabs [aria-selected='true'] {
     border-color: var(--ink);
     color: var(--ink);
+  }
+
+  /* All parts of a lesson fit in one row on a phone. */
+  @media (max-width: 480px) {
+    .parts__tabs {
+      gap: 0;
+    }
+
+    .parts__tabs button {
+      padding-inline: 9px;
+      font-size: 0.94rem;
+    }
   }
 
   .parts [role='tabpanel'] {

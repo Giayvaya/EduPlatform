@@ -16,33 +16,33 @@ import './catalogue.css'
 
 const TEXT = {
   eyebrow: L('သင်တန်းစာရင်း', 'Course Catalog', '강좌 목록'),
-  title: L('သင်တန်းများကို လေ့လာကြည့်ပါ', 'Explore Our Courses', '강좌 둘러보기'),
+  title: L('သင်တန်းတွေကို ကြည့်ရှုရွေးချယ်ပါ', 'Explore our courses', '강좌 둘러보기'),
   intro: L(
-    'ကိုရီးယားဘာသာ၊ IELTS နဲ့ GED/IGCSE စာမေးပွဲ ပြင်ဆင်ရေး သင်တန်းတွေပါ။ ဘာသာရပ်၊ အဆင့် ဒါမှမဟုတ် သင်တန်းအမည်နဲ့ ရှာနိုင်ပါတယ်။',
-    'Browse structured academic preparation courses across Korean, IELTS, and GED/IGCSE. Filter by subject, difficulty level, or search directly by title.',
-    '한국어, IELTS, GED/IGCSE 대비 강좌입니다. 분야와 난이도로 고르거나 강좌 이름으로 바로 검색하세요.',
+    'ကိုရီးယားစာ၊ IELTS နဲ့ GED/IGCSE စာမေးပွဲ ပြင်ဆင်ရေး သင်တန်းတွေပါ။ ဘာသာရပ်၊ အဆင့် ဒါမှမဟုတ် သင်တန်းနာမည်နဲ့ ရှာနိုင်ပါတယ်။',
+    'Courses for Korean, IELTS and GED/IGCSE. Filter by subject or level, or search by course name.',
+    '한국어, IELTS, GED/IGCSE 대비 강좌입니다. 과목과 난이도로 고르거나 강좌 이름으로 검색하세요.',
   ),
   total: L('သင်တန်း စုစုပေါင်း', 'Total courses', '전체 강좌 수'),
-  available: L('သင်တန်း', 'Courses', '개 강좌'),
-  notice: L('နမူနာတွေ ပါပါတယ် -', 'Samples:', '예시 안내:'),
+  available: L('သင်တန်း', 'Courses', '강좌'),
+  notice: L('နမူနာများအကြောင်း -', 'About the samples:', '예시 안내:'),
   soonBody: L(
     '“ပြင်ဆင်နေပါတယ်” လို့ ရေးထားတဲ့ သင်တန်းတွေကိုတော့ ဝယ်လို့ မရသေးပါဘူး။',
-    'Courses marked “Coming soon” are not on sale yet.',
-    '‘준비 중’이라고 적힌 강좌는 아직 구매할 수 없습니다.',
+    'Courses marked “Coming soon” aren’t on sale yet.',
+    '‘준비 중’으로 표시된 강좌는 아직 구매할 수 없습니다.',
   ),
   noticeBody: L(
-    '“နမူနာ” လို့ ရေးထားတဲ့ ဆရာနဲ့ သင်တန်းတွေဟာ ဝဘ်ဆိုက်ပုံစံကို ပြဖို့ပါ။ တကယ့်ဆရာ မဟုတ်ပါဘူး။',
-    'Teachers and courses marked “Sample” only show how the site works. They are not real people.',
-    '‘예시’라고 적힌 선생님과 강좌는 사이트 모양을 보여 주기 위한 것이며 실제 인물이 아닙니다.',
+    '“နမူနာ” လို့ ရေးထားတဲ့ ဆရာနဲ့ သင်တန်းတွေက ဝဘ်ဆိုက်ပုံစံကို ပြဖို့ ထည့်ထားတာပါ။ တကယ့်ဆရာတွေ မဟုတ်ပါဘူး။',
+    'Teachers and courses marked “Sample” only show how the site works. They aren’t real.',
+    '‘예시’로 표시된 선생님과 강좌는 사이트 구성을 보여 주기 위한 것으로, 실제 선생님이 아닙니다.',
   ),
   showing: L('သင်တန်း {total} ခုထဲက {shown} ခုကို ပြထားပါတယ်', 'Showing {shown} of {total} courses', '강좌 {total}개 중 {shown}개'),
   none: L('ရွေးထားတာနဲ့ ကိုက်ညီတဲ့ သင်တန်း မရှိပါ', 'No courses match your filters', '조건에 맞는 강좌가 없습니다'),
   noneBody: L(
-    'ရှာတဲ့စကားလုံးကို ပြောင်းကြည့်ပါ။ ဒါမှမဟုတ် ရွေးထားတဲ့ ဘာသာရပ်နဲ့ အဆင့်ကို ဖျက်ပြီး အားလုံးကို ပြန်ကြည့်ပါ။',
-    'Try adjusting your search term or clearing the active category and difficulty filters to view all courses.',
-    '검색어를 바꾸거나 분야와 난이도 필터를 지우고 전체 강좌를 보세요.',
+    'ရှာတဲ့ စကားလုံးကို ပြောင်းကြည့်ပါ။ ဒါမှမဟုတ် ရွေးထားတာတွေကို ဖျက်ပြီး သင်တန်းအားလုံးကို ပြန်ကြည့်ပါ။',
+    'Try a different search, or clear the filters to see all courses.',
+    '검색어를 바꾸거나 필터를 초기화해 전체 강좌를 확인하세요.',
   ),
-  clear: L('ရွေးထားတာ အားလုံးဖျက်ရန်', 'Clear All Filters', '필터 모두 지우기'),
+  clear: L('ရွေးထားတာ အားလုံးဖျက်ရန်', 'Clear all filters', '필터 모두 초기화'),
 }
 
 const LIST = /^#\/courses\/?(?=\?|$)/

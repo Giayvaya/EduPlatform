@@ -15,21 +15,21 @@ import { L, useLang } from '../lib/lang'
 import './QuizzesPage.css'
 
 const TEXT = {
-  tag: L('အသိပေးချက်', 'Assessment Notice', '퀴즈 안내'),
-  missing: L('ဉာဏ်စမ်းကို ရှာမတွေ့ပါ', 'Quiz Not Found', '퀴즈를 찾을 수 없습니다'),
+  tag: L('အသိပေးချက်', 'Quiz', '퀴즈 안내'),
+  missing: L('ဉာဏ်စမ်းကို ရှာမတွေ့ပါ', 'Quiz not found', '퀴즈를 찾을 수 없습니다'),
   missingBody: L(
-    '{id} ဆိုတဲ့ ဉာဏ်စမ်း မရှိပါ။ လင့်ခ်ဟောင်းနေတာ ဒါမှမဟုတ် မှားနေတာ ဖြစ်နိုင်ပါတယ်။',
-    'We couldn’t find a quiz matching {id}. The link may be outdated or incorrect.',
-    '{id}에 해당하는 퀴즈가 없습니다. 오래되었거나 잘못된 주소일 수 있습니다.',
+    '{id} ဆိုတဲ့ ဉာဏ်စမ်း မရှိပါဘူး။ လင့်ခ်က ဟောင်းနေတာ ဒါမှမဟုတ် မှားနေတာ ဖြစ်နိုင်ပါတယ်။',
+    'We couldn’t find the quiz {id}. The link may be old or wrong.',
+    '{id}에 해당하는 퀴즈가 없습니다. 오래되었거나 잘못된 링크일 수 있습니다.',
   ),
-  dashboard: L('ဒက်ရှ်ဘုတ်သို့', 'Student Dashboard', '대시보드로'),
-  noAttempt: L('ဖြေထားတဲ့ မှတ်တမ်းကို ရှာမတွေ့ပါ', 'Quiz Attempt Not Found', '응시 기록을 찾을 수 없습니다'),
+  dashboard: L('ဒက်ရှ်ဘုတ်ကို သွားရန်', 'Go to dashboard', '대시보드로 이동'),
+  noAttempt: L('ဖြေထားတဲ့ မှတ်တမ်းကို ရှာမတွေ့ပါ', 'Attempt not found', '응시 기록을 찾을 수 없습니다'),
   noAttemptBody: L(
-    'ဒီဘရောက်ဇာထဲမှာ အဲဒီမှတ်တမ်း မရှိပါ။ ဉာဏ်စမ်းစာမျက်နှာ ဒါမှမဟုတ် ဒက်ရှ်ဘုတ်ကို ပြန်သွားနိုင်ပါတယ်။',
-    'This browser has no record of that attempt. You can go back to the quiz or to your dashboard.',
-    '이 브라우저에 그 응시 기록이 없습니다. 퀴즈 안내나 대시보드로 돌아갈 수 있습니다.',
+    'ဒီဘရောက်ဇာထဲမှာ အဲဒီမှတ်တမ်း မရှိပါဘူး။ ဉာဏ်စမ်းစာမျက်နှာ ဒါမှမဟုတ် ဒက်ရှ်ဘုတ်ကို ပြန်သွားနိုင်ပါတယ်။',
+    'This browser has no record of that attempt. You can go back to the quiz or your dashboard.',
+    '이 브라우저에는 해당 응시 기록이 없습니다. 퀴즈 안내나 대시보드로 돌아가세요.',
   ),
-  instructions: L('ဉာဏ်စမ်းအကြောင်း ကြည့်ရန်', 'View Quiz Instructions', '퀴즈 안내 보기'),
+  instructions: L('ဉာဏ်စမ်းအကြောင်း ကြည့်ရန်', 'View quiz instructions', '퀴즈 안내 보기'),
 }
 
 export default function QuizzesPage({

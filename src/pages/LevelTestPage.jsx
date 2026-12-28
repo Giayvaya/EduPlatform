@@ -7,20 +7,20 @@ import { useCourseList } from '../lib/courseList'
 import { L, useLang } from '../lib/lang'
 
 const TEXT = {
-  title: L('ကိုရီးယားစာ အဆင့်စစ်ခြင်း', 'Korean level check', '한국어 수준 확인'),
+  title: L('ကိုရီးယားစာ အဆင့်စစ်ဆေးမှု', 'Korean level test', '한국어 레벨 테스트'),
   intro: L(
     'အဖြေတွေကို မသိမ်းထားပါဘူး။ မသေချာရင် “မသိပါ” ကို ရွေးပါ။',
-    'Your answers are not saved. Choose “I don’t know” if you are unsure.',
-    '답은 저장되지 않습니다. 모르면 "모르겠어요"를 고르세요.',
+    'Your answers aren’t saved. If you’re not sure, choose “I don’t know”.',
+    '답은 저장되지 않습니다. 모르는 문제는 “모르겠어요”를 고르세요.',
   ),
   question: L('မေးခွန်း', 'Question', '문제'),
   unknown: L('မသိပါ', 'I don’t know', '모르겠어요'),
   score: L('မှန်တဲ့အဖြေ', 'Correct answers', '맞힌 문제'),
-  suggest: L('စတင်ဖို့ သင့်တော်တဲ့ သင်တန်း', 'A good place to start', '추천 시작 강좌'),
+  suggest: L('စလေ့လာဖို့ သင့်တော်တဲ့ သင်တန်း', 'A good course to start with', '시작하기 좋은 강좌'),
   note: L(
     'ဒီရလဒ်က TOPIK အဆင့် မဟုတ်ပါဘူး။ သင်တန်းရွေးဖို့ အကြမ်းဖျင်း လမ်းညွှန်ပါပဲ။',
-    'This is not a TOPIK level. It is only a rough guide for choosing a course.',
-    'TOPIK 급수가 아니며 강좌를 고르기 위한 간단한 안내입니다.',
+    'This isn’t an official TOPIK level. It’s only a rough guide to help you choose a course.',
+    'TOPIK 급수가 아니라, 강좌를 고를 때 참고하는 간단한 결과입니다.',
   ),
   again: L('ပြန်ဖြေရန်', 'Try again', '다시 풀기'),
 }

@@ -17,7 +17,7 @@ const ITEMS = [
 const TEXT = {
   nav: L('ဒက်ရှ်ဘုတ် မီနူး', 'Dashboard menu', '대시보드 메뉴'),
   fresh: L('အသစ်', 'new', '새 소식'),
-  demo: L('နမူနာ ကျောင်းသား', 'Demo student', '예시 학생'),
+  demo: L('နမူနာ ကျောင်းသား', 'Sample student', '예시 학생'),
 }
 
 /** The menu of the demo dashboard, of a signed-in student, or of one course. `fresh` counts what is new in an item. */
