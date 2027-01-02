@@ -1,0 +1,197 @@
+.ann-modal {
+  padding: 0;
+  border: none;
+  background: transparent;
+  max-width: 660px;
+  width: calc(100% - 32px);
+  overflow: visible;
+}
+
+.ann-modal::backdrop {
+  background: rgba(20, 43, 77, 0.56);
+  backdrop-filter: blur(3px);
+}
+
+.ann-modal__panel {
+  position: relative;
+  background-color: #ffffff;
+  border-radius: 18px;
+  padding: 28px 30px;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px rgba(20, 43, 77, 0.28);
+  border: 1px solid #dce5f2;
+}
+
+.ann-modal__panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  border-radius: 18px 18px 0 0;
+}
+
+.ann-modal__panel--general::before {
+  background: linear-gradient(90deg, #3478f6, #22c3dd);
+}
+.ann-modal__panel--courses::before {
+  background: linear-gradient(90deg, #8b5cf6, #3478f6);
+}
+.ann-modal__panel--exams::before {
+  background: linear-gradient(90deg, #f97316, #facc15);
+}
+.ann-modal__panel--events::before {
+  background: linear-gradient(90deg, #ec4899, #8b5cf6);
+}
+
+.ann-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.ann-modal__badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ann-modal__demo-tag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #142b4d;
+  background-color: #f7f8fc;
+  border: 1px solid #dce5f2;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.ann-modal__close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #dce5f2;
+  background-color: #ffffff;
+  color: #142b4d;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease;
+}
+
+.ann-modal__close:hover {
+  background-color: #dce8f5;
+}
+
+.ann-modal__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+  font-weight: 700;
+  color: #142b4d;
+  line-height: 1.3;
+  margin-bottom: 8px;
+}
+
+.ann-modal__meta {
+  font-size: 0.86rem;
+  color: #5b6d85;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e8eef5;
+}
+
+.ann-modal__meta strong {
+  color: #142b4d;
+}
+
+.ann-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.95rem;
+  line-height: 1.68;
+  color: #2f4159;
+  margin-bottom: 20px;
+}
+
+.ann-modal__highlights {
+  background-color: #f7f8fc;
+  border: 1px solid #e2eaf4;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.ann-modal__highlights h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #142b4d;
+  margin-bottom: 10px;
+}
+
+.ann-modal__highlights ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ann-modal__highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.ann-modal__bullet {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+.ann-modal__bullet--general {
+  background-color: #3478f6;
+}
+.ann-modal__bullet--courses {
+  background-color: #8b5cf6;
+}
+.ann-modal__bullet--exams {
+  background-color: #f97316;
+}
+.ann-modal__bullet--events {
+  background-color: #ec4899;
+}
+
+.ann-modal__notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background-color: #dce8f5;
+  color: #142b4d;
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.ann-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 560px) {
+  .ann-modal__panel {
+    padding: 22px 18px;
+  }
+}

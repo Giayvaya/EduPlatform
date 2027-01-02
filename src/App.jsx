@@ -8,6 +8,7 @@ import CoursesPage from './pages/CoursesPage'
 import DashboardPage from './pages/DashboardPage'
 import ClassroomPage from './pages/ClassroomPage'
 import QuizzesPage from './pages/QuizzesPage'
+import AnnouncementsPage from './pages/AnnouncementsPage'
 import PlannedCoursePage from './pages/PlannedCoursePage'
 import TeacherPage from './pages/TeacherPage'
 import StudyPages, { isStudyPage } from './study'
@@ -69,6 +70,17 @@ function parseRouteFromHash() {
 
   if (/^#\/dashboard(\?|\/|$)/.test(hash)) {
     return { page: 'dashboard' }
+  }
+
+  if (hash.startsWith('#/announcements')) {
+    const parts = hash
+      .replace(/^#\/announcements\/?/, '')
+      .split(/[/?]/)
+      .filter(Boolean)
+    return {
+      page: 'announcements',
+      announcementId: parts[0] ? decode(parts[0]) : null,
+    }
   }
 
   if (hash.startsWith('#/classroom')) {
@@ -223,6 +235,12 @@ export default function App() {
         attemptId={route.attemptId}
         onNavigateQuizzes={handleNavigateQuizzes}
         onBackToDashboard={() => handleNavigate('dashboard')}
+      />
+    ),
+    announcements: () => (
+      <AnnouncementsPage
+        key={route.announcementId ?? 'all'}
+        initialAnnouncementId={route.announcementId}
       />
     ),
     study: () => <StudyPages />,

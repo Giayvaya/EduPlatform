@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import CourseCards from '../components/dashboard/CourseCards'
+import RecentAnnouncements from '../components/announcements/RecentAnnouncements'
 import CourseRoom, { RoomLessons, RoomPanel, RoomRow } from '../components/dashboard/CourseRoom'
 import DashboardFrame from '../components/dashboard/DashboardFrame'
 import QuestionBoard from '../components/dashboard/QuestionBoard'
@@ -261,7 +262,12 @@ export default function DashboardPage() {
     total: course.lessons.length,
   }))
   const views = {
-    courses: <CourseCards courses={cards} />,
+    courses: (
+      <>
+        <CourseCards courses={cards} />
+        <RecentAnnouncements />
+      </>
+    ),
     schedule: (
       <div className="dashboard__side dashboard__side--two">
         {tasksPanel}

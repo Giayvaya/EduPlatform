@@ -1,0 +1,267 @@
+.ann-card {
+  position: relative;
+  border-radius: 16px;
+  background-color: var(--ann-white);
+  border: 1.5px solid #dce5f2;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(20, 43, 77, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.ann-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+}
+
+.ann-card--general {
+  background: linear-gradient(180deg, #f3f8ff 0%, #ffffff 42%);
+}
+.ann-card--general::before {
+  background: linear-gradient(90deg, #3478f6, #22c3dd);
+}
+
+.ann-card--courses {
+  background: linear-gradient(180deg, #f6f2ff 0%, #ffffff 42%);
+}
+.ann-card--courses::before {
+  background: linear-gradient(90deg, #8b5cf6, #3478f6);
+}
+
+.ann-card--exams {
+  background: linear-gradient(180deg, #fff6f0 0%, #ffffff 42%);
+}
+.ann-card--exams::before {
+  background: linear-gradient(90deg, #f97316, #facc15);
+}
+
+.ann-card--events {
+  background: linear-gradient(180deg, #fff1f7 0%, #ffffff 42%);
+}
+.ann-card--events::before {
+  background: linear-gradient(90deg, #ec4899, #8b5cf6);
+}
+
+/* Pinned cards stand out with warm golden-navy ring */
+.ann-card--pinned {
+  border-color: #facc15;
+  box-shadow: 0 8px 26px rgba(20, 43, 77, 0.1), 0 0 0 1px rgba(250, 204, 21, 0.45);
+}
+
+.ann-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(20, 43, 77, 0.12);
+}
+
+.ann-card--read {
+  opacity: 0.94;
+}
+
+.ann-card__trigger {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 22px 22px 18px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+}
+
+.ann-card__trigger:focus-visible {
+  outline: 2px solid var(--ann-blue);
+  outline-offset: -2px;
+}
+
+.ann-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ann-card__badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Category Pills */
+.ann-cat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.77rem;
+  font-weight: 700;
+}
+
+.ann-cat-pill--general {
+  background-color: #dce8f5;
+  color: #1648a8;
+}
+
+.ann-cat-pill--courses {
+  background-color: #e9e2f4;
+  color: #5b21b6;
+}
+
+.ann-cat-pill--exams {
+  background-color: #f7e5de;
+  color: #b4460b;
+}
+
+.ann-cat-pill--events {
+  background-color: #f3e8ed;
+  color: #b11d67;
+}
+
+/* Pinned Badge */
+.ann-pin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, #facc15, #fde047);
+  color: #142b4d;
+}
+
+/* Unread / Read Status */
+.ann-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.ann-status--unread {
+  background-color: #e8f1ff;
+  color: #1d4ed8;
+}
+
+.ann-status--read {
+  background-color: #dfede3;
+  color: #0f7653;
+}
+
+.ann-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ec4899, #3478f6);
+  box-shadow: 0 0 0 3px rgba(52, 120, 246, 0.2);
+}
+
+/* Card Body */
+.ann-card__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  flex: 1;
+}
+
+.ann-card__icon-box {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px rgba(20, 43, 77, 0.14);
+}
+
+.ann-card__icon-box--general {
+  background: linear-gradient(135deg, #3478f6, #22c3dd);
+}
+
+.ann-card__icon-box--courses {
+  background: linear-gradient(135deg, #8b5cf6, #3478f6);
+}
+
+.ann-card__icon-box--exams {
+  background: linear-gradient(135deg, #f97316, #f59e0b);
+}
+
+.ann-card__icon-box--events {
+  background: linear-gradient(135deg, #ec4899, #8b5cf6);
+}
+
+.ann-card__text {
+  min-width: 0;
+  flex: 1;
+}
+
+.ann-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: #142b4d;
+  line-height: 1.35;
+  margin-bottom: 7px;
+}
+
+.ann-card__summary {
+  font-size: 0.9rem;
+  color: #42546e;
+  line-height: 1.58;
+}
+
+/* Footer */
+.ann-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20, 43, 77, 0.08);
+  margin-top: auto;
+}
+
+.ann-card__date {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #5b6d85;
+}
+
+.ann-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #142b4d;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.ann-card:hover .ann-card__cta {
+  color: #3478f6;
+  transform: translateX(2px);
+}
+
+@media (max-width: 520px) {
+  .ann-card__trigger {
+    padding: 18px 16px 16px;
+  }
+
+  .ann-card__body {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
